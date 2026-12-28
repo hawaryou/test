@@ -79,10 +79,10 @@ function settingsView(){
  '<label>Code d’accès privé<input id="api-token" type="password" autocomplete="off" placeholder="Code défini dans Apps Script" value="'+E(S.settings.token||'')+'"></label>'+
  '<div class="sl15-actions"><button class="btn btn-primary" data-action="connect">Connecter</button><button class="btn btn-secondary" data-action="flush">Réessayer les envois</button></div>'+
  (S.lastError?'<p class="sl15-error">'+E(S.lastError)+'</p>':'')+
- '<p class="sl15-muted">La copie historique reste visible hors connexion ; les nouveautés ne sont sauvegardées dans Sheets qu’après activation du script et confirmation de la synchronisation.</p>')+
+ '<p class="sl15-muted">La copie historique reste visible hors connexion ; les nouveautés ne sont sauvegardées dans Sheets qu’après activation du script et confirmation de la synchronisation.</p><a class="sl15-link" href="https://github.com/hawaryou/test/blob/main/shiny-dex/ShinyDexAPI.gs" target="_blank" rel="noopener noreferrer">Voir le script Apps Script à installer ↗</a>')+
  section('🎨 Apparence','<div class="sl15-actions">'+[['dark','🌙 Sombre'],['light','☀️ Clair'],['galaxy','🌌 Galaxie']].map(([id,t])=>'<button class="sl15-chip '+(S.settings.theme===id?'active':'')+'" data-action="xp-sl15-theme" data-theme="'+id+'">'+t+'</button>').join('')+'</div>')+
  section('💾 Sauvegardes','<p class="sl15-muted">Les anciens réglages et données restent conservés. Exporte une copie pour sécuriser ta collection.</p>'+
- '<div class="sl15-actions">'+P.btn('Exporter JSON','sl15-json','','btn-secondary')+P.btn('Exporter CSV','sl15-csv','','btn-secondary')+P.btn('Sauvegarde locale','sl15-backup','','btn-secondary')+'</div>')+
+ '<div class="sl15-actions">'+P.btn('Exporter JSON','sl15-json','','btn-secondary')+P.btn('Exporter CSV','sl15-csv','','btn-secondary')+''+'</div>')+
  '<p class="sl15-muted">Aucune sauvegarde Drive automatique ne fonctionne sans activation préalable dans Apps Script.</p>';
 }
 
@@ -160,7 +160,6 @@ P.actions['sl15-save-capture']=()=>{
 P.actions['sl15-theme']=e=>D.settings({theme:e.dataset.theme||'dark'});
 P.actions['sl15-json']=()=>D.download('ShinyDex-'+D.today()+'.json',JSON.stringify(D.rawBackup(),null,2),'application/json');
 P.actions['sl15-csv']=()=>D.download('ShinyDex-'+D.today()+'.csv',D.exportCaptureCSV(),'text/csv;charset=utf-8');
-P.actions['sl15-backup']=()=>{try{D.createBackup('Sauvegarde Living Dex '+D.today());P.toast('Sauvegarde locale créée.')}catch(err){P.toast('Erreur : '+err.message,true)}};
 P.changes['sl15-select']=e=>{
  if(e.target.id==='sl15-dex-gen'){dexGen=Number(e.target.value)||0;dexPage=1;P.render();return true}
  if(e.target.id==='sl15-cap-game'){capGame=e.target.value;capPage=1;P.render();return true}if(e.target.id==='sl15-game-chooser'&&e.target.value){selectedGame=e.target.value;P.render();return true}return false};
