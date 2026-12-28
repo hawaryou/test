@@ -3,6 +3,8 @@
 const D=window.DexCore,S=D.state,P=window.ShinyPlus,E=D.esc,F=D.fmt,$=s=>document.querySelector(s);
 const GAME_KEY='platinumGoals15';
 let selectedGame='',selectedDex=0,searchDex='',dexGen=0,dexFilter='all',dexQuery='',dexPage=1,capQuery='',capGame='all',capPage=1;
+let searchRenderTimer=null;
+function smoothSearchRender(id,value){clearTimeout(searchRenderTimer);searchRenderTimer=setTimeout(()=>{P.render();const field=$('#'+id);if(field){field.focus({preventScroll:true});try{field.setSelectionRange(value.length,value.length)}catch(_){}}},170)}
 const img=n=>P.sprite(n);
 const stat=(icon,n,label)=>'<div class="sl15-stat"><span>'+icon+'</span><strong>'+n+'</strong><small>'+label+'</small></div>';
 const bar=p=>'<div class="sl15-track"><i style="width:'+Math.min(100,Math.max(0,p))+'%"></i></div>';
@@ -189,10 +191,9 @@ P.changes['sl15-select']=e=>{
 P.inputs['sl15-search']=e=>{
  if(e.target.id==='sl15-dex-search'||e.target.id==='sl15-cap-search'){
  const dex=e.target.id==='sl15-dex-search';if(dex){dexQuery=e.target.value;dexPage=1}else{capQuery=e.target.value;capPage=1}
- const id=e.target.id,value=e.target.value;P.render();const input=$('#'+id);if(input){input.focus();try{input.setSelectionRange(value.length,value.length)}catch(_){}}return true;
+ const id=e.target.id,value=e.target.value;smoothSearchRender(id,value);return true;
  }
  if(e.target.id!=='sl15-search')return false;
- searchDex=e.target.value;selectedDex=0;P.render();const input=$('#sl15-search');
- if(input){input.focus();try{input.setSelectionRange(searchDex.length,searchDex.length)}catch(_){}}return true;
+ searchDex=e.target.value;selectedDex=0;smoothSearchRender('sl15-search',searchDex);return true;
 };
 })();
