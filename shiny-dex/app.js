@@ -241,7 +241,7 @@ document.addEventListener('input',e=>{if(window.ShinyPlus.input(e))return;const 
 document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',()=>go(x.dataset.view)));
 $('#quick-add').addEventListener('click',()=>go('quickcapture'));
 $('#mobile-add')?.addEventListener('click',()=>go('quickcapture'));
-$('#global-search')?.addEventListener('click',()=>{go('pokedex');$('#dex-search')?.focus();});
+$('#global-search')?.addEventListener('click',()=>{go('pokedex');$('#sl15-dex-search')?.focus();});
 $('#profile-button').addEventListener('click',()=>go('settings'));
 $('#theme-toggle').addEventListener('click',()=>D.settings({theme:S.settings.theme==='dark'?'light':S.settings.theme==='light'?'galaxy':'dark'}));
 $('#menu-toggle').addEventListener('click',()=>{$('#sidebar').classList.toggle('open');$('#overlay').hidden=!$('#sidebar').classList.contains('open')});
