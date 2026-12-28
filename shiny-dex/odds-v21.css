@@ -148,3 +148,7 @@
  .od21-outro{padding:0 4px}
 }
 @media(prefers-reduced-motion:reduce){.od21-window{animation:none}}
+
+/* Six genuinely useful primary destinations remain reachable with one touch. */
+@media(max-width:820px){.mobile-nav{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;padding-inline:4px}.mobile-link{min-width:0}.mobile-link small{font-size:9px;white-space:nowrap;letter-spacing:-.02em}}
+@media(max-width:370px){.mobile-link small{font-size:8px}.mobile-link span{font-size:19px}}
