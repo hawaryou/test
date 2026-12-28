@@ -52,7 +52,7 @@ function renderRadar(){
  P.btn('↻ Autres idées','smart-refresh','','btn-secondary')+
  '<span>'+F(D.species.length-have.size)+' espèces manquantes</span></div>'+
  '<section class="sl20-section"><div class="sl20-section-title"><div><small>SUGGESTIONS</small><h2>Trois idées pour ta prochaine chasse</h2></div></div>'+
- '<div class="sl20-pokemon-grid">'+found.map(p=>pokemonCard(p,'idea')).join('')+'</div>'+
+ '<div class="sl20-pokemon-grid">'+(found.length?found.map(p=>pokemonCard(p,'idea')).join(''):'<p class="sl20-fineprint">Aucune suggestion restante pour cette génération. Sélectionne une autre génération ou consulte ta liste de cibles.</p>')+'</div>'+
  '<p class="sl20-fineprint">Ces propositions indiquent seulement les Pokémon absents de ton Living Dex. Elles ne garantissent pas qu’ils sont disponibles en shiny dans un jeu particulier.</p></section>'+
  '<section class="sl20-section"><div class="sl20-section-title"><div><small>MA SÉLECTION</small><h2>Mes Pokémon à chasser <span class="sl20-muted">('+list.length+' / '+limitTargets+')</span></h2></div></div>'+
  '<label class="sl20-search-label">Ajouter une espèce à rechercher<input id="sl20-target-search" type="search" autocomplete="off" placeholder="Nom ou numéro du Pokémon…" value="'+E(search)+'"></label>'+
@@ -109,7 +109,7 @@ P.register('dashboard',a=>{
  const goals=window.ShinySlim?.gameStats?.().filter(x=>x.target>0&&!x.done).sort((x,y)=>y.ratio-x.ratio);
  const goal=goals?.[0],pins=targets();
  let title='',desc='',action='',label='',emblem='';
- if(queue){title='Tes données sont en sécurité sur cet appareil';desc=queue+' modification(s) attendent leur confirmation sur Google Sheets.';action='settings';label='Voir la synchronisation';emblem='☁'}
+ if(queue){title='Synchronisation à terminer';desc=queue+' modification(s) conservée(s) localement attendent leur confirmation sur Google Sheets.';action='settings';label='Voir la synchronisation';emblem='☁'}
  else if(running){title='Reprendre la chasse de '+D.speciesName(running.dex);desc=F(running.count)+' tentatives enregistrées pour le moment.';action='hunts';label='Continuer';emblem='🎯'}
  else if(goal){title='Cap sur le platine de '+goal.name;desc='Encore '+F(Math.max(0,goal.target-goal.count))+' espèces shiny distinctes avant ton objectif.';action='platinum';label='Voir le jeu';emblem='🥇'}
  else if(pins.length){title='Tu as '+pins.length+' cibles à retrouver';desc='Ta liste de Pokémon à chasser est prête.';action='radar';label='Voir mes cibles';emblem='☆'}
@@ -121,7 +121,9 @@ P.register('dashboard',a=>{
 const oldPlatinum=P.views.platinum;
 P.register('platinum',a=>{
  const html=oldPlatinum(a);
- const goals=[25,50,100,150,200,300,500].filter(x=>x<=1025);
+ const game=window.ShinySlim?.gameStats?.().find(g=>g.name===window.ShinySlim?.selectedGame?.());const count=game?.count||0;
+ let goals=[25,50,75,100,150,200,300,500,750,1025].filter(x=>x>count).slice(0,5);
+ if(!goals.length&&count<1025)goals=[Math.min(1025,Math.ceil((count+1)/25)*25)];
  const body='<div class="sl20-quick-target"><h3>Objectifs rapides</h3><p>Choisis un palier personnel puis enregistre-le. Ces chiffres ne correspondent pas au Pokédex officiel d’un jeu.</p><div>'+goals.map(n=>'<button data-action="xp-smart-goal" data-count="'+n+'">'+n+' espèces</button>').join('')+'</div></div>';
  const mark='</section></div>',idx=html.lastIndexOf(mark);
  return idx<0?html+body:html.slice(0,idx)+body+html.slice(idx);
