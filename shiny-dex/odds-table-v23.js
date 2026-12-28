@@ -2,7 +2,7 @@
 (()=>{'use strict';
 const D=window.DexCore,S=D.state,P=window.ShinyPlus,X=window.ShinyOddsEngine,W=window.ShinyOddsWizard,E=D.esc,F=D.fmt;
 const savedWizard=P.views.probabilities;
-P.register('odds-guide',savedWizard);P.labels['odds-guide']='Assistant pas à pas';
+P.register('odds-guide',a=>'<div class="ot23-guide-return">'+P.btn('← Retour au tableau','ot23-back-to-table','','btn-secondary')+'<span>Assistant détaillé · 4 étapes</span></div>'+savedWizard(a));P.labels['odds-guide']='Assistant pas à pas';
 const GENS={g1:1,g2:2,g3:3,g4:4,hgss:4,g5:5,g5b:5,xy:6,oras:6,sm:7,usum:7,lg:7,swsh:8,bdsp:8,pla:8,sv:9,za:9,zaDlc:9,go:7};
 const FAMILY_LABELS={1:'Kanto · 1re génération',2:'Johto · 2e génération',3:'Hoenn · 3e génération',4:'Sinnoh · 4e génération',5:'Unys · 5e génération',6:'Kalos · 6e génération',7:'Alola · 7e génération',8:'Galar & Hisui · 8e génération',9:'Paldea · 9e génération',0:'Jeux annexes'};
 const LABELS=Object.fromEntries(X.MAP.map(r=>[r[0],r]));
@@ -51,10 +51,11 @@ function filtered(){
 const options=(list,selected)=>P.opts(list,selected);
 const sel=(title,id,list,val)=>'<label class="ot23-filter-label">'+title+'<select id="'+id+'">'+options(list,val)+'</select></label>';
 function tableRow(r,i){
+ const charmCell=r.charm&&r.base.p!=null&&r.charm.p!=null&&Math.abs(r.base.p-r.charm.p)<1e-14?'<span class="ot23-none" title="Le Charme Chroma n’améliore pas ce taux">Sans effet</span>':renderRate(r.charm,'charm');
  return'<tr class="ot23-row" style="--row-accent:var(--ot23-gen-'+r.gen+')" data-game="'+E(r.game)+'">'+
  '<td class="ot23-cell-game"><span class="ot23-gen-pill">G'+(r.gen||'—')+'</span><span class="ot23-game-name">'+E(r.game)+'</span></td>'+
  '<td class="ot23-cell-method"><span class="ot23-method-title">'+LABELS[r.method][1]+' '+E(LABELS[r.method][2])+'</span></td>'+
- '<td>'+renderRate(r.base)+'</td><td>'+renderRate(r.charm,'charm')+'</td><td>'+renderRate(r.max,'best')+'</td>'+
+ '<td>'+renderRate(r.base)+'</td><td>'+charmCell+'</td><td>'+renderRate(r.max,'best')+'</td>'+
  '<td class="ot23-conditions">'+E(notes[r.method]||LABELS[r.method][3])+'</td>'+
  '<td class="ot23-cell-details">'+P.btn('Détails','ot23-detail','data-id="'+E(r.id)+'"','btn-small btn-secondary')+'</td></tr>';
 }
@@ -137,6 +138,7 @@ P.labels.probabilities='Tableau des probabilités';
 P.actions['ot23-detail']=el=>{const r=data.find(x=>x.id===el.dataset.id);if(r)detail(r)};
 P.actions['ot23-more']=()=>{ui.shown+=48;P.render()};
 P.actions['ot23-reset']=()=>{Object.assign(ui,{gen:'all',game:'all',method:'all',search:'',shown:48,sort:'catalog'});P.render()};
+P.actions['ot23-back-to-table']=()=>P.goto('probabilities');
 P.actions['ot23-open-guide']=()=>{P.goto('odds-guide')};
 P.actions['ot23-wizard']=el=>{
  const r=data.find(x=>x.id===el.dataset.id);if(!r)return;
