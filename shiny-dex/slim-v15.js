@@ -73,6 +73,7 @@ function quickcapture(){
  '<p class="sl15-muted">Enregistré localement d’abord, puis synchronisé avec Sheets lorsque l’envoi est confirmé.</p></section>';
 }
 function settingsView(){
+ const backups=D.listBackups();
  return P.head('Paramètres & sauvegarde','Tout le nécessaire pour protéger et personnaliser ton Living Dex.')+
  section('☁ Google Sheets','<p class="sl15-muted">État : '+(S.connected?'Connecté':'Non connecté')+' · '+S.queue.length+' envoi(s) en attente</p>'+
  '<label>URL Apps Script /exec<input id="script-url" type="url" autocomplete="off" value="'+E(S.settings.scriptUrl||D.SCRIPT_URL)+'"></label>'+
@@ -82,7 +83,7 @@ function settingsView(){
  '<p class="sl15-muted">La copie historique reste visible hors connexion ; les nouveautés ne sont sauvegardées dans Sheets qu’après activation du script et confirmation de la synchronisation.</p><a class="sl15-link" href="https://github.com/hawaryou/test/blob/main/shiny-dex/ShinyDexAPI.gs" target="_blank" rel="noopener noreferrer">Voir le script Apps Script à installer ↗</a>')+
  section('🎨 Apparence','<div class="sl15-actions">'+[['dark','🌙 Sombre'],['light','☀️ Clair'],['galaxy','🌌 Galaxie']].map(([id,t])=>'<button class="sl15-chip '+(S.settings.theme===id?'active':'')+'" data-action="xp-sl15-theme" data-theme="'+id+'">'+t+'</button>').join('')+'</div>')+
  section('💾 Sauvegardes','<p class="sl15-muted">Les anciens réglages et données restent conservés. Exporte une copie pour sécuriser ta collection.</p>'+
- '<div class="sl15-actions">'+P.btn('Exporter JSON','sl15-json','','btn-secondary')+P.btn('Exporter CSV','sl15-csv','','btn-secondary')+''+'</div>')+
+ '<div class="sl15-actions">'+P.btn('Exporter JSON','sl15-json','','btn-secondary')+P.btn('Exporter CSV','sl15-csv','','btn-secondary')+P.btn('Sauvegarder ici','sl15-backup','','btn-secondary')+'</div>'+ (backups.length?'<details class="sl15-local-restores"><summary>Restaurer une ancienne sauvegarde locale</summary>'+backups.map(x=>'<button data-action="xp-sl15-restore" data-id="'+E(x.id)+'"><strong>'+E(x.label)+'</strong><small>'+E(new Date(x.date).toLocaleString('fr-FR'))+' · '+F(x.captureCount)+' captures</small></button>').join('')+'</details>':'') )+
  '<p class="sl15-muted">Aucune sauvegarde Drive automatique ne fonctionne sans activation préalable dans Apps Script.</p>';
 }
 
@@ -158,6 +159,8 @@ P.actions['sl15-save-capture']=()=>{
  selectedDex=0;searchDex='';P.toast('✨ Capture enregistrée.');P.goto('captures');
 };
 P.actions['sl15-theme']=e=>D.settings({theme:e.dataset.theme||'dark'});
+P.actions['sl15-backup']=()=>{try{D.createBackup('Sauvegarde Living Dex '+D.today());P.toast('Sauvegarde locale créée.');P.render()}catch(e){P.toast('Sauvegarde impossible : '+e.message,true)}};
+P.actions['sl15-restore']=el=>{const x=D.listBackups().find(b=>b.id===el.dataset.id);if(!x)return P.toast('Sauvegarde introuvable.',true);if(S.queue.length)return P.toast('Restauration refusée : des écritures sont en attente pour Google Sheets.',true);if(!confirm('Restaurer cette sauvegarde ? Une copie de sécurité sera créée avant de remplacer les données locales.'))return;try{D.restoreBackup(x.id);P.toast('Sauvegarde restaurée.')}catch(err){P.toast(err.message,true)}};
 P.actions['sl15-json']=()=>D.download('ShinyDex-'+D.today()+'.json',JSON.stringify(D.rawBackup(),null,2),'application/json');
 P.actions['sl15-csv']=()=>D.download('ShinyDex-'+D.today()+'.csv',D.exportCaptureCSV(),'text/csv;charset=utf-8');
 P.changes['sl15-select']=e=>{
