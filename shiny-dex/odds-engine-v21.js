@@ -12,6 +12,7 @@ const MAP=[
  ['radar','📡','Poké Radar','Taux par case d’herbe'],
  ['dexnav','🔎','Navidex','Recherche et chaîne, bonus aléatoires'],
  ['sos','📣','Chaînes SOS','Bonus par allié effectivement apparu'],
+ ['wormhole','🌀','Ultra-Brèches','Chance des Pokémon ordinaires selon la distance et les anneaux'], 
  ['overworld','✨','Apparitions visibles','Pokémon présents sur la carte'],
  ['combo','🔗','Combo de captures','Bonus sur le prochain spawn de l’espèce enchaînée'],
  ['dynamax','⚔️','Expéditions Dynamax','Vérification en fin d’expédition'],
@@ -30,6 +31,7 @@ const SOURCES={
  safari:['Safari des Amis · Bulbapedia','https://bulbapedia.bulbagarden.net/wiki/Friend_Safari'],
  fishing:['Pêche à la chaîne · Bulbapedia','https://bulbapedia.bulbagarden.net/wiki/Fishing'],
  sos:['SOS · Serebii','https://www.serebii.net/ultrasunultramoon/sosbattles.shtml'],
+ wormhole:['Ultra-Brèches · Serebii','https://www.serebii.net/ultrasunultramoon/ultrawormholes.shtml'],
  letsgo:['Let’s Go · Serebii','https://www.serebii.net/letsgopikachueevee/shinypokemon.shtml'],
  dynamax:['Expéditions Dynamax · Serebii','https://www.serebii.net/swordshield/dynamaxadventures.shtml'],
  bdsp:['DEPS · Serebii','https://www.serebii.net/brilliantdiamondshiningpearl/shinypokemon.shtml'],
@@ -70,7 +72,8 @@ function methods(f){
  if(f==='g5'||f==='g5b')return['wild','reset','egg','masuda','custom'];
  if(f==='xy')return['wild','reset','egg','masuda','horde','safari','fishing','radar','custom'];
  if(f==='oras')return['wild','reset','egg','masuda','horde','fishing','dexnav','custom'];
- if(f==='sm'||f==='usum')return['wild','reset','egg','masuda','sos','custom'];
+ if(f==='sm')return['wild','reset','egg','masuda','sos','custom'];
+ if(f==='usum')return['wild','reset','egg','masuda','sos','wormhole','custom'];
  if(f==='lg')return['overworld','combo','reset','custom'];
  if(f==='swsh')return['wild','reset','egg','masuda','dynamax','raid','custom'];
  if(f==='bdsp')return['wild','reset','egg','masuda','underground','radar','custom'];
@@ -92,6 +95,14 @@ function calculate(s){
  if(m==='go')return unknown('Dans Pokémon GO, les taux varient selon le Pokémon, le type de rencontre et les événements. Aucun taux fixe universel.');
  if(m==='dexnav')return unknown('Le Navidex dépend du niveau de recherche, de la chaîne et de bonus aléatoires : un chiffre unique serait trompeur.','dexnav');
  if(m==='raid')return unknown('Les taux de raids varient selon le contenu et certains événements ; ils ne sont pas fixes pour toutes les rencontres.','base');
+ if(m==='wormhole'){
+  const dist=Number(s.distance)||1000,ring=Number(s.ring)||1;
+  if(![1000,1500,2000,2500,3000,3500,4000,4500,5000].includes(dist)||![1,2,3,4].includes(ring))return unknown('Indique une distance et un type d’anneaux valides.','wormhole');
+  const level=Math.min(9,Math.max(0,Math.floor(dist/500)-1));
+  const percentage=ring===1?1:ring===2?1+level:ring===3?1+2*level:4*level;
+  const p=percentage/100;
+  return{p,denom:1/p,rolls:null,unit:'arrivée dans une Ultra-Brèche éligible',type:'table',notes:['Uniquement les Pokémon ordinaires des Ultra-Brèches. Les légendaires et Ultra-Chimères suivent d’autres règles.','Le shiny est déterminé à l’arrivée : redémarrer le combat ne change pas ce statut.','La distance et le type de brèche modifient la probabilité ; les brèches rares sont elles-mêmes difficiles à obtenir.'],sources:['wormhole']};
+ }
  if(m==='custom'){
   const d=Number(s.custom);
   if(!Number.isInteger(d)||d<2||d>1000000000)return unknown('Renseigne un taux vérifié entre 1/2 et 1/1 000 000 000.');
@@ -104,6 +115,7 @@ function calculate(s){
  if(m==='radar'){
   const chain=Math.max(0,Math.min(40,Number(s.chain)||0));
   if(f==='bdsp'){p=1/RADAR_BDSP[chain];source.push('bdsp');notes.push('Probabilité par case d’herbe. Le Charme Chroma n’améliore pas le Poké Radar.');}
+  else if(f==='xy'){p=1/Math.max(100,8100-200*chain);notes.push('Dans X/Y, il s’agit de la probabilité qu’une case soit scintillante avec ce nombre d’éléments de chaîne ; ce n’est pas le taux naturel de shiny de toutes les cases.');}
   else if(f==='g4'&&(chain===0||chain===40)){p=chain===40?41/8192:1/8192;notes.push('Taux par case au palier 0 ou 40. Les paliers intermédiaires ne sont pas calculés.');}
   else return unknown('Ce palier du Poké Radar n’est pas calculé dans cette version pour éviter un taux incorrect.','base');
   unit='case d’herbe vérifiée';type='table';
