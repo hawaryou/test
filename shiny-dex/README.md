@@ -6,6 +6,24 @@
 
 Application personnelle développée pour le Shiny Living Dex de **hawaryou**, à partir d'un catalogue de **1 025 espèces**, **288 entrées de formes** et **53 références de jeux**. Le classeur conserve les **285 lignes historiques et 347 exemplaires** existants. Ces données **ne sont pas placées dans le dépôt public** : elles ne sont chargées qu'après connexion sécurisée à Apps Script.
 
+## ShinyDex Essentiel — refonte du 28 décembre 2026
+
+**Objectif : une application Living Dex claire, sans accumulation d'outils expérimentaux.**
+
+L'interface conserve **six rubriques principales** : Accueil, Living Dex, Mes captures, Mes chasses, Jeux à platiner, Succès & badges. **Paramètres & sauvegarde** reste accessible depuis le menu et l'icône de profil. Le bouton + ouvre une saisie courte.
+
+**Données conservées :** 1 025 espèces du Pokédex G1–G9, les 285 captures historiques et 347 exemplaires préchargés, les méthodes, les compteurs actifs, les métadonnées et les informations du classeur. Les 298 badges sont conservés, mais seulement 24 sont affichés initialement, avec recherche et pagination. La saisie détaillée reste accessible en modifiant une capture.
+
+**Jeux à platiner :** chaque jeu compte les espèces shiny distinctes effectivement capturées dans ce titre. L'utilisateur fixe un objectif personnel de 1 à 1 025 espèces ; lorsqu'il l'atteint, il reçoit le statut Platine et le badge Diamant « Platine · [Jeu] ». Le réglage est sauvegardé dans les données complémentaires de ShinyDex et peut être retiré sans toucher aux captures.
+
+**Précision essentielle :** le platine est un objectif personnel et NON la complétion officielle des Pokémon shiny disponibles dans le jeu. Le catalogue source ne fournit pas de liste exhaustive et vérifiée des Pokémon légalement chassables par titre ; aucun pourcentage officiel n'est inventé.
+
+**Suppression du superflu dans l'interface :** carte décorative des régions, atelier vidéo, Bingo, chronologie et pages de statistiques redondantes, galerie et poster séparés, widgets non natifs, laboratoires et guides spécialisés, recherches multiples et diagnostics complexes. Les fichiers d'origine et les données de ces fonctionnalités ne sont pas effacés ; ils ne sont simplement plus chargés ni présentés.
+
+**Optimisation technique :** sept scripts JavaScript sont chargés au lieu de 28. Les styles spécifiques sont regroupés dans slim-v15.css. Le service worker met en cache uniquement les ressources nécessaires, ainsi que les sprites PokéAPI consultés auparavant. Le stockage local et la file de synchronisation Google Sheets sont conservés.
+
+**Limites de validation :** les simulations ont couvert les écrans, la saisie rapide et le déblocage du badge Platine sans modifier le classeur de production. Le rendu iPhone réel et les envois Apps Script en production restent à valider après installation et déploiement du script serveur.
+
 ## Copie de collection préchargée (sans Apps Script)
 
 Depuis le **15 novembre 2026**, `snapshot.js` charge directement **285 entrées historiques**, représentant **347 exemplaires** et **124 997 tentatives renseignées**. Cette copie a été générée depuis l'onglet `02 Journal de chasse` du Google Sheets existant.
