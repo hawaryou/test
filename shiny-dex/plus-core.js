@@ -20,7 +20,7 @@ const P={
  input(e){for(const fn of Object.values(P.inputs)){if(fn(e))return true}return false},
  action(name,el){const action=name.replace(/^xp-/,"");const fn=P.actions[action];if(fn){fn(el);return true}if(P.views[action]){P.goto(action);return true}console.warn("ShinyDex : action inconnue",action);P.toast("Cette fonction n’est pas disponible dans la version actuelle : "+action,true);return false},
  enhance(view,root){P.applyPrefs();for(const fn of P.decorators)try{fn(view,root)}catch(e){console.error("ShinyDex Plus",e)}},
- applyPrefs(){const p=P.get("display",{});const b=document.body;b.style.setProperty("--accent",p.color||"#45dbba");b.classList.toggle("sdx-high-contrast",!!p.highContrast);b.classList.toggle("sdx-large-text",!!p.largeFont);b.classList.toggle("sdx-no-motion",!!p.noMotion);b.dataset.cardSize=p.cardSize||"normal"},
+ applyPrefs(){const p=P.get("display",{});const b=document.body;if(p.color)b.style.setProperty("--accent",p.color);else b.style.removeProperty("--accent");b.classList.toggle("sdx-high-contrast",!!p.highContrast);b.classList.toggle("sdx-large-text",!!p.largeFont);b.classList.toggle("sdx-no-motion",!!p.noMotion);b.dataset.cardSize=p.cardSize||"normal"},
  toast:(txt,bad=false)=>{if(window.ShinyDexUI?.toast)window.ShinyDexUI.toast(txt,bad);else alert(txt)},
  goto:view=>window.ShinyDexUI?.go(view),
  render:()=>window.ShinyDexUI?.render(),
