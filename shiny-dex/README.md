@@ -28,7 +28,7 @@ Sur l'instantané historique préchargé (285 captures ; les taux peuvent évolu
 | Galar · Hisui (G8) | 49 | 96 | 51,0 % |
 | Paldea (G9) | 0 | 120 | 0,0 % |
 
-**Tests isolés :** 8 vues et 7 scripts se chargent sans erreur ; 9 cartes générées et sélections G1/G9 testées ; ajouter une espèce manquante de Kanto fait passer 58/151 à 59/151, un doublon ne change pas la progression ; les 285 captures historiques restent intactes pendant la simulation. Les 15 ressources de la PWA sont présentes dans le cache v18.
+**Tests isolés :** 8 vues et 7 scripts se chargent sans erreur ; 9 cartes générées et sélections G1/G9 testées ; ajouter une espèce manquante de Kanto fait passer 58/151 à 59/151, un doublon ne change pas la progression ; les 285 captures historiques restent intactes pendant la simulation. Les 15 ressources de la PWA sont présentes dans le cache actualisé v19.
 
 **Reste à valider sur appareil :** rendu tactile iPhone/Android et synchronisation réelle Google Sheets après activation d'Apps Script. Les simulations ne prouvent pas ces deux comportements en production. Aucune écriture n'a été effectuée dans le Google Sheets de production pendant ces essais.
 
