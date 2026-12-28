@@ -1,8 +1,8 @@
 /* ShinyDex: offline app assets plus a bounded cache of public PokéAPI sprites; never cache authenticated API responses. */
-const CACHE='hawaryou-shinydex-v14';
+const CACHE='hawaryou-shinydex-v15';
 const SPRITES='hawaryou-shinydex-sprites-v1';
 const SPRITE_MAX=180;
-const ASSETS=['./','./index.html','./styles.css?v=14','./design-v9.css?v=14','./v10.css?v=14','./achievements-v13.css?v=14','./catalog.js?v=14','./snapshot.js?v=14','./core.js?v=14','./plus-core.js?v=14','./plus-achievements.js?v=14','./plus-home.js?v=14','./plus-hunt.js?v=14','./plus-insights.js?v=14','./plus-design.js?v=14','./plus-studio.js?v=14','./plus-backup.js?v=14','./plus-directory.js?v=14','./plus-games.js?v=14','./plus-forms.js?v=14','./plus-audit.js?v=14','./plus-expert.js?v=14','./plus-challenges.js?v=14','./plus-recap.js?v=14','./plus-sync.js?v=14','./plus-widget.js?v=14','./plus-video.js?v=14','./design-v9.js?v=14','./v10-collection.js?v=14','./v10-productivity.js?v=14','./v10-hunting.js?v=14','./v10-security.js?v=14','./v10-bootstrap.js?v=14','./app.js?v=14','./manifest.webmanifest','./icon.svg'];
+const ASSETS=["./","./index.html","./styles.css?v=15","./achievements-v13.css?v=15","./slim-v15.css?v=15","./catalog.js?v=15","./snapshot.js?v=15","./core.js?v=15","./plus-core.js?v=15","./plus-achievements.js?v=15","./slim-v15.js?v=15","./app.js?v=15","./manifest.webmanifest","./icon.svg"];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&k!==SPRITES).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',event=>{
