@@ -6,6 +6,28 @@
 
 Application personnelle développée pour le Shiny Living Dex de **hawaryou**, à partir d'un catalogue de **1 025 espèces**, **288 entrées de formes** et **53 références de jeux**. Le classeur conserve les **285 lignes historiques et 347 exemplaires** existants. Ces données **ne sont pas placées dans le dépôt public** : elles ne sont chargées qu'après connexion sécurisée à Apps Script.
 
+## Version 20 — Mini-apps intelligentes sans nouveaux menus (28 décembre 2026)
+
+La version v20 ajoute **un radar de chasse contextuel** et de nouveaux raccourcis intelligents aux pages déjà présentes. L'application conserve ses six rubriques principales : Accueil, Living Dex, Captures, Chasses, Jeux à platiner, Succès.
+
+**Assistant de chasse (mini-app intégrée).**
+- Accessible par un bouton dans Mes chasses ou dans le Living Dex, sans nouvelle entrée dans le menu principal.
+- Trois idées de Pokémon encore absents de la collection, avec un filtre par génération et un bouton « Autres idées ».
+- Par défaut, les recommandations diversifient les générations : une espèce de la génération la plus avancée, une espèce d'une génération moins complétée et une découverte surprise.
+- Chaque proposition peut être ajoutée à **Mes cibles**, une liste de 16 Pokémon au maximum. Le choix est enregistré dans les données complémentaires `smartTargetsV20`, dans la file hors connexion, puis dans Google Sheets après activation du script et confirmation de la synchronisation.
+- Recherche par nom ou numéro national, retrait d'une cible et indication si le Pokémon a été capturé depuis l'ajout à la liste.
+- « Commencer » ouvre directement le formulaire de chasse existant, avec le Pokémon présélectionné ; le jeu et la méthode restent choisis par l'utilisateur.
+
+**Aides contextuelles.**
+- L'accueil présente **une seule action prioritaire** : synchronisation en attente, chasse active, prochain objectif Platine ou liste de cibles.
+- La rubrique Jeux à platiner suggère des objectifs personnels rapides **supérieurs au nombre d'espèces déjà possédées** dans le jeu sélectionné. Choisir un palier ne l'enregistre pas automatiquement : il faut encore confirmer avec « Enregistrer ».
+- La saisie rapide signale lorsqu'une espèce existe déjà. Si le même Pokémon est déjà capturé dans le même jeu, l'ajout demande confirmation, sans interdire les exemplaires supplémentaires volontaires.
+
+**Limites honnêtes.** Les suggestions ne vérifient **ni la disponibilité du shiny dans un jeu particulier ni les méthodes de chasse possibles**. Elles reposent exclusivement sur le Pokédex et les captures enregistrées. Les cibles et options supplémentaires ne sont synchronisées avec Sheets qu'après activation d'Apps Script ; avant cela, elles restent locales avec une file d'envoi.
+
+**Tests isolés :** 9 vues sans erreur de génération, compilation des 8 fichiers JavaScript, 3 propositions effectivement absentes de la collection, ajout/retrait et mise en attente locale des cibles, formulaire de chasse prérempli, refus et acceptation d'un doublon volontaire, paliers Platine adaptés à Pokémon Lune (77 espèces), les 285 captures historiques conservées. Les 17 ressources de la PWA figurent dans le cache v20. Le rendu iPhone réel et la synchronisation Apps Script en production ne sont pas attestés.
+
+
 ## Version 18 — Interface collector et progression par génération (28 décembre 2026)
 
 La refonte utilise une nouvelle feuille de styles design-v18.css, appliquée en dernier. Les six rubriques simples, les captures, les chasses, les badges et les objectifs Platine sont conservés. Les boutons sont adaptés au tactile, le focus clavier est visible et la préférence de réduction des animations est respectée.
