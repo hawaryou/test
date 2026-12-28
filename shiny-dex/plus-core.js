@@ -8,7 +8,7 @@ const P={
  esc:v=>E(v==null?"":v),
  fmt:v=>F(Number(v)||0),
  sprite:(n,shiny=true)=>'<img loading="lazy" decoding="async" src="'+D.sprite(n,shiny)+'" alt="'+E(D.speciesName(n))+'" onerror="DexCore.imageFallback(this,'+Number(n)+','+shiny+')">',
- head:(title,sub,btn="")=>'<div class="page-heading"><div><div class="eyebrow">✦ SHINYDEX / MODULE AVANCÉ</div><h1>'+title+'</h1><p>'+sub+'</p></div>'+btn+'</div>',
+ head:(title,sub,btn="")=>'<div class="page-heading"><div><div class="eyebrow">✦ HAWARYOU / SHINYDEX</div><h1>'+title+'</h1><p>'+sub+'</p></div>'+btn+'</div>',
  card:(title,body)=>'<section class="panel"><div class="panel-title"><h3>'+title+'</h3></div>'+body+'</section>',
  btn:(label,action,attrs="",variant="btn-secondary")=>'<button type="button" class="btn '+variant+'" data-action="xp-'+action+'" '+attrs+'>'+label+'</button>',
  opts:(arr,selected="")=>arr.map(it=>{const [id,label]=Array.isArray(it)?it:[it,it];return'<option value="'+E(id)+'"'+(String(id)===String(selected)?" selected":"")+'>'+E(label)+'</option>'}).join(""),
