@@ -6,6 +6,25 @@
 
 Application personnelle développée pour le Shiny Living Dex de **hawaryou**, à partir d'un catalogue de **1 025 espèces**, **288 entrées de formes** et **53 références de jeux**. Le classeur conserve les **285 lignes historiques et 347 exemplaires** existants. Ces données **ne sont pas placées dans le dépôt public** : elles ne sont chargées qu'après connexion sécurisée à Apps Script.
 
+## Version 23 — Probabilités Shiny en tableau comparatif (29 décembre 2026)
+
+L'onglet « Probabilités Shiny » présente **désormais un tableau en priorité**, plutôt qu'un assistant obligatoire en quatre écrans. Cette présentation est inspirée des synthèses du classeur historique « Shiny living dex.xlsx » (shinies par méthode, moyennes de tentatives et statistiques par jeu). Le classeur retrouvé ne contenait pas une matrice complète de probabilités théoriques : les données de taux viennent du moteur documenté de la version 21, non du classeur personnel.
+
+**Fonctions :**
+- Matrice de **200 lignes** couvrant les jeux du catalogue où au moins une méthode est définie, avec sept colonnes : jeu, technique, chance sans bonus, avec Charme Chroma seul, scénario de bonus maximal, conditions et bouton Détails.
+- Filtres interactifs par génération (G1–G9), jeu, méthode et recherche libre ; **48 lignes initialement** avec affichage progressif.
+- Groupes par génération, couleurs douces pour la lisibilité, en-têtes figés, deuxième colonne « Technique » figée lors du défilement horizontal. Le tableau est défilable au doigt sur iPhone.
+- En touchant **Détails**, une fenêtre présente les taux, unités de vérification, précautions, bonus et sources spécifiques à la méthode.
+- Bouton **Calculer mes chances** dans cette fenêtre, qui ouvre l'ancien assistant en 4 étapes, prérempli avec le jeu et la méthode sélectionnés.
+- Export **CSV compatible Excel** des lignes filtrées, avec pourcentages explicitement étiquetés. Les valeurs sont des probabilités, pas des taux observés sur la collection.
+- Encadré repliable **Mes statistiques de shasse** : décompte des captures par méthode et moyenne des tentatives uniquement sur les captures avec compteur, selon la logique du classeur d'origine.
+- Encadré repliable expliquant comment lire « ≈ 1 / 512 » et pourquoi un bonus de chaîne ne s'applique pas à toute une chasse sans conditions constantes.
+
+**Sécurité des données :** le tableau ne modifie aucune capture ni aucune donnée Google Sheets. L'export est local. Les cas où un taux universel ne peut pas être confirmé restent marqués « Variable » ; les bonus maximaux ne sont jamais présentés comme des taux de base.
+
+**Validation locale :** génération de la table, affichage de 48 lignes initiales, filtre G6 et export de 30 lignes, fenêtre de détail Masuda pour Pokémon Violet, passage direct à l'assistant guidé prérempli. Le cache hors ligne passe à **v23**. Le rendu réel en Safari ou sur l'application installée reste à tester.
+
+
 ## Version 21 — Probabilités Shiny, assistant en quatre étapes (28 décembre 2026)
 
 **Nouvel onglet :** Probabilités Shiny (barre latérale + barre de navigation mobile). L'application présente quatre écrans successifs : **1. Jeu → 2. Méthode de shasse → 3. Bonus et tentatives → 4. Résultats expliqués**. Les étapes précédentes restent accessibles depuis la progression ; rien n'est écrit dans Google Sheets pendant la simulation.
