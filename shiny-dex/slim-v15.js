@@ -30,7 +30,7 @@ function gameStats(){
  return {name,count,target:goal,done:goal>0&&count>=goal,ratio:goal?Math.min(100,count/goal*100):0};
  }).sort((a,b)=>Number(b.done)-Number(a.done)||Number(!!b.target)-Number(!!a.target)||b.count-a.count||a.name.localeCompare(b.name,'fr'));
 }
-window.ShinySlim={gameStats};
+window.ShinySlim={gameStats,selectedGame:()=>selectedGame};
 function home(a){
  const totalBadges=P.achievementData?.().earned.length||0;
  const gs=gameStats(),finished=gs.filter(g=>g.done),progressGames=gs.filter(g=>g.target);
