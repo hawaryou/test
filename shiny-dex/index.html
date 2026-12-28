@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <meta name="apple-mobile-web-app-title" content="ShinyDex"/>
-  <meta name="description" content="ShinyDex Hawaryou — Living Dex épuré : captures, chasses, jeux à platiner, badges et sauvegarde Google Sheets."/>
+  <meta name="description" content="ShinyDex Hawaryou — Living Dex épuré : captures, chasses, probabilités shiny, jeux à platiner, badges et sauvegarde Google Sheets."/>
   <link rel="manifest" href="./manifest.webmanifest"/>
   <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
   <link rel="apple-touch-icon" href="./icon.svg"/>
@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="./slim-v15.css?v=20"/>
   <link rel="stylesheet" href="./design-v18.css?v=20"/>
   <link rel="stylesheet" href="./smart-v20.css?v=20"/>
+  <link rel="stylesheet" href="./odds-v21.css?v=21"/>
   <title>ShinyDex · Living Dex Hawaryou ✨</title>
 </head>
 <body data-theme="dark">
@@ -31,6 +32,7 @@
       <button class="nav-link" data-view="pokedex"><span>◈</span> Living Dex</button>
       <button class="nav-link" data-view="captures"><span>✨</span> Mes captures</button>
       <button class="nav-link" data-view="hunts"><span>🎯</span> Mes chasses</button>
+      <button class="nav-link" data-view="probabilities"><span>📊</span> Probabilités Shiny</button>
       <button class="nav-link" data-view="platinum"><span>🥇</span> Jeux à platiner</button>
       <button class="nav-link" data-view="achievements"><span>🏆</span> Succès & badges</button>
     </nav>
@@ -65,6 +67,7 @@
     <button data-view="dashboard" class="mobile-link active"><span>⌂</span><small>Accueil</small></button>
     <button data-view="pokedex" class="mobile-link"><span>◈</span><small>Dex</small></button>
     <button data-view="hunts" class="mobile-link"><span>🎯</span><small>Chasses</small></button>
+    <button data-view="probabilities" class="mobile-link"><span>📊</span><small>Chances</small></button>
     <button data-view="platinum" class="mobile-link"><span>🥇</span><small>Jeux</small></button>
     <button data-view="achievements" class="mobile-link"><span>🏆</span><small>Badges</small></button>
   </nav>
@@ -79,6 +82,8 @@
   <script src="./plus-achievements.js?v=20" defer></script>
   <script src="./slim-v15.js?v=20" defer></script>
   <script src="./smart-v20.js?v=20" defer></script>
+  <script src="./odds-engine-v21.js?v=21" defer></script>
+  <script src="./odds-wizard-v21.js?v=21" defer></script>
   <script src="./app.js?v=20" defer></script>
 </body>
 </html>
