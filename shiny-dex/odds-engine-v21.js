@@ -29,6 +29,7 @@ const SOURCES={
  base:['Shiny Pokémon · Bulbapedia','https://bulbapedia.bulbagarden.net/wiki/Shiny_Pok%C3%A9mon'],
  masuda:['Masuda · Bulbapedia','https://bulbapedia.bulbagarden.net/wiki/Masuda_method'],
  safari:['Safari des Amis · Bulbapedia','https://bulbapedia.bulbagarden.net/wiki/Friend_Safari'],
+ radarXY:['Poké Radar X/Y · Serebii','https://www.serebii.net/xy/pokeradar.shtml'],
  fishing:['Pêche à la chaîne · Bulbapedia','https://bulbapedia.bulbagarden.net/wiki/Fishing'],
  sos:['SOS · Serebii','https://www.serebii.net/ultrasunultramoon/sosbattles.shtml'],
  wormhole:['Ultra-Brèches · Serebii','https://www.serebii.net/ultrasunultramoon/ultrawormholes.shtml'],
@@ -49,7 +50,8 @@ function family(game){
  if(/rouge \/ vert|pokemon bleu$|pokemon rouge$|pokemon jaune$/.test(n))return'g1';
  if(/pokemon (or|argent|cristal)$/.test(n))return'g2';
  if(/pokemon (rouge feu|vert feuille|emeraude|rubis|saphir)$/.test(n))return'g3';
- if(/pokemon (diamant|perle|platine|heartgold|soulsilver)$/.test(n))return'g4';
+ if(/pokemon (heartgold|soulsilver)$/.test(n))return'hgss';
+ if(/pokemon (diamant|perle|platine)$/.test(n))return'g4';
  if(/pokemon (noir 2|blanc 2)$/.test(n))return'g5b';
  if(/pokemon (noir|blanc)$/.test(n))return'g5';
  if(/pokemon (x|y)$/.test(n))return'xy';
@@ -69,6 +71,7 @@ function methods(f){
  if(f==='g1')return['transfer','custom'];
  if(f==='g2'||f==='g3')return['wild','reset','egg','custom'];
  if(f==='g4')return['wild','reset','egg','masuda','radar','custom'];
+ if(f==='hgss')return['wild','reset','egg','masuda','custom'];
  if(f==='g5'||f==='g5b')return['wild','reset','egg','masuda','custom'];
  if(f==='xy')return['wild','reset','egg','masuda','horde','safari','fishing','radar','custom'];
  if(f==='oras')return['wild','reset','egg','masuda','horde','fishing','dexnav','custom'];
@@ -85,7 +88,7 @@ function methods(f){
  return['transfer','custom'];
 }
 function canCharm(f){return['g5b','xy','oras','sm','usum','lg','swsh','bdsp','pla','sv','za','zaDlc'].includes(f)}
-const base=f=>['g2','g3','g4','g5','g5b'].includes(f)?8192:4096;
+const base=f=>['g2','g3','g4','hgss','g5','g5b'].includes(f)?8192:4096;
 function pRoll(b,r){return -Math.expm1(r*Math.log1p(-1/b))}
 function unknown(reason,source='base'){return{p:null,reason,notes:[],sources:[source]}}
 function calculate(s){
@@ -115,7 +118,7 @@ function calculate(s){
  if(m==='radar'){
   const chain=Math.max(0,Math.min(40,Number(s.chain)||0));
   if(f==='bdsp'){p=1/RADAR_BDSP[chain];source.push('bdsp');notes.push('Probabilité par case d’herbe. Le Charme Chroma n’améliore pas le Poké Radar.');}
-  else if(f==='xy'){p=1/Math.max(100,8100-200*chain);notes.push('Dans X/Y, il s’agit de la probabilité qu’une case soit scintillante avec ce nombre d’éléments de chaîne ; ce n’est pas le taux naturel de shiny de toutes les cases.');}
+  else if(f==='xy'){p=1/Math.max(100,8100-200*chain);source.push('radarXY');notes.push('Dans X/Y, il s’agit de la probabilité qu’une case soit scintillante avec ce nombre d’éléments de chaîne ; ce n’est pas le taux naturel de shiny de toutes les cases.');}
   else if(f==='g4'&&(chain===0||chain===40)){p=chain===40?41/8192:1/8192;notes.push('Taux par case au palier 0 ou 40. Les paliers intermédiaires ne sont pas calculés.');}
   else return unknown('Ce palier du Poké Radar n’est pas calculé dans cette version pour éviter un taux incorrect.','base');
   unit='case d’herbe vérifiée';type='table';
@@ -127,7 +130,7 @@ function calculate(s){
   if(f==='bdsp'&&!['egg','masuda'].includes(m)){r=1;notes.push('Le Charme Chroma de ces remakes agit uniquement sur les œufs.');}
   if(m==='masuda'){
    source.push('masuda');
-   r=f==='g4'?5:f==='g5'||f==='g5b'?6+(charm?2:0):6+(charm?2:0);
+   r=(f==='g4'||f==='hgss')?5:6+(charm?2:0);
    notes.push('Les deux parents doivent être de langues d’origine différentes.');
   }else if(m==='egg'){
    if(['swsh','bdsp','sv'].includes(f))r=charm?2:1;
