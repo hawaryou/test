@@ -8,6 +8,15 @@ const stat=(icon,n,label)=>'<div class="sl15-stat"><span>'+icon+'</span><strong>
 const bar=p=>'<div class="sl15-track"><i style="width:'+Math.min(100,Math.max(0,p))+'%"></i></div>';
 const section=(title,body)=>'<section class="sl15-panel"><h2>'+title+'</h2>'+body+'</section>';
 const unique=x=>[...new Set(x)];
+const GEN_COLORS=['','#72caba','#e2b875','#75b8e4','#bf9be5','#8baef1','#e9a1be','#e9af76','#91bcb1','#c4a0ed'];
+const STARTERS=[0,1,152,252,387,495,650,722,810,906];
+const percent=(owned,total)=>total?Math.min(100,Math.max(0,100*owned/total)):0;
+const pct=(owned,total)=>percent(owned,total).toFixed(1).replace('.',',')+' %';
+const genInfo=(g,active=false)=>'<button type="button" class="sl18-generation '+(active?'is-active':'')+' '+(g.owned>=g.total?'is-complete':'')+'" style="--region-accent:'+GEN_COLORS[g.gen]+';--region-progress:'+percent(g.owned,g.total).toFixed(2)+'%" data-action="xp-sl15-gen" data-gen="'+g.gen+'" aria-label="Génération '+g.gen+', '+E(g.name)+', '+pct(g.owned,g.total)+' complétée, '+g.owned+' espèces obtenues sur '+g.total+'">'+
+ '<span class="sl18-gen-art">'+img(STARTERS[g.gen])+'</span>'+
+ '<span class="sl18-gen-copy"><span class="sl18-gen-overline">GÉNÉRATION '+g.gen+'</span><strong>'+E(g.name)+'</strong><span class="sl18-gen-foot">'+F(g.owned)+' / '+F(g.total)+' espèces</span></span>'+
+ '<span class="sl18-gen-percent">'+pct(g.owned,g.total)+'</span><span class="sl18-gen-progress"><i></i></span></button>';
+
 const settings=()=>S.extras[GAME_KEY]&&typeof S.extras[GAME_KEY]==='object'?S.extras[GAME_KEY]:{};
 function gameStats(){
  const byGame=new Map();
@@ -24,11 +33,11 @@ function home(a){
  const totalBadges=P.achievementData?.().earned.length||0;
  const gs=gameStats(),finished=gs.filter(g=>g.done),progressGames=gs.filter(g=>g.target);
  const latest=[...S.captures].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,6);
- const gen=a.gen.map(g=>'<button class="sl15-gen" data-action="xp-sl15-gen" data-gen="'+g.gen+'"><b>G'+g.gen+' · '+E(g.name)+'</b><small>'+g.owned+' / '+g.total+'</small>'+bar(100*g.owned/Math.max(1,g.total))+'</button>').join('');
+ const gen=a.gen.map(g=>genInfo(g)).join('');
  const rows=latest.map(c=>'<button class="sl15-recent" data-action="edit-capture" data-id="'+E(c.id)+'">'+img(c.dex)+'<strong>'+E(D.speciesName(c.dex))+'</strong><small>'+E(c.game||'Jeu inconnu')+'</small></button>').join('');
- return '<div class="sl15-hero"><div><span class="sl15-kicker">✦ HAWARYOU · LIVING DEX</span><h1>Ton Living Dex.<br><em>Simplement.</em></h1><p>Une collection, des chasses, des jeux à platiner et des trophées.</p><div class="sl15-hero-actions">'+P.btn('✨ Ajouter un shiny','quickcapture','','btn-primary')+P.btn('Voir mon Pokédex','pokedex','','btn-secondary')+'</div></div><div class="sl15-round"><strong>'+Math.round(a.percentage*100)+' %</strong><small>complété</small></div></div>'+
+ return '<div class="sl15-hero"><div class="sl18-hero-glow" aria-hidden="true"></div><div class="sl18-hero-content"><span class="sl15-kicker"><span class="sl18-live-dot"></span> HAWARYOU · SHINY COLLECTION</span><h1>Ta collection.<br><em>Ton aventure.</em></h1><p>Un Living Dex à compléter, neuf générations à conquérir et des badges à collectionner.</p><div class="sl15-hero-actions">'+P.btn('✨ Ajouter un shiny','quickcapture','','btn-primary')+P.btn('Voir mon Pokédex','pokedex','','btn-secondary')+'</div></div><div class="sl15-round" style="--sl18-progress:'+(a.percentage*100).toFixed(2)+'%" role="img" aria-label="Living Dex national : '+pct(a.obtained,a.total)+' complété"><div><span>PROGRESSION</span><strong>'+pct(a.obtained,a.total)+'</strong><small>du Pokédex national</small></div></div></div>'+
  '<div class="sl15-stats stat-grid">'+stat('💎',F(a.obtained)+' / '+F(a.total),'Espèces obtenues')+stat('✨',F(a.stock),'Exemplaires')+stat('🏆',F(totalBadges),'Badges débloqués')+stat('🥇',F(finished.length),'Jeux platinés')+'</div>'+
- '<section class="sl15-surface"><div class="sl15-title-row"><h2>Progression du Pokédex</h2>'+P.btn('Explorer','pokedex','','btn-small btn-secondary')+'</div>'+bar(a.percentage*100)+'<p class="sl15-muted">'+F(a.missing)+' espèces restantes</p><div class="sl15-gens">'+gen+'</div></section>'+
+ '<section class="sl15-surface sl18-home-generations"><div class="sl15-title-row"><div><span class="sl18-section-kicker">NEUF GÉNÉRATIONS</span><h2>Une aventure, région par région</h2><p class="sl18-section-note">Ouvre une génération pour retrouver ses Pokémon.</p></div>'+P.btn('Tout le Pokédex','pokedex','','btn-small btn-secondary')+'</div><div class="sl15-gens sl18-generations-grid">'+gen+'</div></section>'+
  '<div class="sl15-split">'+section('🥇 Jeux à platiner','<p class="sl15-muted">'+progressGames.length+' objectifs · '+finished.length+' platines</p>'+
  (progressGames.slice(0,3).map(g=>'<button class="sl15-row" data-action="xp-sl15-select-game" data-name="'+E(g.name)+'"><span><strong>'+E(g.name)+'</strong><small>'+g.count+' / '+g.target+' espèces</small></span><b>'+(g.done?'🏆 Platine':Math.round(g.ratio)+' %')+'</b></button>').join('')||'<p class="sl15-muted">Définis un objectif de collection pour un jeu.</p>')+
  P.btn('Mes jeux','platinum','','btn-primary'))+
@@ -90,16 +99,26 @@ function settingsView(){
 /* Three essential views replace the legacy large tables and secondary graphs. */
 function dexView(a){
  const owned=new Set(S.captures.map(c=>Number(c.dex))),q=dexQuery.trim().toLocaleLowerCase('fr');
- let list=D.species.filter(p=>(!dexGen||p.gen===dexGen)&&(dexFilter==='all'||(dexFilter==='owned'?owned.has(p.id):!owned.has(p.id)))&&(!q||p.name.toLocaleLowerCase('fr').includes(q)||String(p.id).includes(q)));
+ const selected=a.gen.find(g=>g.gen===dexGen),current=selected||{name:'Pokédex national',owned:a.obtained,total:a.total},progress=percent(current.owned,current.total);
+ const list=D.species.filter(p=>(!dexGen||p.gen===dexGen)&&(dexFilter==='all'||(dexFilter==='owned'?owned.has(p.id):!owned.has(p.id)))&&(!q||p.name.toLocaleLowerCase('fr').includes(q)||String(p.id).includes(q)));
  const pages=Math.max(1,Math.ceil(list.length/60));dexPage=Math.max(1,Math.min(pages,dexPage));
- const tiles=list.slice((dexPage-1)*60,dexPage*60).map(p=>'<button class="sl15-pokemon '+(owned.has(p.id)?'sl15-obtained':'sl15-missing')+'" data-action="detail" data-id="'+p.id+'"><small>#'+String(p.id).padStart(4,'0')+'</small>'+img(p.id)+'<strong>'+E(p.name)+'</strong><span>'+(owned.has(p.id)?'✦ Obtenu':'À obtenir')+'</span></button>').join('');
- return P.head('Living Dex national','Toutes les espèces, les manquants et ta progression. Rien de superflu.',P.btn('＋ Ajouter','quickcapture','','btn-primary'))+
- '<div class="sl15-dex-stats">'+stat('💎',F(a.obtained),'Obtenus')+stat('◌',F(a.missing),'Manquants')+stat('◈',(a.percentage*100).toFixed(1).replace('.',',')+' %','Progression')+'</div>'+
+ const tiles=list.slice((dexPage-1)*60,dexPage*60).map(p=>'<button class="sl15-pokemon '+(owned.has(p.id)?'sl15-obtained':'sl15-missing')+'" data-action="detail" data-id="'+p.id+'" aria-label="#'+p.id+' '+E(p.name)+(owned.has(p.id)?', shiny obtenu':', shiny manquant')+'"><small>#'+String(p.id).padStart(4,'0')+'</small>'+img(p.id)+'<strong>'+E(p.name)+'</strong><span>'+(owned.has(p.id)?'✦ Obtenu':'À obtenir')+'</span></button>').join('');
+ const generations=a.gen.map(g=>genInfo(g,g.gen===dexGen)).join('');
+ return P.head('Living Dex national','Retrouve tes Pokémon shiny et suis la complétion de chaque génération.',P.btn('＋ Ajouter un shiny','quickcapture','','btn-primary'))+
+ '<section class="sl18-dex-overview" style="--region-accent:'+(dexGen?GEN_COLORS[dexGen]:'var(--accent)')+';--region-progress:'+progress.toFixed(2)+'%">'+
+ '<div class="sl18-dex-overview-top"><div><span class="sl18-section-kicker">'+(selected?'GÉNÉRATION '+selected.gen:'LIVING DEX NATIONAL')+'</span><h2>'+E(current.name)+'</h2><p>'+F(current.owned)+' espèces shiny sur '+F(current.total)+' · '+F(current.total-current.owned)+' manquantes</p></div>'+
+ '<div class="sl18-dex-overview-right"><span class="sl18-dex-overview-pct">'+pct(current.owned,current.total)+'</span><span class="sl18-dex-overview-label">de complétion</span></div></div>'+
+ '<div class="sl18-dex-overview-track" role="progressbar" aria-label="Progression '+E(current.name)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress.toFixed(1)+'"><span></span></div></section>'+
+ '<section class="sl18-region-section" aria-label="Progression des neuf générations"><div class="sl18-region-section-head"><div><span class="sl18-section-kicker">PROGRESSION PAR GÉNÉRATION</span><h2>Explorer les régions</h2></div>'+
+ '<button type="button" class="sl18-all-gen '+(!dexGen?'is-active':'')+'" data-action="xp-sl15-gen" data-gen="0">Toutes les générations</button></div>'+
+ '<div class="sl18-generations-grid">'+generations+'</div></section>'+
+ '<section class="sl18-dex-content"><div class="sl18-region-section-head"><div><span class="sl18-section-kicker">MES POKÉMON</span><h2>'+(selected?'G'+selected.gen+' · '+E(selected.name):'Pokédex complet')+'</h2></div><span class="sl18-result-count">'+F(list.length)+' Pokémon</span></div>'+
  '<div class="sl15-dex-tools"><label class="sl15-grow">Rechercher<input id="sl15-dex-search" type="search" value="'+E(dexQuery)+'" autocomplete="off" placeholder="Nom ou numéro..."></label>'+
  '<label>Génération<select id="sl15-dex-gen">'+P.opts([['0','Toutes'],...D.GEN_NAMES.slice(1).map((g,i)=>[String(i+1),'G'+(i+1)+' · '+g])],String(dexGen))+'</select></label></div>'+
- '<div class="sl15-filter-row">'+[['all','Tous'],['owned','Obtenus'],['missing','Manquants']].map(([id,t])=>'<button class="sl15-chip '+(dexFilter===id?'active':'')+'" data-action="xp-sl15-dex-filter" data-filter="'+id+'">'+t+'</button>').join('')+'<span>'+list.length+' espèces</span></div>'+
+ '<div class="sl15-filter-row">'+[['all','Tous'],['owned','Obtenus'],['missing','Manquants']].map(([id,t])=>'<button class="sl15-chip '+(dexFilter===id?'active':'')+'" data-action="xp-sl15-dex-filter" data-filter="'+id+'" aria-pressed="'+(dexFilter===id)+'">'+t+'</button>').join('')+'<span>'+F(list.length)+' résultats</span></div>'+
  '<div class="sl15-pokemon-grid">'+tiles+'</div>'+
- (list.length?'<div class="sl15-pagination">'+P.btn('← Précédent','sl15-dex-prev',(dexPage===1?'disabled':''),'btn-secondary')+'<span>'+dexPage+' / '+pages+'</span>'+P.btn('Suivant →','sl15-dex-next',(dexPage===pages?'disabled':''),'btn-secondary')+'</div>':'<p class="sl15-muted">Aucune espèce ne correspond.</p>');
+ (list.length?'<div class="sl15-pagination">'+P.btn('← Précédent','sl15-dex-prev',(dexPage===1?'disabled':''),'btn-secondary')+'<span>Page '+dexPage+' / '+pages+'</span>'+P.btn('Suivant →','sl15-dex-next',(dexPage===pages?'disabled':''),'btn-secondary')+'</div>':'<div class="sl18-empty-result"><span>⌕</span><h3>Aucun Pokémon trouvé</h3><p>Essaie une autre recherche ou affiche toutes les espèces.</p>'+P.btn('Effacer les filtres','sl18-clear-filters','','btn-secondary')+'</div>')+
+ '</section>';
 }
 function captureView(){
  const games=unique(S.captures.map(c=>c.game).filter(Boolean)).sort((a,b)=>a.localeCompare(b,'fr'));
@@ -129,6 +148,7 @@ P.register('platinum',platinum);
 P.register('quickcapture',quickcapture);
 P.register('settings',settingsView);
 P.actions['sl15-gen']=el=>{dexGen=Number(el.dataset.gen)||0;dexPage=1;P.goto('pokedex')};
+P.actions['sl18-clear-filters']=()=>{dexGen=0;dexFilter='all';dexQuery='';dexPage=1;P.render()};
 P.actions['sl15-dex-filter']=el=>{dexFilter=el.dataset.filter||'all';dexPage=1;P.render()};
 P.actions['sl15-dex-prev']=()=>{dexPage=Math.max(1,dexPage-1);P.render()};
 P.actions['sl15-dex-next']=()=>{dexPage++;P.render()};
