@@ -1,7 +1,7 @@
 /* ShinyDex · Probabilités Shiny, assistant visuel en quatre étapes. */
 (()=>{'use strict';
 const D=window.DexCore,S=D.state,P=window.ShinyPlus,X=window.ShinyOddsEngine,E=D.esc,F=D.fmt;
-const screen={step:1,game:'',method:'',charm:false,tries:500,chain:0,combo:0,lure:false,meal:0,outbreak:'none',research:'base',power:0,checks:1,custom:4096};
+const screen={step:1,game:'',method:'',charm:false,tries:500,chain:0,combo:0,lure:false,meal:0,outbreak:'none',research:'base',power:0,checks:1,custom:4096,distance:5000,ring:4};
 const info=Object.fromEntries(X.MAP.map(x=>[x[0],x]));
 const fmt=(n,d=2)=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pct=p=>{const n=100*p;return fmt(n,n<.01?5:n<1?3:2)+' %'};
@@ -36,7 +36,7 @@ function chooseMethod(){
 }
 function bonusFields(){
  const f=X.family(screen.game),m=screen.method,parts=[];
- if(X.canCharm(f)&&!['custom','go','transfer'].includes(m)&&m!=='radar'){
+ if(X.canCharm(f)&&!['custom','go','transfer'].includes(m)&&m!=='radar'&&m!=='wormhole'){
    parts.push(checkbox('od21-charm',screen.charm,'Je possède le Charme Chroma',f==='bdsp'?'Dans les remakes Sinnoh, il ne bénéficie qu’aux œufs.':'Le bonus est pris en compte lorsqu’il fonctionne pour la méthode.'));
  }
  if(m==='radar')parts.push(formSelect('od21-chain','Longueur de chaîne Poké Radar',Array.from({length:41},(_,i)=>[String(i),i===40?'40+ · bonus maximal':String(i)]),screen.chain));
@@ -53,6 +53,10 @@ function bonusFields(){
  }
  if(m==='hyperspace')parts.push(formSelect('od21-power','Puissance Éclatante du beignet',[['0','Aucune'],['1','Niveau 1'],['2','Niveau 2'],['3','Niveau 3']],screen.power));
  if(m==='dynamax')parts.push(formSelect('od21-checks','Nombre de prises contrôlées dans l’expédition',[['1','1 Pokémon ciblé'],['2','2 Pokémon éligibles'],['3','3 Pokémon éligibles'],['4','4 Pokémon éligibles']],screen.checks));
+ if(m==='wormhole'){
+  parts.push(formSelect('od21-distance','Distance parcourue en années-lumière',[['1000','1 000 AL'],['1500','1 500 AL'],['2000','2 000 AL'],['2500','2 500 AL'],['3000','3 000 AL'],['3500','3 500 AL'],['4000','4 000 AL'],['4500','4 500 AL'],['5000','5 000 AL ou plus']],screen.distance));
+  parts.push(formSelect('od21-ring','Type de brèche (anneaux lumineux)',[['1','Type 1 · sans anneau'],['2','Type 2 · un anneau'],['3','Type 3 · deux anneaux'],['4','Type 4 · anneaux et halo']],screen.ring));
+ }
  if(m==='custom')parts.push('<label class="od21-label">Taux vérifié : 1 chance sur…<input id="od21-custom" type="number" min="2" max="1000000000" step="1" value="'+E(screen.custom)+'" inputmode="numeric"></label>');
  return parts.length?'<section class="od21-fieldset"><h3>Ta situation en jeu</h3><div class="od21-fields">'+parts.join('')+'</div></section>':'<div class="od21-simple">✨ Pas de bonus supplémentaire à configurer pour cette technique. Passe à ton nombre de tentatives.</div>';
 }
@@ -130,7 +134,7 @@ P.actions['od21-from-hunt']=el=>{
 P.changes['od21']=e=>{
  const id=e.target.id,v=e.target.value;
  if(id==='od21-game-select'&&v){choose(v);return true}
- const fields={'od21-charm':['charm','bool'],'od21-lure':['lure','bool'],'od21-chain':['chain','number'],'od21-combo':['combo','number'],'od21-research':['research','text'],'od21-outbreak':['outbreak','text'],'od21-meal':['meal','number'],'od21-power':['power','number'],'od21-checks':['checks','number']};
+ const fields={'od21-charm':['charm','bool'],'od21-lure':['lure','bool'],'od21-chain':['chain','number'],'od21-combo':['combo','number'],'od21-research':['research','text'],'od21-outbreak':['outbreak','text'],'od21-meal':['meal','number'],'od21-power':['power','number'],'od21-checks':['checks','number'],'od21-distance':['distance','number'],'od21-ring':['ring','number']};
  if(!fields[id])return false;
  const [key,type]=fields[id];screen[key]=type==='bool'?!!e.target.checked:type==='number'?Number(v):v;return true;
 };
