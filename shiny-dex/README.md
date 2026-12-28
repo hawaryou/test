@@ -6,6 +6,33 @@
 
 Application personnelle développée pour le Shiny Living Dex de **hawaryou**, à partir d'un catalogue de **1 025 espèces**, **288 entrées de formes** et **53 références de jeux**. Le classeur conserve les **285 lignes historiques et 347 exemplaires** existants. Ces données **ne sont pas placées dans le dépôt public** : elles ne sont chargées qu'après connexion sécurisée à Apps Script.
 
+## Version 18 — Interface collector et progression par génération (28 décembre 2026)
+
+La refonte utilise une nouvelle feuille de styles design-v18.css, appliquée en dernier. Les six rubriques simples, les captures, les chasses, les badges et les objectifs Platine sont conservés. Les boutons sont adaptés au tactile, le focus clavier est visible et la préférence de réduction des animations est respectée.
+
+**Pokédex par génération :** les neuf cartes Kanto à Paldea sont visibles dans le Living Dex et sur l'accueil. Chaque carte indique les espèces shiny distinctes obtenues, le total, le pourcentage à une décimale et une barre de progression. Une sélection filtre le Pokédex et met à jour son grand indicateur ; « Toutes les générations » revient à la vue nationale.
+
+**Calcul :** complétion = 100 × (espèces shiny distinctes obtenues dans la génération ÷ espèces totales de cette génération). Les doublons et les exemplaires supplémentaires ne comptent pas deux fois.
+
+Sur l'instantané historique préchargé (285 captures ; les taux peuvent évoluer après synchronisation Google Sheets) :
+
+| Génération | Obtenus | Total | Complétion |
+|---|---:|---:|---:|
+| Kanto (G1) | 58 | 151 | 38,4 % |
+| Johto (G2) | 33 | 100 | 33,0 % |
+| Hoenn (G3) | 53 | 135 | 39,3 % |
+| Sinnoh (G4) | 14 | 107 | 13,1 % |
+| Unys (G5) | 24 | 156 | 15,4 % |
+| Kalos (G6) | 13 | 72 | 18,1 % |
+| Alola (G7) | 41 | 88 | 46,6 % |
+| Galar · Hisui (G8) | 49 | 96 | 51,0 % |
+| Paldea (G9) | 0 | 120 | 0,0 % |
+
+**Tests isolés :** 8 vues et 7 scripts se chargent sans erreur ; 9 cartes générées et sélections G1/G9 testées ; ajouter une espèce manquante de Kanto fait passer 58/151 à 59/151, un doublon ne change pas la progression ; les 285 captures historiques restent intactes pendant la simulation. Les 15 ressources de la PWA sont présentes dans le cache v18.
+
+**Reste à valider sur appareil :** rendu tactile iPhone/Android et synchronisation réelle Google Sheets après activation d'Apps Script. Les simulations ne prouvent pas ces deux comportements en production. Aucune écriture n'a été effectuée dans le Google Sheets de production pendant ces essais.
+
+
 ## ShinyDex Essentiel — refonte du 28 décembre 2026
 
 **Objectif : une application Living Dex claire, sans accumulation d'outils expérimentaux.**
