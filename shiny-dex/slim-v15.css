@@ -232,3 +232,11 @@ body[data-theme="light"] .btn-primary{color:white;background:#158e83}
  .sl15-capture-card{gap:9px;padding:10px}.sl15-capture-card img{height:65px;width:65px;flex-basis:65px}.sl15-capture-card i{display:none}
  .sl15-hunt-grid{grid-template-columns:1fr}.sl15-hunt-card{padding:15px}
 }
+
+.sl15-link{display:inline-block;margin-top:8px;color:var(--accent);font-size:12px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.sl15-local-restores{border:1px solid var(--border);border-radius:13px;margin:15px 0;padding:13px}
+.sl15-local-restores summary{font-size:12px;font-weight:850;cursor:pointer}
+.sl15-local-restores button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;background:var(--panel-hi);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:10px;margin-top:7px;text-align:left}
+.sl15-local-restores button:hover{border-color:var(--accent)}
+.sl15-local-restores button strong{font-size:11px}
+.sl15-local-restores button small{font-size:10px;color:var(--muted)}
