@@ -15,14 +15,14 @@ L'onglet « Probabilités Shiny » présente **désormais un tableau en priorit�
 - Filtres interactifs par génération (G1–G9), jeu, méthode et recherche libre ; **48 lignes initialement** avec affichage progressif.
 - Groupes par génération, couleurs douces pour la lisibilité, en-têtes figés, deuxième colonne « Technique » figée lors du défilement horizontal. Le tableau est défilable au doigt sur iPhone.
 - En touchant **Détails**, une fenêtre présente les taux, unités de vérification, précautions, bonus et sources spécifiques à la méthode.
-- Bouton **Calculer mes chances** dans cette fenêtre, qui ouvre l'ancien assistant en 4 étapes, prérempli avec le jeu et la méthode sélectionnés.
+- Bouton **Calculer mes chances** dans cette fenêtre, qui ouvre l'ancien assistant en 4 étapes, prérempli avec le jeu et la méthode sélectionnés ; un bouton permet de revenir immédiatement au tableau.
 - Export **CSV compatible Excel** des lignes filtrées, avec pourcentages explicitement étiquetés. Les valeurs sont des probabilités, pas des taux observés sur la collection.
 - Encadré repliable **Mes statistiques de shasse** : décompte des captures par méthode et moyenne des tentatives uniquement sur les captures avec compteur, selon la logique du classeur d'origine.
 - Encadré repliable expliquant comment lire « ≈ 1 / 512 » et pourquoi un bonus de chaîne ne s'applique pas à toute une chasse sans conditions constantes.
 
 **Sécurité des données :** le tableau ne modifie aucune capture ni aucune donnée Google Sheets. L'export est local. Les cas où un taux universel ne peut pas être confirmé restent marqués « Variable » ; les bonus maximaux ne sont jamais présentés comme des taux de base.
 
-**Validation locale :** génération de la table, affichage de 48 lignes initiales, filtre G6 et export de 30 lignes, fenêtre de détail Masuda pour Pokémon Violet, passage direct à l'assistant guidé prérempli. Le cache hors ligne passe à **v23**. Le rendu réel en Safari ou sur l'application installée reste à tester.
+**Validation locale :** génération de la table, affichage de 48 lignes initiales, filtre G6 et export de 30 lignes, fenêtre de détail Masuda pour Pokémon Violet, passage direct à l'assistant guidé prérempli. Le cache hors ligne passe à **v24**. Le rendu réel en Safari ou sur l'application installée reste à tester.
 
 
 ## Version 21 — Probabilités Shiny, assistant en quatre étapes (28 décembre 2026)
