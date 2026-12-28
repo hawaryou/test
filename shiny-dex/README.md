@@ -6,6 +6,26 @@
 
 Application personnelle développée pour le Shiny Living Dex de **hawaryou**, à partir d'un catalogue de **1 025 espèces**, **288 entrées de formes** et **53 références de jeux**. Le classeur conserve les **285 lignes historiques et 347 exemplaires** existants. Ces données **ne sont pas placées dans le dépôt public** : elles ne sont chargées qu'après connexion sécurisée à Apps Script.
 
+## Version 21 — Probabilités Shiny, assistant en quatre étapes (28 décembre 2026)
+
+**Nouvel onglet :** Probabilités Shiny (barre latérale + barre de navigation mobile). L'application présente quatre écrans successifs : **1. Jeu → 2. Méthode de shasse → 3. Bonus et tentatives → 4. Résultats expliqués**. Les étapes précédentes restent accessibles depuis la progression ; rien n'est écrit dans Google Sheets pendant la simulation.
+
+**Fonctionnement :**
+- Jeu : choisir la version dans les 53 titres du catalogue (les titres non disponibles sont exclus des choix), ou reprendre directement le compteur d'une chasse active.
+- Méthode : une sélection adaptée au jeu (rencontres, resets, œufs/Masuda, Hordes, Safari des Amis, pêche, Poké Radar, Navidex, SOS, combos Let's Go, Dynamax, apparitions massives, Ultra-Brèches, Méga-Dimension, etc.).
+- Conditions : options spécifiques à la méthode (Charme Chroma, palier de chaîne, Leurre, recherche Pokédex, sandwich, nombre de Pokémon vérifiés…). Le modèle n'applique pas les bonus non valides pour le jeu.
+- Résultat : taux approximatif pour une vérification admissible, pourcentage associé, probabilités de **voir au moins un shiny** et de n'en voir aucun en N vérifications, nombre d'essais pour atteindre 50 % et 90 % de probabilité, graphique de progression, explications et liens vers les sources.
+- Formule : **P(au moins un shiny en N essais) = 1 − (1 − p)^N**, pour un taux p constant et des vérifications indépendantes. Les taux de chaînes qui changent au fil du temps ne doivent pas être appliqués à toute une chasse comme s'ils étaient constants.
+
+**Mécaniques documentées :** taux de base 1/8192 en G2–G5 et 1/4096 dès G6 ; Masuda G4/G5/G6+, avec particularité reproduction G8/G9 ; Safari des Amis ; pêche à la chaîne (20 maximum) ; SOS (et réinitialisation de chaîne à 255 en Soleil/Lune) ; Let’s Go (combo appliqué seulement au prochain spawn de l'espèce enchaînée) ; Dynamax Aventures 1/300 ou 1/100 par Pokémon contrôlé ; remakes Sinnoh (Charme actif sur œufs uniquement, Poké Radar, Souterrain) ; Hisui (recherche, vagues normales/multiples) ; Écarlate/Violet (sandwichs et apparitions massives) ; Z-A et Méga-Dimension ; Poké Radar X/Y ; Ultra-Brèches des jeux Ultra-Soleil/Ultra-Lune pour Pokémon ordinaires.
+
+**Cas volontairement non chiffrés automatiquement :** Pokémon GO (espèce/événement), raids événementiels, Navidex (niveau de recherche et bonus aléatoires), transferts, éventuels Pokémon shiny-lock, jeux encore indisponibles. Le joueur peut utiliser un taux personnalisé depuis une source qu'il a vérifiée. Le calcul ne donne **pas** la probabilité d'apparition de l'espèce cible, mais celle qu'une vérification **déjà éligible** soit chromatique.
+
+**Sources :** [Bulbapedia Shiny](https://bulbapedia.bulbagarden.net/wiki/Shiny_Pok%C3%A9mon), [Masuda](https://bulbapedia.bulbagarden.net/wiki/Masuda_method), [Safari](https://bulbapedia.bulbagarden.net/wiki/Friend_Safari), [Pêche](https://bulbapedia.bulbagarden.net/wiki/Fishing), [Serebii SOS](https://www.serebii.net/ultrasunultramoon/sosbattles.shtml), [Ultra-Brèches](https://www.serebii.net/ultrasunultramoon/ultrawormholes.shtml), [Let’s Go](https://www.serebii.net/letsgopikachueevee/shinypokemon.shtml), [Dynamax](https://www.serebii.net/swordshield/dynamaxadventures.shtml), [Sinnoh remakes](https://www.serebii.net/brilliantdiamondshiningpearl/shinypokemon.shtml), [Hisui](https://www.serebii.net/legendsarceus/shinypokemon.shtml), [Écarlate/Violet](https://www.serebii.net/scarletviolet/shinypokemon.shtml), [Z-A](https://www.serebii.net/legendsz-a/shinypokemon.shtml).
+
+**Validation :** 53 jeux classés, 257 associations jeu/méthode parcourues sans erreur de calcul, 14 scénarios numériques vérifiés, et simulation du parcours quatre écrans, du Retour et du calcul Masuda + Charme Chroma dans Pokémon Violet : ~1/512,44 par œuf et ~63,2 % d'au moins un shiny en 512 œufs. Le cache PWA v21 contient les nouveaux scripts, styles et actifs. Il reste à tester le rendu sur un véritable iPhone/Android et les clics dans le site GitHub Pages publié.
+
+
 ## Version 20 — Mini-apps intelligentes sans nouveaux menus (28 décembre 2026)
 
 La version v20 ajoute **un radar de chasse contextuel** et de nouveaux raccourcis intelligents aux pages déjà présentes. L'application conserve ses six rubriques principales : Accueil, Living Dex, Captures, Chasses, Jeux à platiner, Succès.
