@@ -1,7 +1,7 @@
 /* ShinyDex · Probabilités Shiny, assistant visuel en quatre étapes. */
 (()=>{'use strict';
 const D=window.DexCore,S=D.state,P=window.ShinyPlus,X=window.ShinyOddsEngine,E=D.esc,F=D.fmt;
-const screen={step:1,game:'',method:'',charm:false,tries:500,chain:0,combo:0,lure:false,meal:0,outbreak:'none',research:'base',power:0,checks:1,custom:4096,distance:5000,ring:4};
+const screen={step:1,game:'',method:'',charm:false,tries:500,chain:0,combo:0,lure:false,meal:0,outbreak:'none',research:'base',power:0,checks:1,custom:0,distance:5000,ring:4};
 const info=Object.fromEntries(X.MAP.map(x=>[x[0],x]));
 const fmt=(n,d=2)=>Number(n).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
 const pct=p=>{const n=100*p;return fmt(n,n<.01?5:n<1?3:2)+' %'};
@@ -57,7 +57,7 @@ function bonusFields(){
   parts.push(formSelect('od21-distance','Distance parcourue en années-lumière',[['1000','1 000 AL'],['1500','1 500 AL'],['2000','2 000 AL'],['2500','2 500 AL'],['3000','3 000 AL'],['3500','3 500 AL'],['4000','4 000 AL'],['4500','4 500 AL'],['5000','5 000 AL ou plus']],screen.distance));
   parts.push(formSelect('od21-ring','Type de brèche (anneaux lumineux)',[['1','Type 1 · sans anneau'],['2','Type 2 · un anneau'],['3','Type 3 · deux anneaux'],['4','Type 4 · anneaux et halo']],screen.ring));
  }
- if(m==='custom')parts.push('<label class="od21-label">Taux vérifié : 1 chance sur…<input id="od21-custom" type="number" min="2" max="1000000000" step="1" value="'+E(screen.custom)+'" inputmode="numeric"></label>');
+ if(m==='custom')parts.push('<label class="od21-label">Taux vérifié : 1 chance sur…<input id="od21-custom" type="number" min="2" max="1000000000" step="1" value="'+E(screen.custom||'')+'" placeholder="Exemple : 512" inputmode="numeric"></label>');
  return parts.length?'<section class="od21-fieldset"><h3>Ta situation en jeu</h3><div class="od21-fields">'+parts.join('')+'</div></section>':'<div class="od21-simple">✨ Pas de bonus supplémentaire à configurer pour cette technique. Passe à ton nombre de tentatives.</div>';
 }
 function configure(){
@@ -115,7 +115,7 @@ P.actions['od21-game']=el=>choose(el.dataset.game);
 P.actions['od21-method']=el=>{const m=el.dataset.method;if(!X.methods(X.family(screen.game)).includes(m))return P.toast('Méthode non disponible ici.',true);screen.method=m;screen.step=3;P.render()};
 P.actions['od21-back']=()=>{screen.step=Math.max(1,screen.step-1);P.render()};
 P.actions['od21-jump']=el=>{const n=Number(el.dataset.n);if(n>=1&&n<screen.step){screen.step=n;P.render()}};
-P.actions['od21-restart']=()=>{screen.step=1;screen.game='';screen.method='';screen.charm=false;P.render()};
+P.actions['od21-restart']=()=>{screen.step=1;screen.game='';screen.method='';screen.charm=false;screen.custom=0;P.render()};
 P.actions['od21-preset']=el=>{const n=Number(el.dataset.n);if(n>=1&&n<=10000000){screen.tries=n;P.render()}};
 P.actions['od21-result']=()=>{
  const t=document.querySelector('#od21-tries');
