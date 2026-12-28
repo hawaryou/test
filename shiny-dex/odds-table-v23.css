@@ -155,3 +155,5 @@ body[data-theme="light"] .ot23-best strong{color:#7754ae}
  .ot23-personal,.ot23-learn{padding:13px 12px}
 }
 @media(prefers-reduced-motion:reduce){.ot23-game:hover,.ot23-row:hover{transition:none!important}}
+
+.ot23-guide-return{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;margin-bottom:12px;background:var(--panel);border:1px solid var(--border);border-radius:13px}.ot23-guide-return .btn{min-height:37px}.ot23-guide-return>span{font-size:11px;color:var(--muted);font-weight:750}@media(max-width:500px){.ot23-guide-return>span{font-size:9px}.ot23-guide-return .btn{font-size:10px;padding:7px 10px}}
