@@ -32,7 +32,7 @@ h1,h2,h3{letter-spacing:-.034em;text-wrap:balance}
 #background-orbs{opacity:.13}
 #background-orbs i{animation-duration:26s}
 .sidebar{background:var(--sidebar);border-right:1px solid var(--border);padding:22px 13px}
-.brand{padding:8px 11px 22px;gap:11px}
+.brand{padding:8px 11px 22px;gap:11px;border:0;background:transparent;color:var(--text);width:100%;text-align:left;cursor:pointer}
 .brand-icon{width:45px;height:45px;display:grid;place-items:center;flex-shrink:0;border-radius:15px;background:linear-gradient(145deg,#65d8be,#6f8de6);color:#092a34;box-shadow:0 7px 21px #49c9aa23;font-size:28px}
 .brand-copy strong{font-size:19px;letter-spacing:-.055em;font-weight:920}
 .brand-copy small{letter-spacing:.14em;font-size:8px;opacity:.72}
