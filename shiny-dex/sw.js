@@ -1,8 +1,8 @@
 /* ShinyDex: offline app assets plus a bounded cache of public PokéAPI sprites; never cache authenticated API responses. */
-const CACHE='hawaryou-shinydex-v18';
+const CACHE='hawaryou-shinydex-v19';
 const SPRITES='hawaryou-shinydex-sprites-v1';
 const SPRITE_MAX=180;
-const ASSETS=["./","./index.html","./styles.css?v=18","./achievements-v13.css?v=18","./slim-v15.css?v=18","./design-v18.css?v=18","./catalog.js?v=18","./snapshot.js?v=18","./core.js?v=18","./plus-core.js?v=18","./plus-achievements.js?v=18","./slim-v15.js?v=18","./app.js?v=18","./manifest.webmanifest","./icon.svg"];
+const ASSETS=["./","./index.html","./styles.css?v=19","./achievements-v13.css?v=19","./slim-v15.css?v=19","./design-v18.css?v=19","./catalog.js?v=19","./snapshot.js?v=19","./core.js?v=19","./plus-core.js?v=19","./plus-achievements.js?v=19","./slim-v15.js?v=19","./app.js?v=19","./manifest.webmanifest","./icon.svg"];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&k!==SPRITES).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',event=>{
