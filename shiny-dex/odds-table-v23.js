@@ -129,7 +129,7 @@ function tablePage(){
  '<div class="ot23-table-meta"><span><span class="ot23-live-dot"></span>'+F(rows.length)+' lignes trouvées</span><small>Sur téléphone, fais défiler le tableau horizontalement ↔</small></div>'+
  tableMarkup(rows)+
  '<div class="ot23-legend"><span>🔹 <b>Base :</b> sans bonus.</span><span>✨ <b>Avec Charme :</b> Charme uniquement, quand il est applicable.</span><span>🏆 <b>Maximal :</b> scénario de bonus optimisé, non permanent.</span></div>'+
- '</section>'+personalStats()+
+ '</section>'+statsMarkup()+
  '<details class="ot23-learn"><summary>💡 Comment lire ce tableau ?</summary><div><p>Un taux <strong>≈ 1 / 512</strong> veut dire qu’une vérification éligible possède environ 0,195 % de chance d’être shiny. Ce n’est pas une garantie après 512 essais.</p><p>La colonne « maximal » applique des bonus de fin de chaîne ou de recherche idéale : ces bonus peuvent demander un temps de préparation, ne pas s’appliquer à toutes les rencontres, et ne concernent pas forcément l’espèce recherchée.</p><p>Pour les raids événementiels, le Navidex, Pokémon GO ou les jeux sans shasse standard, les taux restent indiqués « Variable » plutôt qu’inventés. Clique sur « Détails » puis consulte les sources.</p></div></details>';
 }
 P.register('probabilities',tablePage);
