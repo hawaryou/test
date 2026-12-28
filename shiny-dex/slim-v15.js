@@ -72,7 +72,7 @@ function quickcapture(){
  const selected=D.speciesById.get(selectedDex);
  return P.head('Ajouter un shiny','Un formulaire court. Les détails restent modifiables depuis ton journal.')+
  '<section class="sl15-surface sl15-form"><label>Pokémon<input id="sl15-search" type="search" value="'+E(searchDex)+'" placeholder="Nom ou numéro du Pokémon" autocomplete="off"></label>'+
- (selected?'<div class="sl15-selected">'+img(selectedDex)+'<strong>'+E(selected.name)+'</strong>'+P.btn('Changer','sl15-reset','','btn-small btn-secondary')+'</div>':
+ (selected?'<div class="sl15-selected" data-dex="'+selectedDex+'">'+img(selectedDex)+'<strong>'+E(selected.name)+'</strong>'+P.btn('Changer','sl15-reset','','btn-small btn-secondary')+'</div>':
  '<div class="sl15-pick-list">'+result.map(p=>'<button data-action="xp-sl15-pick" data-dex="'+p.id+'">'+img(p.id)+'<strong>#'+p.id+' · '+E(p.name)+'</strong></button>').join('')+'</div>')+
  '<div class="sl15-form-grid"><label>Jeu<select id="sl15-game">'+P.opts([['','Sélectionner un jeu'],...seenGames.map(g=>[g,g])],S.settings.currentGame||S.captures[0]?.game||'')+'</select></label>'+
  '<label>Méthode<select id="sl15-method">'+P.opts(D.METHODS,S.settings.currentMethod||'Rencontres libres')+'</select></label>'+
