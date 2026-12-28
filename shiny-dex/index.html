@@ -7,14 +7,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <meta name="apple-mobile-web-app-title" content="ShinyDex"/>
-  <meta name="description" content="ShinyDex Hawaryou — collection shiny vivante, chasses, statistiques, objectifs et sauvegarde Google Sheets."/>
+  <meta name="description" content="ShinyDex Hawaryou — Living Dex épuré : captures, chasses, jeux à platiner, badges et sauvegarde Google Sheets."/>
   <link rel="manifest" href="./manifest.webmanifest"/>
   <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
   <link rel="apple-touch-icon" href="./icon.svg"/>
-  <link rel="stylesheet" href="./styles.css?v=14"/>
-  <link rel="stylesheet" href="./design-v9.css?v=14"/>
-  <link rel="stylesheet" href="./v10.css?v=14"/>
-  <link rel="stylesheet" href="./achievements-v13.css?v=14"/>
+  <link rel="stylesheet" href="./styles.css?v=15"/>
+  <link rel="stylesheet" href="./achievements-v13.css?v=15"/>
+  <link rel="stylesheet" href="./slim-v15.css?v=15"/>
   <title>ShinyDex Hawaryou ✨</title>
 </head>
 <body data-theme="dark">
@@ -24,55 +23,16 @@
       <span class="brand-icon">✦</span>
       <span class="brand-copy"><strong>SHINY<span>DEX</span></strong><small>HAWARYOU COLLECTION</small></span>
     </a>
-    <p class="nav-group-label">COLLECTION</p>
-    <nav class="nav nav-v9" id="side-nav" aria-label="Navigation principale">
-<div class="nav-primary"><button class="nav-link active" data-view="dashboard"><span>◫</span> Vue d'ensemble</button>
-<button class="nav-link" data-view="pokedex"><span>◈</span> Pokédex national</button>
-<button class="nav-link" data-view="captures"><span>✦</span> Mes shinies</button>
-<button class="nav-link" data-view="hunts"><span>◎</span> Chasses actives</button>
-<button class="nav-link" data-view="plus"><span>✦</span> Tous les outils</button></div>
-<details class="nav-cluster" open><summary>✨ Ma collection</summary><div class="nav-cluster-content"><button class="nav-link" data-view="forms"><span>◇</span> Formes & variantes</button>
-<button class="nav-link" data-view="livingforms"><span>🧬</span> Living Form Dex</button>
-<button class="nav-link" data-view="boxes"><span>▦</span> Boîtes Pokémon HOME</button>
-<button class="nav-link" data-view="collectionplus"><span>✧</span> Collection enrichie</button>
-<button class="nav-link" data-view="regions"><span>🗺</span> Régions & DLC</button>
-<button class="nav-link" data-view="museum"><span>🏛️</span> Musée shiny</button>
-      <button class="nav-link" data-view="showroom"><span>✧</span> Galerie & comparateur</button>
-      <button class="nav-link" data-view="regionatlas"><span>🗺️</span> Atlas interactif</button>
-      <button class="nav-link" data-view="gamethemes"><span>🎨</span> Thèmes par jeu</button>
-<button class="nav-link" data-view="consistency"><span>✓</span> Contrôle des captures</button></div></details>
-<details class="nav-cluster"><summary>🎯 Shiny hunting</summary><div class="nav-cluster-content"><button class="nav-link" data-view="gameguides"><span>🎮</span> Assistants par jeu</button>
-<button class="nav-link" data-view="huntlab"><span>◉</span> Laboratoire de chasse</button>
-<button class="nav-link" data-view="quests"><span>⚑</span> Défis & niveaux</button>
-<button class="nav-link" data-view="bingo"><span>▦</span> Bingo shiny</button>
-<button class="nav-link" data-view="video"><span>📹</span> Atelier vidéo</button>
-      <button class="nav-link" data-view="multihunt"><span>◉</span> Tableau multi-chasse</button>
-      <button class="nav-link" data-view="sessionjournal"><span>📓</span> Journal de session</button>
-      <button class="nav-link" data-view="reminders"><span>🔔</span> Rappels de chasse</button>
-<button class="nav-link" data-view="goals"><span>⚑</span> Objectifs & souhaits</button></div></details>
-<details class="nav-cluster"><summary>📊 Mes statistiques</summary><div class="nav-cluster-content"><button class="nav-link" data-view="analytics"><span>▥</span> Statistiques</button>
-<button class="nav-link" data-view="expertstats"><span>📊</span> Statistiques expertes</button>
-<button class="nav-link" data-view="insights"><span>▥</span> Analyses approfondies</button>
-      <button class="nav-link" data-view="huntstatistics"><span>📈</span> Statistiques de chasse</button>
-<button class="nav-link" data-view="yearreview"><span>🏆</span> Rétrospective annuelle</button>
-<button class="nav-link" data-view="timeline"><span>🕰️</span> Chronologie</button>
-<button class="nav-link" data-view="achievements"><span>✧</span> Succès & records</button></div></details>
-<details class="nav-cluster"><summary>⚙️ Outils & sauvegardes</summary><div class="nav-cluster-content"><button class="nav-link" data-view="studio"><span>▣</span> Studio & partage</button>
-<button class="nav-link" data-view="share"><span>↗</span> Partager & exporter</button>
-<button class="nav-link" data-view="sync"><span>☁</span> Synchronisation</button>
-<button class="nav-link" data-view="restore"><span>↺</span> Sauvegardes & versions</button>
-<button class="nav-link" data-view="personalize"><span>◐</span> Design & accessibilité</button>
-<button class="nav-link" data-view="settings"><span>⚙</span> Paramètres</button>
-      <button class="nav-link" data-view="searchhub"><span>⌕</span> Recherche universelle</button>
-      <button class="nav-link" data-view="quickcapture"><span>＋</span> Saisie rapide</button>
-      <button class="nav-link" data-view="tutorial"><span>❔</span> Tutoriel</button>
-      <button class="nav-link" data-view="dashboardlayout"><span>⊞</span> Accueil personnalisable</button>
-      <button class="nav-link" data-view="importreview"><span>📥</span> Import sécurisé</button>
-      <button class="nav-link" data-view="conflicts"><span>⇄</span> Conflits par champ</button>
-      <button class="nav-link" data-view="syncdiagnostics"><span>☁</span> Diagnostics</button>
-      <button class="nav-link" data-view="drivebackups"><span>💾</span> Sauvegardes Drive</button>
-      <button class="nav-link" data-view="posters"><span>🖼️</span> Posters collector</button></div></details>
-</nav>
+    <p class="nav-group-label">MON LIVING DEX</p>
+    <nav class="nav nav-v15" id="side-nav" aria-label="Navigation principale">
+      <button class="nav-link active" data-view="dashboard"><span>⌂</span> Accueil</button>
+      <button class="nav-link" data-view="pokedex"><span>◈</span> Living Dex</button>
+      <button class="nav-link" data-view="captures"><span>✨</span> Mes captures</button>
+      <button class="nav-link" data-view="hunts"><span>🎯</span> Mes chasses</button>
+      <button class="nav-link" data-view="platinum"><span>🥇</span> Jeux à platiner</button>
+      <button class="nav-link" data-view="achievements"><span>🏆</span> Succès & badges</button>
+    </nav>
+    <div class="sl15-sidebar-settings"><button class="nav-link" data-view="settings"><span>⚙</span> Paramètres & sauvegarde</button></div>
     <div class="sidebar-bottom">
       <div class="sync-chip" id="sync-chip"><span class="sync-dot"></span><span id="sync-label">Connexion à configurer</span></div>
       <div class="sidebar-meta">Google Sheets comme sauvegarde<br/><small>Édition personnelle · G1—G9</small></div>
@@ -95,48 +55,26 @@
     <main class="main" id="main-content">
       <div id="status-banner" class="status-banner" role="status"></div>
       <div id="view-root"></div>
-      <footer class="footer">✨ ShinyDex Hawaryou <span>•</span> Données synchronisées avec ton Google Sheets dès que la connexion est activée. <span>•</span> <a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">Sprites PokéAPI</a></footer>
+      <footer class="footer">✨ ShinyDex Hawaryou <span>•</span> Sauvegarde locale ; synchronisation Google Sheets après activation. <span>•</span> <a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">Sprites PokéAPI</a></footer>
     </main>
   </div>
   <button type="button" class="v9-fab" id="mobile-add" aria-label="Ajouter une capture shiny" title="Ajouter un shiny">＋</button>
   <nav class="mobile-nav" aria-label="Navigation mobile">
-    <button data-view="dashboard" class="mobile-link active"><span>◫</span><small>Accueil</small></button>
-    <button data-view="pokedex" class="mobile-link"><span>◈</span><small>Pokédex</small></button>
-    <button data-view="hunts" class="mobile-link"><span>◎</span><small>Chasses</small></button>
-    <button data-view="analytics" class="mobile-link"><span>▥</span><small>Stats</small></button>
-    <button data-view="plus" class="mobile-link"><span>✦</span><small>Plus</small></button>
-  </nav>
-  <div class="overlay" id="overlay" hidden></div>
+    <button data-view="dashboard" class="mobile-link active"><span>⌂</span><small>Accueil</small></button>
+    <button data-view="pokedex" class="mobile-link"><span>◈</span><small>Dex</small></button>
+    <button data-view="hunts" class="mobile-link"><span>🎯</span><small>Chasses</small></button>
+    <button data-view="platinum" class="mobile-link"><span>🥇</span><small>Jeux</small></button>
+    <button data-view="achievements" class="mobile-link"><span>🏆</span><small>Badges</small></button>
+  </nav> <div class="overlay" id="overlay" hidden></div>
   <div class="modal-holder" id="modal-holder"></div>
   <div class="toast-host" id="toast-host" aria-live="polite"></div>
   <input id="import-file" type="file" accept=".csv,.json,application/json,text/csv" hidden/>
-  <script src="./catalog.js?v=14" defer></script>
-  <script src="./snapshot.js?v=14" defer></script>
-  <script src="./core.js?v=14" defer></script>
-  <script src="./plus-core.js?v=14" defer></script>
-  <script src="./plus-achievements.js?v=14" defer></script>
-  <script src="./plus-home.js?v=14" defer></script>
-  <script src="./plus-hunt.js?v=14" defer></script>
-  <script src="./plus-insights.js?v=14" defer></script>
-  <script src="./plus-design.js?v=14" defer></script>
-  <script src="./plus-studio.js?v=14" defer></script>
-  <script src="./plus-backup.js?v=14" defer></script>
-  <script src="./plus-directory.js?v=14" defer></script>
-  <script src="./plus-games.js?v=14" defer></script>
-  <script src="./plus-forms.js?v=14" defer></script>
-  <script src="./plus-audit.js?v=14" defer></script>
-  <script src="./plus-expert.js?v=14" defer></script>
-  <script src="./plus-challenges.js?v=14" defer></script>
-  <script src="./plus-recap.js?v=14" defer></script>
-  <script src="./plus-sync.js?v=14" defer></script>
-  <script src="./plus-widget.js?v=14" defer></script>
-  <script src="./plus-video.js?v=14" defer></script>
-  <script src="./design-v9.js?v=14" defer></script>
-  <script src="./v10-collection.js?v=14" defer></script>
-  <script src="./v10-productivity.js?v=14" defer></script>
-  <script src="./v10-hunting.js?v=14" defer></script>
-  <script src="./v10-security.js?v=14" defer></script>
-  <script src="./v10-bootstrap.js?v=14" defer></script>
-  <script src="./app.js?v=14" defer></script>
+  <script src="./catalog.js?v=15" defer></script>
+  <script src="./snapshot.js?v=15" defer></script>
+  <script src="./core.js?v=15" defer></script>
+  <script src="./plus-core.js?v=15" defer></script>
+  <script src="./plus-achievements.js?v=15" defer></script>
+  <script src="./slim-v15.js?v=15" defer></script>
+  <script src="./app.js?v=15" defer></script>
 </body>
 </html>
