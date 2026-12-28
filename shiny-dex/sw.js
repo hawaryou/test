@@ -1,8 +1,8 @@
 /* ShinyDex: offline app assets plus a bounded cache of public PokéAPI sprites; never cache authenticated API responses. */
-const CACHE='hawaryou-shinydex-v21';
+const CACHE='hawaryou-shinydex-v22';
 const SPRITES='hawaryou-shinydex-sprites-v1';
 const SPRITE_MAX=180;
-const ASSETS=["./","./index.html","./styles.css?v=21","./achievements-v13.css?v=21","./slim-v15.css?v=21","./design-v18.css?v=21","./smart-v20.css?v=21","./odds-v21.css?v=21","./catalog.js?v=21","./snapshot.js?v=21","./core.js?v=21","./plus-core.js?v=21","./plus-achievements.js?v=21","./slim-v15.js?v=21","./smart-v20.js?v=21","./odds-engine-v21.js?v=21","./odds-wizard-v21.js?v=21","./app.js?v=21","./manifest.webmanifest","./icon.svg"];
+const ASSETS=["./","./index.html","./styles.css?v=22","./achievements-v13.css?v=22","./slim-v15.css?v=22","./design-v18.css?v=22","./smart-v20.css?v=22","./odds-v21.css?v=22","./catalog.js?v=22","./snapshot.js?v=22","./core.js?v=22","./plus-core.js?v=22","./plus-achievements.js?v=22","./slim-v15.js?v=22","./smart-v20.js?v=22","./odds-engine-v21.js?v=22","./odds-wizard-v21.js?v=22","./app.js?v=22","./manifest.webmanifest","./icon.svg"];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&k!==SPRITES).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',event=>{
