@@ -9,7 +9,7 @@ const CATS=[
  ['forms','🧬','Formes'],['details','✨','Personnalisation']];
 const TIERS=[['bronze','Bronze',10],['silver','Argent',25],['gold','Or',55],['platinum','Platine',100],['diamond','Diamant',180]];
 const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII'];
-let category='all',status='all',rarity='all',search='',shown=48,sort='category';
+let category='all',status='all',rarity='all',search='',shown=24,sort='category';
 const isDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))&&!Number.isNaN(Date.parse(String(v).slice(0,10)+'T12:00:00Z'));
 const clean=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const n=v=>Math.max(0,Number(v)||0);
@@ -93,6 +93,9 @@ function catalogue(f){
  }
  ladder('game-variety','games','Collectionneur de jeux','Jeux Pokémon distincts représentés','🎮',f.games.size,[1,3,5,7,10,15,20,30]);
  ladder('game-record','games','Fidélité à un jeu','Captures réalisées dans un même jeu','🕹️',f.bestGame[1],[1,5,10,25,50,100]);
+ // Jeu platiné : objectif personnel explicite. Aucun Pokédex de disponibilité n'est supposé.
+ const platinum=window.ShinySlim?.gameStats?.()||[];
+ for(const g of platinum.filter(x=>x.target>0))add('platinum-'+encodeURIComponent(g.name),'games','Platine · '+g.name,'Atteindre '+F(g.target)+' espèces shiny distinctes dans ce jeu (objectif personnel)','🏆',g.count,g.target,4);
  ladder('attempts','records','Compteur légendaire','Tentatives documentées dans la collection','🎯',a.attempts,[1,100,500,1000,2500,5000,10000,25000,50000,100000,125000,250000,500000,1000000]);
  ladder('longest','records','Patience légendaire','Record de tentatives sur une seule capture documentée','🛡️',f.record,[1,100,500,1000,2048,4096,8192,10000,16384,20000]);
  ladder('documented','records','Chasses documentées','Captures avec nombre de tentatives renseigné','📘',f.entriesWithAttempts,[1,5,10,25,50,75,100,150,200,250]);
@@ -174,7 +177,7 @@ function renderAwards(){
  '<div class="sdx-award-categories">'+categoryTiles+'</div>'+
  '<div class="sdx-awards-section-title"><h2>🏅 Vitrine des médailles</h2><small>'+list.length+' succès dans la sélection</small></div>'+controls+
  '<div class="sdx-badge-gallery">'+shownList.map(badgeCard).join('')+'</div>'+
- (shownList.length<list.length?'<div class="sdx-awards-more">'+P.btn('Afficher '+Math.min(48,list.length-shownList.length)+' badges supplémentaires','badge-more','','btn-primary')+'</div>':'')+
+ (shownList.length<list.length?'<div class="sdx-awards-more">'+P.btn('Afficher '+Math.min(24,list.length-shownList.length)+' badges supplémentaires','badge-more','','btn-primary')+'</div>':'')+
  (list.length===0?'<div class="sdx-badge-empty">🔎 Aucun badge pour ces filtres. Essaie une autre catégorie ou un autre mot.</div>':'')+
  '<div class="sdx-awards-section-title"><h2>📜 Livre des records</h2><small>Records calculés à partir des informations renseignées</small></div>'+
  '<div class="sdx-record-grid">'+records+'</div>'+
@@ -182,8 +185,8 @@ function renderAwards(){
 }
 P.register('achievements',renderAwards);
 P.labels.achievements='Succès & records';
-const reset=()=>{shown=48;P.render()};
-P.actions['badge-more']=()=>{shown+=48;P.render()};
+const reset=()=>{shown=24;P.render()};
+P.actions['badge-more']=()=>{shown+=24;P.render()};
 P.actions['badge-filter-reset']=()=>{category='all';status='all';rarity='all';search='';shown=48;P.render()};
 P.actions['badge-status']=el=>{status=el.dataset.id||'all';reset()};
 P.actions['badge-category']=el=>{category=category===el.dataset.id?'all':el.dataset.id;reset()};
@@ -224,7 +227,7 @@ P.changes['badge-selects']=e=>{
 };
 P.inputs['badge-search']=e=>{
  if(e.target.id!=='sdx-badge-search')return false;
- search=e.target.value;shown=48;P.render();
+ search=e.target.value;shown=24;P.render();
  const field=document.querySelector('#sdx-badge-search');
  if(field){field.focus();try{field.setSelectionRange(search.length,search.length)}catch(_){}}
  return true;
