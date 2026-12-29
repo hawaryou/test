@@ -61,6 +61,7 @@ function shinyJs_(payload,callback){
 function doGet(e){
   const p=(e&&e.parameter)||{};
   if(p.api!=='1')return ContentService.createTextOutput('ShinyDex API active. Ouvre https://hawaryou.github.io/test/shiny-dex/').setMimeType(ContentService.MimeType.TEXT);
+  if(p.action==='health')return shinyJs_({ok:true,service:'ShinyDex',version:'25'},p.callback);
   try{
     shinyAuth_(p.token);
     if(p.action==='ping')return shinyJs_({ok:true,message:'API active'},p.callback);
