@@ -1,39 +1,45 @@
-## Version 25 — Palette claire et connexion Google Sheets
+# ✨ ShinyDex Hawaryou
 
-- Thème clair coloré par défaut, avec dégradés, cartes de statistiques différenciées et générations colorées.
-- Les thèmes sombre et galaxie restent disponibles dans les paramètres. Une migration unique remplace l’ancien thème sombre par défaut. Les choix suivants sont conservés.
-- Le bouton « Tester l’API » vérifie la présence de l’API ShinyDex sans transmettre le code secret. Le bouton « Connecter et synchroniser » vérifie ensuite l’accès au classeur.
-- Les URL de connexion sont limitées aux déploiements Google Apps Script /exec.
+[Ouvrir ShinyDex](https://hawaryou.github.io/test/shiny-dex/?v=26) · [Paramètres & sauvegarde](https://hawaryou.github.io/test/shiny-dex/?v=26#settings) · [Classeur Google Sheets](https://docs.google.com/spreadsheets/d/1Ikt96ssgDPlfan7PKh3GQI4rjYpldzXJN_t9grx5L3M/edit)
 
-### Activer la connexion
+## Version 26 — Synchronisation de la collection
 
-1. Dans le [classeur ShinyDex](https://docs.google.com/spreadsheets/d/1Ikt96ssgDPlfan7PKh3GQI4rjYpldzXJN_t9grx5L3M/edit), ouvrir Extensions → Apps Script.
-2. Ajouter ou remplacer le fichier **ShinyDexAPI.gs** avec la [version du dépôt](./ShinyDexAPI.gs). Conserver le script de saisie rapide. Si ce dernier définit déjà doGet ou doPost, fusionner les gestionnaires avant déploiement afin de garder une seule définition de chaque fonction.
-3. Exécuter **installerShinyDex** et accepter les autorisations Google nécessaires. Conserver le code secret du journal d’exécution en privé.
-4. Déployer → Gérer les déploiements → Modifier → Nouvelle version. Utiliser le lien /exec du déploiement. L’application GitHub Pages doit pouvoir joindre l’application Web sans redirection interactive vers une connexion Google. Évaluer les paramètres d’accès et la protection par code avant de déployer.
-5. Dans ShinyDex → Paramètres & sauvegarde, saisir l’URL /exec et le code secret, tester l’API puis connecter et synchroniser. Vérifier la dernière synchronisation et la file d’attente. Ne pas publier le code secret dans GitHub.
-6. La sauvegarde quotidienne Drive reste facultative. Exécuter installerSauvegardesShinyDex uniquement si souhaité.
+Le site et le projet Apps Script du classeur sont reliés. Le site affiche par défaut un thème clair, avec une couleur par indicateur et par génération. Les thèmes sombre et galaxie restent disponibles dans les paramètres.
 
-La publication du code dans GitHub ne déploie pas automatiquement le projet Google. Une synchronisation réelle doit être vérifiée après installation et autorisation dans Google.
+### Associer un téléphone ou un ordinateur
 
-### Améliorations proposées
+1. Sur l’appareil à connecter, ouvre **Paramètres & sauvegarde → Google Sheets**. Si c’est ton navigateur personnel, tu peux cocher **Mémoriser ce navigateur personnel pendant 90 jours**. Clique sur **Associer cet appareil** et garde la page ouverte.
+2. Sur ordinateur, ouvre le classeur avec un compte qui peut le modifier. Dans **✨ Shiny Dex → Associer un appareil**, saisis le numéro affiché sur ton appareil et confirme après vérification. Il expire au bout de dix minutes. Si le menu manque, actualise le classeur.
+3. Reviens dans l’onglet initial et clique sur **Terminer la connexion**. Vérifie le nombre de captures, la date du dernier échange et l’état **Synchronisé**. Les modifications locales en attente sont envoyées à cette étape.
 
-- Priorité haute : confirmer les écritures dans Sheets et afficher les erreurs de chaque opération en attente.
-- Priorité haute : afficher un état clair de disponibilité du service et permettre la reprise après une coupure.
-- Priorité moyenne : ajouter des filtres de disponibilité des shiny par jeu et méthode, avec sources et dates de vérification.
-- Priorité moyenne : proposer des objectifs par génération et des suggestions de chasse adaptées aux jeux possédés.
-- Priorité moyenne : ajouter une comparaison des chances cumulées pour différents nombres de rencontres.
-- Priorité basse : personnaliser davantage les couleurs des générations et les animations des badges.
+L’association est propre à chaque navigateur. Sans mémorisation, l’accès expire après 12 heures au maximum et prend fin dès que tu fermes ou recharges l’onglet. Sur iPhone, si tu utilises le raccourci de l’écran d’accueil, lance l’association depuis ce raccourci.
 
----
+### Contrôler une synchronisation
 
-# ✨ ShinyDex Hawaryou — application web & iPhone
+- **Tester l’API** vérifie que le serveur répond. Seule l’association permet de lire ou de modifier le journal en ligne.
+- **Synchroniser maintenant** relit les données de Google Sheets. Les nouveaux envois sont automatiques quand l’application est ouverte, associée et en ligne.
+- En cas de coupure, les changements restent en attente sur l’appareil. Vérifie leur statut à la reconnexion. Si nécessaire, utilise **Reprendre les envois**. Garde les données du navigateur jusqu’à confirmation.
+- **Vérifier l’écriture** écrit et relit une ligne de diagnostic dans `12 App · Opérations`. Les captures et les compteurs restent intacts.
+- **Déconnecter cet appareil** révoque l’accès du navigateur. Le menu **✨ Shiny Dex → Déconnecter tous les appareils** du classeur révoque tous les accès. Les copies locales restent disponibles.
 
-**Application :** https://hawaryou.github.io/test/shiny-dex/  
-**Code du site :** https://github.com/hawaryou/test/tree/main/shiny-dex  
-**Google Sheets central :** https://docs.google.com/spreadsheets/d/1Ikt96ssgDPlfan7PKh3GQI4rjYpldzXJN_t9grx5L3M/edit
+### Données et maintenance
 
-Application personnelle développée pour le Shiny Living Dex de **hawaryou**, à partir d'un catalogue de **1 025 espèces**, **288 entrées de formes** et **53 références de jeux**. Le classeur conserve les **285 lignes historiques et 347 exemplaires** existants. Ces données **ne sont pas placées dans le dépôt public** : elles ne sont chargées qu'après connexion sécurisée à Apps Script.
+La première synchronisation conserve une sauvegarde locale de la collection avant de charger le journal. Le site rapproche les captures par identifiant et garde les opérations en attente jusqu’à confirmation. Les données de connexion sont exclues des exports. Seule l’option de mémorisation conserve la clé du navigateur entre deux visites.
+
+Le site distribue déjà une [copie historique publique](./snapshot.js) de 285 captures, soit 347 exemplaires, pour afficher la collection dès la première ouverture. Les nouvelles données du classeur ne sont pas publiées automatiquement sur GitHub.
+
+Le serveur [ShinyDexAPI.gs](./ShinyDexAPI.gs) reçoit les requêtes de l’application sur le déploiement Web existant. Toute évolution du script doit être publiée dans Apps Script en modifiant le déploiement existant et en choisissant une nouvelle version. Le script de saisie rapide et le menu du classeur sont conservés dans `Code.gs`. Les sauvegardes quotidiennes Drive sont facultatives et indépendantes de la synchronisation.
+
+### Pistes d’évolution
+
+- Depuis chaque espèce manquante, indiquer les jeux, zones et méthodes possibles avec les conditions, les sources et la date de vérification.
+- Dans le Living Dex, montrer les familles d’évolution incomplètes et le nombre d’exemplaires à conserver.
+- Dans les jeux à platiner, calculer une liste d’espèces accessibles selon la version et les extensions choisies.
+- Dans les chasses, ajouter une vue par session avec la durée active, les rencontres par heure et l’historique des pauses.
+
+## Historique des versions
+
+Les rubriques ci-dessous décrivent les versions précédentes. Certaines fonctions expérimentales ont depuis été retirées de l’interface. Pour la connexion à Google Sheets, utilise les instructions de la version 26 ci-dessus.
 
 ## Version 23 — Probabilités Shiny en tableau comparatif (29 décembre 2026)
 
@@ -150,27 +156,8 @@ Depuis le **15 novembre 2026**, `snapshot.js` charge directement **285 entrées 
 - Elle est **publique**, car le dépôt GitHub Pages est public ; les données incluses se limitent aux numéros, jeux, méthodes, tentatives, quantités, statut du Charme Chroma, dates et formes. Aucun identifiant d'authentification, token ou note personnelle n'est inclus.
 - Elle est chargée automatiquement en mémoire locale lors de la première ouverture, même sans Apps Script.
 - L'historique intégré n'est **jamais mis en file d'écriture**, car il se trouve déjà dans Google Sheets.
-- Les nouveaux shiny ou compteurs ajoutés avant la configuration de l'API sont enregistrés **localement**. Le transfert dans Google Sheets attend la connexion et la confirmation du déploiement.
-- Quand l'API sera installée et connectée, Google Sheets devient la source principale ; les identifiants `SH-0001` à `SH-0285` sont conservés pour éviter les doublons lors du rapprochement.
-- L'instantané n'est pas une synchronisation automatique : les mises à jour du classeur faites en dehors de l'application n'y apparaîtront qu'après activation de l'API ou publication d'un nouvel instantané.
-
-## Démarrage — connexion à Google Sheets (nécessaire)
-
-Le Google Apps Script actuellement déployé ne possède pas encore automatiquement les nouveaux points d'accès de l'application. Le fichier `ShinyDexAPI.gs` doit être ajouté manuellement au projet Apps Script.
-
-1. Ouvre le **projet Apps Script rattaché au Google Sheets**.
-2. Dans Apps Script, clique sur **+ → Script**, donne-lui le nom `ShinyDexAPI`.
-3. Copie **tout le contenu de [ShinyDexAPI.gs](./ShinyDexAPI.gs)** dans ce nouveau fichier. **Garde ton ancien Code.gs** (saisie rapide) intact.
-4. Enregistre. Dans le sélecteur de fonctions, exécute une fois **`installerShinyDex`**. Autorise l'accès au classeur demandé par Google.
-5. Ouvre **Exécutions / Journal d'exécution** et récupère la ligne `SHINYDEX TOKEN`. **Conserve ce code de 64 caractères privé.**
-6. **Déployer → Gérer les déploiements → Modifier** ton déploiement existant → choisis une **nouvelle version** → déploie. Conserve le lien `/exec`. L'application sur GitHub Pages nécessite que l'Application Web soit accessible depuis ton navigateur sans redirection de connexion Google ; une configuration « Toute personne » est généralement nécessaire, et le code secret protège alors les opérations. **Ne l'utilise pas pour des données sensibles.**
-7. Ouvre l'[application ShinyDex](https://hawaryou.github.io/test/shiny-dex/), va dans **Paramètres → Google Sheets**. Vérifie le lien `/exec`, colle le code secret et clique **Connecter et synchroniser**.
-
-Le lien initial configuré dans l'app est :
-
-`https://script.google.com/macros/s/AKfycbw3Fr5gPtSplDg8FKNBndSy2cJiCa1uyw62lIuW-j9nRCWTLj88mx4on9nGmLAi-YzMlg/exec`
-
-**Important :** le site statique est fonctionnel sans Apps Script (exploration du catalogue, captures locales, calculs). **Ne considère pas une capture comme sauvegardée dans Google Sheets tant que la connexion n'est pas validée.** Une file locale conserve les opérations à retransmettre. Le badge « connecté » ne s'affiche qu'après une réponse valide du serveur.
+- Les nouvelles captures et les compteurs enregistrés en mode local attendent l’association pour être envoyés à Google Sheets.
+- Le journal en ligne conserve les identifiants historiques `SH-0001` à `SH-0285`. Après une modification dans le classeur, utilise **Synchroniser maintenant** dans l’application.
 
 ### Utilisation sur iPhone
 
@@ -182,8 +169,8 @@ Ouvre le lien dans **Safari** → bouton **Partager** → **Sur l'écran d'accue
 - Les nouveaux onglets `08 App · Métadonnées`, `09 App · Chasses`, `10 App · Objectifs`, `11 App · Événements`, `12 App · Opérations`, `13 App · Souhaits` existent dans le même classeur.
 - À chaque écriture, l'API utilise un identifiant d'opération pour éviter les doublons lors des répétitions de connexion.
 - Une modification hors ligne reste dans le navigateur jusqu'à **confirmation de l'opération** ; ne vide pas ses données locales tant que la file d'attente n'est pas vide.
-- Le **code secret** est stocké localement dans le navigateur. Comme tout secret dans un navigateur, il est vulnérable sur un appareil partagé ou compromis. Les requêtes de lecture JSONP exposent le token dans leur URL réseau. Préfère un appareil personnel, et pour des données sensibles un backend OAuth serveur serait nécessaire.
-- **Aucune donnée individuelle de capture n'est publiée dans ce dépôt GitHub.** Les images proviennent de la bibliothèque [PokéAPI Sprites](https://github.com/PokeAPI/sprites).
+- L’application envoie les requêtes authentifiées par POST au déploiement prévu dans `core.js`. La clé ne figure pas dans les liens. Associe uniquement tes propres appareils.
+- Les images proviennent de la bibliothèque [PokéAPI Sprites](https://github.com/PokeAPI/sprites).
 - Les exports Pokémon Element SH sont des fichiers **à traiter manuellement** : aucune API d'écriture officielle n'a été vérifiée.
 
 ## Matrice des 48 options
@@ -248,7 +235,7 @@ Ouvre le lien dans **Safari** → bouton **Partager** → **Sur l'écran d'accue
 - `catalog.js` : catalogue public sans historiques privés
 - `core.js` : modèles, statistiques, cache local et synchronisation
 - `app.js` : affichage du Pokédex, fiches, objectifs, compteurs, cartes
-- `ShinyDexAPI.gs` : API Apps Script à installer dans ton projet, écritures Google Sheets
+- `ShinyDexAPI.gs` assure la lecture du classeur, l’association des appareils et la confirmation des écritures.
 - `manifest.webmanifest`, `sw.js`, `icon.svg` : installation PWA / service worker
 
 
@@ -302,7 +289,7 @@ Les nouvelles pages sont disponibles dans le menu **Collection avancée** et **O
 | 87 | Carte Story Instagram 1080 × 1920 | ✅ |
 | 88 | Historique de versions et restauration | ✅ en local (jusqu’à 8 sauvegardes) ; aucune restauration destructive dans Sheets |
 
-⚠️ **Important** : les fonctionnalités ✅ correspondent au comportement implémenté côté application et contrôlé par analyse de code/rendu simulé. La synchronisation réelle Google Sheets n'est pas encore validée car l'utilisateur doit toujours ajouter le fichier Apps Script serveur et autoriser le déploiement. Pour toute opération enregistrée hors ligne, attendre la confirmation d'envoi et ne pas vider les données locales.
+Les fonctionnalités marquées ✅ dans cette section avaient été contrôlées par simulation lors de cette version. Voir les indications de la version 26 pour le service actuellement déployé.
 
 ### Remarques sur les données enrichies
 
@@ -333,7 +320,7 @@ Cette livraison ajoute 24 options demandées. Elles apparaissent dans **Plus** s
 | 112 | Rendement chronométré par méthode | ◐ tentatives/h et chasses abouties à partir des sessions, non comparable aux données historiques |
 | 113 | Widget d’écran d’accueil | ◐ widget **dans la PWA**, pas widget natif iOS |
 | 117 | Compteur vidéo / détection expérimentale | ◐ caméra locale + variation d’image + validation manuelle; **aucune détection shiny fiable** |
-| 120 | Centre de synchronisation | ✅ file locale, erreurs, relance/export; serveur à installer |
+| 120 | Centre de synchronisation | ✅ File locale, erreurs, relance et export |
 | 121 | Pokémon du jour | ✅ proposition stable du jour, modifiable |
 | 122 | Défis hebdomadaires | ✅ progression suivie lorsque l'information est disponible |
 | 123 | Niveau de dresseur virtuel | ✅ XP basé sur le journal et les objectifs |
@@ -346,7 +333,7 @@ Cette livraison ajoute 24 options demandées. Elles apparaissent dans **Plus** s
 
 - Les nouveaux écrans enregistrent leurs données dans le même mécanisme d'attente locale que la v7, puis dans le classeur via **14 App · Organisation** après installation et redéploiement du fichier **ShinyDexAPI.gs**.
 - Les métadonnées du journal ont été étendues dans **08 App · Métadonnées**, colonnes AA:AD : probabilité 1/N explicitement saisie, conditions, heure de capture et méthode précise.
-- **Ne remplace pas l'ancien Code.gs**. Le fichier ShinyDexAPI.gs actuel sur GitHub comprend ces nouveaux champs ; il doit être installé dans Apps Script depuis cette version avant de redéployer.
+- Les versions anciennes du serveur sont remplacées par la version 26. Conserver le fichier de saisie rapide `Code.gs` et ses entrées de menu.
 - Le site public ne contient que l'instantané préchargé des données de chasse déjà publié ; les nouveaux champs individuels ne sont pas ajoutés au dépôt.
 - Les odds pour ZA, SV, SOS, Radar et Dynamax sont contextualisés. Les compteurs de cycles, apparitions et Pokémon capturés représentent des unités distinctes ; aucune conversion automatique abusive n'est appliquée.
 - Safari/iOS ne permet pas de produire un widget natif du système depuis une simple PWA. La version proposée est une carte de compteur **dans l'application** ouverte depuis son icône d'accueil.
@@ -403,13 +390,14 @@ Cette version ajoute 16 vues. Elle conserve les captures historiques et le fonct
 
 ### Installation Apps Script pour les sauvegardes Drive
 
-1. Conserver Code.gs dans le projet existant et ajouter ou remplacer ShinyDexAPI.gs par la version la plus récente de GitHub.
-2. Exécuter installerShinyDex() si nécessaire et redéployer une nouvelle version /exec pour activer les champs avancés.
-3. Pour lancer les sauvegardes, exécuter volontairement installerSauvegardesShinyDex() depuis l'éditeur Apps Script et accepter les autorisations Google Drive.
-4. Le script crée un dossier de copies privées du classeur et un déclencheur quotidien (vers 4 h, heure de Paris). Il conserve les 30 copies automatiques les plus récentes dans ce dossier.
-5. Pour arrêter les sauvegardes sans supprimer les fichiers existants : desactiverSauvegardesShinyDex().
+Les sauvegardes Drive sont facultatives. La synchronisation fonctionne sans ce module.
 
-La sauvegarde automatique et la synchronisation n'ont **pas** été activées par la seule publication des fichiers GitHub. Ne jamais vider le stockage local lorsqu'une file d'envoi contient des modifications non confirmées.
+1. Pour les activer, ajouter le fichier [ShinyDexSauvegardes.gs](./ShinyDexSauvegardes.gs) au projet contenant `ShinyDexAPI.gs`.
+2. Pour lancer les sauvegardes, exécuter volontairement installerSauvegardesShinyDex() depuis l'éditeur Apps Script et accepter les autorisations Google Drive.
+3. Le script crée un dossier de copies privées du classeur et un déclencheur quotidien (vers 4 h, heure de Paris). Il conserve les 30 copies automatiques les plus récentes dans ce dossier.
+4. Pour arrêter les sauvegardes sans supprimer les fichiers existants, exécuter `desactiverSauvegardesShinyDex()`.
+
+La publication sur GitHub ne crée aucun déclencheur Drive. Conserve les données locales tant que des envois restent en attente.
 
 L'option 158 n'inclut pas de notification Web Push en arrière-plan : sur iPhone, elle exige l'installation de la PWA sur l'écran d'accueil, un serveur Push et l'autorisation de l'utilisateur. L'option 144 dépend également des capacités et du comportement du navigateur.
 
@@ -452,10 +440,10 @@ Le choix de la **médaille à la une** se mémorise dans les données complémen
 
 ## Dépannage
 
-- **« Mode local »** : token absent/incorrect, API non déployée, ou navigateur hors connexion.
+- Si **Mode local** apparaît, vérifie le réseau puis associe le navigateur. Une autorisation expirée ou révoquée doit être renouvelée depuis le classeur.
 - **File d'attente non vide** : ne supprime pas les données du navigateur. Vérifie `12 App · Opérations` et le journal d'exécution Apps Script.
 - **Échec 403 / 404 / demande Google** : vérifie les autorisations et la version publiée dans « Gérer les déploiements ».
-- **« Aucune donnée reçue »** : le POST doit contenir un champ `payload` JSON ; utilise le `doPost(e)` fourni.
+- En cas de réponse Google invalide, vérifie la version du déploiement. La version 26 attend un objet JSON dans le corps du POST en `text/plain`.
 - **Images invisibles** : vérifie la connexion aux sprites PokéAPI et essaie le style pixel.
 - **Plus de 1500 captures** : étends les plages de formules et de validations du journal avant de dépasser les bornes du classeur.
 - **Déploiement non visible** : vérifie que GitHub Pages sert bien la branche `main` du dépôt `test`.
