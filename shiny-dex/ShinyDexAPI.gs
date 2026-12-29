@@ -1,11 +1,11 @@
 /**
- * ShinyDex API v1.0 — À AJOUTER dans le projet Apps Script lié au Google Sheets
- * Ne pas supprimer le Code.gs de saisie rapide existant.
- * Installer une fois : exécuter installerShinyDex(), relever le code dans le journal,
- * puis redéployer l'Application Web (/exec).
- *
- * API protégée par code secret conservé uniquement dans ScriptProperties.
- * Le code n'est jamais incorporé aux fichiers publics GitHub.
+ * ShinyDex / Google Sheets, version 26.
+ * À ajouter au projet de saisie rapide. Le fichier optionnel de sauvegarde
+ * Drive n’est pas requis pour cette application Web.
+ * Dans le menu créé par onOpen, avant addToUi(), insérer les deux lignes
+ * .addItem('Associer un appareil', 'associerShinyDex')
+ * .addItem('Déconnecter tous les appareils', 'revoquerShinyDex')
+ * Chaque numéro d'association identifie une demande, jamais une clé de connexion.
  */
 const SHINY_API = Object.freeze({
   spreadsheetId: '1Ikt96ssgDPlfan7PKh3GQI4rjYpldzXJN_t9grx5L3M',
@@ -23,72 +23,105 @@ function shinySheet_(){
   const ss=SpreadsheetApp.getActiveSpreadsheet();
   return ss && ss.getId()===SHINY_API.spreadsheetId ? ss : SpreadsheetApp.openById(SHINY_API.spreadsheetId);
 }
-function installerShinyDex(){
+
+const DEX_LINK = Object.freeze({version:'26', pending:'dexPair.', grant:'dexDevice.'});
+function dexDigest_(key) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,key,Utilities.Charset.UTF_8)
+    .map(b=>('0'+(b&255).toString(16)).slice(-2)).join('');
+}
+function dexGrant_(token) {
+  if(typeof token!=='string'||!/^[a-f0-9]{64}$/.test(token))return '';
+  const prop=DEX_LINK.grant+dexDigest_(token);
+  return Number(PropertiesService.getScriptProperties().getProperty(prop))>Date.now()?prop:'';
+}
+function dexRequest_(p) {
+  // La page envoie seulement l'empreinte. Une demande seule ne donne aucun droit.
+  if(typeof p.proof!=='string'||!/^[a-f0-9]{64}$/.test(p.proof))throw Error('Empreinte invalide.');
+  const id=Utilities.getUuid().replace(/-/g,'').slice(0,12).toUpperCase();
+  const expires=Date.now()+600000;
+  CacheService.getScriptCache().put(DEX_LINK.pending+id,JSON.stringify({proof:p.proof,remember:p.remember===true,expires}),600);
+  return {ok:true,id,expires};
+}
+function associerShinyDex(){
+  const ui=SpreadsheetApp.getUi();
+  const result=ui.prompt('Associer un appareil à ShinyDex',
+    'Saisis uniquement le numéro affiché sur ton propre appareil, dans ShinyDex → Paramètres & sauvegarde. Il est valable 10 minutes.',
+    ui.ButtonSet.OK_CANCEL);
+  if(result.getSelectedButton()!==ui.Button.OK)return;
+  const id=result.getResponseText().toUpperCase().replace(/[- ]/g,'').trim();
+  const cache=CacheService.getScriptCache(), k=DEX_LINK.pending+id;
+  const entry=/^[A-F0-9]{12}$/.test(id)?cache.get(k):null;
+  if(!entry){ui.alert('Numéro incorrect ou expiré. Relance l’association sur le site.');return}
+  const req=JSON.parse(entry);
+  const duration=req.remember?'90 jours sur cet appareil':'cet onglet, pendant 12 h au maximum';
+  if(ui.alert('Autoriser ShinyDex ?','La demande '+id.match(/.{4}/g).join(' ')+' permettra de consulter et de modifier la collection pour '+duration+'. Vérifie que le numéro correspond à celui de ton écran.',ui.ButtonSet.YES_NO)!==ui.Button.YES)return;
+  const lock=LockService.getScriptLock();
+  lock.waitLock(12000);
+  let granted=false;
+  try {
+    if(cache.get(k)===entry&&req.expires>Date.now()){
+      const props=PropertiesService.getScriptProperties();
+      for(const [name,v] of Object.entries(props.getProperties()))if(name.startsWith(DEX_LINK.grant)&&Number(v)<=Date.now())props.deleteProperty(name);
+      props.setProperty(DEX_LINK.grant+req.proof,String(Date.now()+(req.remember?90*24:12)*3600000));
+      cache.remove(k);
+      granted=true;
+    }
+  }finally{lock.releaseLock()}
+  ui.alert(granted?'Appareil autorisé. Retourne dans ShinyDex et clique sur « Terminer la connexion ».':'Demande expirée. Relance l’association.');
+}
+function revoquerShinyDex(){
+  const ui=SpreadsheetApp.getUi();
+  if(ui.alert('Déconnecter tous les appareils ?','Les copies locales resteront disponibles. Il faudra valider à nouveau chaque appareil pour synchroniser.', ui.ButtonSet.YES_NO)!==ui.Button.YES)return;
   const p=PropertiesService.getScriptProperties();
-  let token=p.getProperty('SHINYDEX_TOKEN');
-  if(!token){
-    token=Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,'');
-    p.setProperty('SHINYDEX_TOKEN',token);
-  }
-  const ss=shinySheet_();
-  const heads={
-    [SHINY_API.meta]:['ID capture','Surnom','Poké Ball','Sexe','Nature','Lieu','Boîte HOME','État de possession','Photo Drive','Full Odds','Favori','Début chasse','Fin chasse','Tags','Notes complémentaires','Dernière modification','Baron shiny','Marques','Rubans','Taille','Jeu de sauvegarde','Console','Origine','Niveau','Date transfert','Détails complémentaires','Probabilité 1 sur','Source / conditions du taux','Heure de capture','Méthode de chasse précise'],
-    [SHINY_API.hunts]:['ID chasse','N° Dex','Jeu','Méthode','Compteur','Multiplicateur','Début','Statut','Notes','Dernière modification','Forme','Résultat','Taux saisi','Chaîne actuelle','Meilleure chaîne','Révision','Partie de jeu'],
-    [SHINY_API.goals]:['ID objectif','Titre','Catégorie','Cible','Actuel','Échéance','Statut','Notes','Dernière modification'],
-    [SHINY_API.events]:['ID événement','Date','Catégorie','ID référence','Pokémon','Valeur','Description','Jeu','Méthode'],
-    [SHINY_API.ops]:['ID opération','Date','Action','Statut','Message','Résultat'],
-    [SHINY_API.wishes]:['N° Dex','Priorité','Jeu cible','Méthode envisagée','Notes','Date ajout'],
-    [SHINY_API.extras]:['Clé','Contenu JSON','Dernière mise à jour','Révision']
-  };
-  for(const name of Object.keys(heads)){
-    let sh=ss.getSheetByName(name);
-    if(!sh){sh=ss.insertSheet(name);sh.getRange(1,1,1,heads[name].length).setValues([heads[name]]);sh.setFrozenRows(1)}
-  }
-  Logger.log('SHINYDEX TOKEN (à garder privé) : %s', token);
-  Logger.log('SHINYDEX SCRIPT ID : %s', ScriptApp.getScriptId());
-  return 'Initialisation terminée. Regarde le journal d’exécution pour copier le code secret.';
+  for(const name of p.getKeys())if(name.startsWith(DEX_LINK.grant))p.deleteProperty(name);
+  ui.alert('Les accès ShinyDex ont été révoqués.');
 }
-function shinyAuth_(token){
-  const own=PropertiesService.getScriptProperties().getProperty('SHINYDEX_TOKEN');
-  if(!own)throw new Error('API non initialisée. Exécute installerShinyDex dans Apps Script.');
-  if(!token || String(token)!==own)throw new Error('Code ShinyDex incorrect.');
+function dexReply_(v){
+  return ContentService.createTextOutput(JSON.stringify(v)).setMimeType(ContentService.MimeType.JSON);
 }
-function shinyJs_(payload,callback){
-  const name=String(callback||'');
-  if(!/^[A-Za-z_$][A-Za-z0-9_$]{0,100}$/.test(name))return ContentService.createTextOutput(JSON.stringify({ok:false,error:'Callback invalide'})).setMimeType(ContentService.MimeType.JSON);
-  return ContentService.createTextOutput(name+'('+JSON.stringify(payload)+');').setMimeType(ContentService.MimeType.JAVASCRIPT);
-}
-function doGet(e){
-  const p=(e&&e.parameter)||{};
-  if(p.api!=='1')return ContentService.createTextOutput('ShinyDex API active. Ouvre https://hawaryou.github.io/test/shiny-dex/').setMimeType(ContentService.MimeType.TEXT);
-  if(p.action==='health')return shinyJs_({ok:true,service:'ShinyDex',version:'25'},p.callback);
-  try{
-    shinyAuth_(p.token);
-    if(p.action==='ping')return shinyJs_({ok:true,message:'API active'},p.callback);
-    if(p.action==='status')return shinyJs_(shinyStatus_(p.id),p.callback);
-    if(p.action==='bootstrap')return shinyJs_(dexBootstrap(p.token),p.callback);
-    return shinyJs_({ok:false,error:'Action API inconnue'},p.callback);
-  }catch(err){return shinyJs_({ok:false,error:String(err.message||err)},p.callback)}
+function doGet(){
+  return dexReply_({ok:true,service:'ShinyDex',version:DEX_LINK.version});
 }
 function doPost(e){
-  let p;
   try{
-    if(e&&e.parameter&&e.parameter.payload)p=JSON.parse(e.parameter.payload);
-    else if(e&&e.postData&&e.postData.contents)p=JSON.parse(e.postData.contents);
-    else throw new Error('Aucune donnée reçue');
-    const result=dexAction(p);
-    return ContentService.createTextOutput(JSON.stringify(result)).setMimeType(ContentService.MimeType.JSON);
-  }catch(err){return ContentService.createTextOutput(JSON.stringify({ok:false,error:String(err.message||err)})).setMimeType(ContentService.MimeType.JSON)}
+    const body=e&&e.postData&&e.postData.contents;
+    if(!body||body.length>120000)throw Error('Requête absente ou trop volumineuse.');
+    const p=JSON.parse(body);
+    if(p.action==='health')return doGet();
+    if(p.action==='pair')return dexReply_(dexRequest_(p));
+    const key=dexGrant_(p.token);
+    if(!key)return dexReply_({ok:false,code:'AUTH',error:'Appareil non autorisé ou accès expiré.'});
+    if(p.action==='disconnect'){PropertiesService.getScriptProperties().deleteProperty(key);return dexReply_({ok:true})}
+    if(p.action==='bootstrap')return dexReply_(dexBootstrap_());
+    if(p.action==='status')return dexReply_(shinyStatus_(p.id));
+    if(p.action==='push')return dexReply_(dexAction_(p));
+    throw Error('Action non reconnue.');
+  }catch(err){
+    return dexReply_({ok:false,error:String(err.message||err).slice(0,350)});
+  }
 }
+function dexSafeCell_(x){
+  return typeof x==='string'&&/^\s*=/.test(x)?"'"+x:x;
+}
+function dexCellRow_(row){return row.map(dexSafeCell_)}
+function dexLocalDate_(date,ss){
+  if(!date)return new Date();
+  const iso=String(date).slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))throw Error('Date de capture invalide.');
+  const d=Utilities.parseDate(iso+' 12:00',ss.getSpreadsheetTimeZone(),'yyyy-MM-dd HH:mm');
+  if(shinyDate_(d)!==iso)throw Error('Date de capture invalide.');
+  return d;
+}
+let dexTimeZone_;
 function shinyDate_(value){
   if(!value)return '';
   if(Object.prototype.toString.call(value)==='[object Date]'&&!isNaN(value.getTime()))
-    return Utilities.formatDate(value,'Europe/Paris','yyyy-MM-dd');
+    return Utilities.formatDate(value,dexTimeZone_||(dexTimeZone_=shinySheet_().getSpreadsheetTimeZone()),'yyyy-MM-dd');
   if(/^\d{4}-\d{2}-\d{2}/.test(String(value)))return String(value).slice(0,10);
   return String(value);
 }
 function shinyRows_(sh,limit=0){
-  if(!sh)return [];
+  if(!sh)throw Error("Un onglet requis de ShinyDex est manquant.");
   const last=sh.getLastRow();if(last<2)return [];
   if(last>50000)throw new Error('Classeur volumineux : lecture segmentée nécessaire au-delà de 50 000 lignes.');
   const end=limit>0?Math.min(last,limit):last;
@@ -97,8 +130,7 @@ function shinyRows_(sh,limit=0){
 function shinyObjRows_(rows,keys,dates=[]){
   return rows.map(row=>Object.fromEntries(keys.map((k,i)=>[k,dates.includes(k)?shinyDate_(row[i]):(row[i]==null?'':row[i])])));
 }
-function dexBootstrap(token){
-  shinyAuth_(token);
+function dexBootstrap_(){
   const ss=shinySheet_();
   const jr=shinyRows_(ss.getSheetByName(SHINY_API.journal));
   const captures=jr.map(r=>({
@@ -122,7 +154,7 @@ function dexBootstrap(token){
 }
 function shinyStatus_(actionId){
   const id=String(actionId||'');
-  if(!id||id.length>150)return {ok:false,error:'ID de requête invalide'};
+  if(!/^[a-zA-Z0-9_-]{6,120}$/.test(id))return {ok:false,error:'ID de requête invalide'};
   const sh=shinySheet_().getSheetByName(SHINY_API.ops);
   if(!sh)return {ok:true,state:'pending'};
   const cell=sh.getRange('A2:A'+Math.max(2,sh.getLastRow())).createTextFinder(id).matchEntireCell(true).findNext();
@@ -145,22 +177,24 @@ function shinyWrite_(sheetName,key,value,rowData){
   let cell=null;
   if(value!=='')cell=sh.getRange(2,key,Math.max(1,sh.getLastRow()-1),1).createTextFinder(String(value)).matchEntireCell(true).findNext();
   const row=cell?cell.getRow():shinyFirstFree_(sh,key);
-  sh.getRange(row,1,1,rowData.length).setValues([rowData]);
+  sh.getRange(row,1,1,rowData.length).setValues([dexCellRow_(rowData)]);
   return row;
 }
 function shinyLog_(id,type,data){
   try{const sh=shinySheet_().getSheetByName(SHINY_API.events);if(!sh)return;
-    const row=shinyFirstFree_(sh);sh.getRange(row,1,1,9).setValues([[
+    const row=shinyFirstFree_(sh);sh.getRange(row,1,1,9).setValues([dexCellRow_([
       'EV-'+Utilities.getUuid().slice(0,12),new Date(),type,
       data.id||'',data.dex||'',data.count||data.qty||0,
       data.notes||'',data.game||'',data.method||''
-    ]]);
+    ])]);
   }catch(err){Logger.log('Journal non critique : '+err.message)}
 }
 function shinyAction_(type,data){
   const ss=shinySheet_();const now=new Date();
   if(!data||typeof data!=='object')throw new Error('Données absentes.');
+  if(type==='diagnostic')return {verified:true};
   if(type==='capture'){
+    if(typeof data.id!=='string'||!/^[A-Za-z0-9_-]{1,120}$/.test(data.id))throw Error('Identifiant de capture manquant.');
     const dex=Number(data.dex),qty=Number(data.qty);
     if(!Number.isInteger(dex)||dex<1||dex>1025)throw new Error('Numéro Dex invalide.');
     if(!Number.isInteger(qty)||qty<1||qty>999)throw new Error('Quantité invalide.');
@@ -168,12 +202,18 @@ function shinyAction_(type,data){
     const count=data.attempts===''||data.attempts==null?'':Number(data.attempts);
     if(count!==''&&(!Number.isInteger(count)||count<0))throw new Error('Tentatives invalides.');
     const sh=ss.getSheetByName(SHINY_API.journal);
-    const row=shinyWrite_(SHINY_API.journal,1,String(data.id),[
-      String(data.id),dex,'',String(data.game).slice(0,160),String(data.method).slice(0,120),
-      count,qty,String(data.charm||'Inconnu'),data.date?new Date(String(data.date)+'T12:00:00'):now,
-      String(data.form||'Standard'),String(data.notes||'').slice(0,1200),'',''
-    ]);
-    sh.getRange('C2').copyTo(sh.getRange(row,3),SpreadsheetApp.CopyPasteType.PASTE_FORMULA,false);
+    const id=String(data.id);
+    const cell=sh.getRange(2,1,Math.max(1,sh.getLastRow()-1),1).createTextFinder(id).matchEntireCell(true).matchCase(true).findNext();
+    const row=cell?cell.getRow():shinyFirstFree_(sh);
+    if(row>1500)throw Error('Le journal est plein. Étends les plages du tableau de bord.');
+    // Un seul enregistrement A:K, formule de C conservée, L et M d'origine intacts.
+    const formula=sh.getRange(row,3).getFormula()||sh.getRange('C2').getFormula().replace(/\bB2\b/g,'B'+row);
+    if(!formula)throw Error('Formule du nom de Pokémon introuvable.');
+    const values=dexCellRow_([id,dex,'',String(data.game).slice(0,160),String(data.method).slice(0,120),
+      count,qty,String(data.charm||'Inconnu'),dexLocalDate_(data.date,ss),
+      String(data.form||'Standard'),String(data.notes||'').slice(0,1200)]);
+    values[2]=formula;
+    sh.getRange(row,1,1,11).setValues([values]);
     sh.getRange(row,9).setNumberFormat('dd/mm/yyyy');
     shinyLog_(String(data.id),'Capture',data);
     return {id:String(data.id),sheetRow:row};
@@ -236,22 +276,22 @@ function shinyAction_(type,data){
   }
   if(type==='event'){
     const sh=ss.getSheetByName(SHINY_API.events);const row=shinyFirstFree_(sh);
-    sh.getRange(row,1,1,9).setValues([[String(data.id||Utilities.getUuid()),now,
+    sh.getRange(row,1,1,9).setValues([dexCellRow_([String(data.id||Utilities.getUuid()),now,
       String(data.category||'Note'),String(data.refId||''),
       String(data.pokemon||''),Number(data.value)||0,
-      String(data.description||''),String(data.game||''),String(data.method||'')]]);
+      String(data.description||''),String(data.game||''),String(data.method||'')])]);
     return {id:data.id,sheetRow:row};
   }
   throw new Error('Action inconnue : '+type);
 }
-function dexAction(payload){
-  shinyAuth_(payload&&payload.token);
+function dexAction_(payload){
   const actionId=String(payload.actionId||''),type=String(payload.type||'');
   if(!/^[a-zA-Z0-9_-]{6,120}$/.test(actionId))throw new Error('ID opération invalide.');
+  if(!['capture','hunt','meta','extra','event','goal','wish','diagnostic'].includes(type))throw Error('Type inconnu.');
   const lock=LockService.getScriptLock();lock.waitLock(25000);
   try{
     const sh=shinySheet_().getSheetByName(SHINY_API.ops);
-    if(!sh)throw new Error('Onglet Opérations manquant. Lance installerShinyDex.');
+    if(!sh)throw new Error('Onglet Opérations manquant.');
     const existing=sh.getRange(2,1,Math.max(1,sh.getLastRow()-1),1).createTextFinder(actionId).matchEntireCell(true).findNext();
     if(existing){
       const v=sh.getRange(existing.getRow(),1,1,6).getValues()[0];
@@ -264,82 +304,16 @@ function dexAction(payload){
       sh.getRange(row,4,1,3).setValues([['ok','',JSON.stringify(result)]]);
       SpreadsheetApp.flush();return {ok:true,state:'ok',result};
     }catch(err){
-      sh.getRange(row,4,1,3).setValues([['error',String(err.message||err),'']]);
+      sh.getRange(row,4,1,3).setValues([['error',dexSafeCell_(String(err.message||err).slice(0,350)),'']]);
       SpreadsheetApp.flush();return {ok:false,state:'error',error:String(err.message||err)};
     }
   }finally{lock.releaseLock()}
 }
-/** Optionnel : vérifier le fonctionnement en Apps Script, sans modifier les captures. */
-function diagnosticShinyDex(){
-  const token=PropertiesService.getScriptProperties().getProperty('SHINYDEX_TOKEN');
-  const d=dexBootstrap(token);
-  Logger.log('ShinyDex OK : '+d.captures.length+' lignes de capture, '+d.hunts.length+' chasses.');
-  return {captures:d.captures.length,hunts:d.hunts.length,goals:d.goals.length};
-}
 
-/**
- * V10 — Sauvegardes quotidiennes privées du classeur dans Google Drive.
- * Installation volontaire par le propriétaire : exécuter
- * installerSauvegardesShinyDex() UNE FOIS depuis l'éditeur Apps Script.
- * Ne crée aucun déclencheur automatiquement lors du déploiement Web App.
- *
- * L'accès Drive requiert le consentement aux autorisations Apps Script.
- * Seules les copies préfixées SHINYDEX_AUTO_ dans le dossier dédié sont
- * concernées par la rétention. Les fichiers originaux ne sont jamais touchés.
- */
-function installerSauvegardesShinyDex(){
-  const properties=PropertiesService.getScriptProperties();
-  const key='SHINYDEX_BACKUP_FOLDER_ID';
-  let folderId=properties.getProperty(key);
-  let folder;
-  if(folderId){
-    folder=DriveApp.getFolderById(folderId);
-  }else{
-    folder=DriveApp.createFolder('ShinyDex Hawaryou · Sauvegardes automatiques');
-    folderId=folder.getId();
-    properties.setProperty(key,folderId);
-  }
-  ScriptApp.getProjectTriggers().forEach(function(trigger){
-    if(trigger.getHandlerFunction()==='sauvegarderShinyDexDrive'){
-      ScriptApp.deleteTrigger(trigger);
-    }
-  });
-  ScriptApp.newTrigger('sauvegarderShinyDexDrive')
-    .timeBased().everyDays(1).atHour(4).inTimezone('Europe/Paris').create();
-  Logger.log('Sauvegardes ShinyDex activées. Dossier privé : '+folder.getUrl());
-  return {folderId:folderId,folderUrl:folder.getUrl(),frequency:'quotidienne'};
-}
-/** Crée une copie du classeur COMPLET avec les onglets de données et formules. */
-function sauvegarderShinyDexDrive(){
-  const lock=LockService.getScriptLock();
-  lock.waitLock(30000);
-  try{
-    const properties=PropertiesService.getScriptProperties();
-    const folderId=properties.getProperty('SHINYDEX_BACKUP_FOLDER_ID');
-    if(!folderId)throw new Error('Sauvegarde non installée : exécute installerSauvegardesShinyDex().');
-    const folder=DriveApp.getFolderById(folderId);
-    const source=DriveApp.getFileById(SHINY_API.spreadsheetId);
-    const stamp=Utilities.formatDate(new Date(),'Europe/Paris','yyyy-MM-dd_HH-mm-ss');
-    const copy=source.makeCopy('SHINYDEX_AUTO_'+stamp,folder);
-    const files=folder.getFiles(),archive=[];
-    while(files.hasNext()){
-      const file=files.next();
-      if(/^SHINYDEX_AUTO_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}$/.test(file.getName()))
-        archive.push(file);
-    }
-    archive.sort(function(a,b){return b.getDateCreated().getTime()-a.getDateCreated().getTime()});
-    archive.slice(30).forEach(function(file){file.setTrashed(true)});
-    Logger.log('Sauvegarde créée : '+copy.getUrl()+' ; archives conservées : '+Math.min(30,archive.length));
-    return {id:copy.getId(),url:copy.getUrl(),retained:Math.min(30,archive.length)};
-  }finally{lock.releaseLock()}
-}
-/** Désactive le déclencheur automatique sans supprimer les sauvegardes. */
-function desactiverSauvegardesShinyDex(){
-  let removed=0;
-  ScriptApp.getProjectTriggers().forEach(function(trigger){
-    if(trigger.getHandlerFunction()==='sauvegarderShinyDexDrive'){
-      ScriptApp.deleteTrigger(trigger);removed++;
-    }
-  });
-  return {disabled:true,triggersRemoved:removed};
+/** Contrôle en lecture dans l’éditeur. Aucun changement dans le journal. */
+function diagnosticShinyDex(){
+  const data=dexBootstrap_();
+  const ss=shinySheet_();
+  if(!ss.getSheetByName(SHINY_API.ops))throw Error('Feuille Opérations absente.');
+  console.log('ShinyDex v26 • '+data.captures.length+' captures • '+data.captures.reduce((n,x)=>n+x.qty,0)+' exemplaires • '+data.hunts.length+' chasses.');
 }
