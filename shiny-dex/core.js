@@ -7,7 +7,7 @@ const GEN_NAMES=["","Kanto","Johto","Hoenn","Sinnoh","Unys","Kalos","Alola","Gal
 const METHODS=["Rencontres libres","Masuda","Hordes","SOS","Safari des Amis","Expéditions Dynamax","Reset","Hasard","Chaîne de pêche","Poké Radar","Navidex","Raids Dynamax","Raids Téracristal","Apparitions massives","Méthode du sandwich","Œufs","Pokémon GO","Échange","Évolution","Autre"];
 const POKEBALLS=["Poké Ball","Super Ball","Hyper Ball","Master Ball","Honor Ball","Luxe Ball","Sombre Ball","Filet Ball","Scuba Ball","Rapide Ball","Mémoire Ball","Safari Ball","Compét' Ball","Love Ball","Lune Ball","Rêve Ball","Masse Ball","Appât Ball","Niveau Ball","Copain Ball","Soin Ball","Faiblo Ball","Speed Ball","Chrono Ball","Bis Ball","Ultra Ball","Autre"];
 const NATURES=["","Hardi","Solo","Brave","Rigide","Mauvais","Assuré","Docile","Relax","Malin","Lâche","Timide","Pressé","Sérieux","Jovial","Naïf","Modeste","Doux","Discret","Foufou","Pudique","Calme","Gentil","Malpoli","Prudent","Bizarre"];
-const defaultSettings={theme:"light",spriteStyle:"official",animated:false,showMissing:true,dexLayout:"grid",pageSize:72,currentGame:"",currentMethod:"",hordeFactor:5,scriptUrl:SCRIPT_URL,token:"",username:"hawaryou",shareCounts:true,starredOnly:false};
+const defaultSettings={theme:"light",spriteStyle:"official",animated:false,showMissing:true,dexLayout:"grid",pageSize:72,currentGame:"",currentMethod:"",hordeFactor:5,username:"hawaryou",shareCounts:true,starredOnly:false};
 const species=BASE.species.map(([id,name,gen,region])=>({id:Number(id),name:String(name),gen:Number(gen),region:String(region)}));
 const speciesById=new Map(species.map(p=>[p.id,p]));
 const forms=BASE.forms.map(([id,name,form,family,nature,notes],i)=>({id:Number(id),name,form,family,nature,notes,key:`${id}-${String(form).toLowerCase()}`,index:i}));
@@ -16,6 +16,8 @@ const blank=()=>({captures:[],hunts:[],goals:[],events:[],meta:[],wishlist:[],se
 let state=blank();try{const raw=JSON.parse(localStorage.getItem(KEY)||"null");if(raw&&typeof raw==="object"){state={...state,...raw,settings:{...defaultSettings,...(raw.settings||{})}}}}catch(e){}
 // Migration unique vers la palette claire. Les choix effectués ensuite sont conservés.
 if(!state.paletteV25){if(state.settings.theme==="dark")state.settings.theme="light";state.paletteV25=true;try{localStorage.setItem(KEY,JSON.stringify({...state,connected:false}))}catch(e){}}
+// Le nouveau protocole ne lit aucun ancien secret et fixe la destination côté application.
+delete state.settings.scriptUrl;delete state.settings.token;state.connected=false;
 /* Première ouverture sans Apps Script : recopie de la collection du Google Sheets dans le cache local.
    Ces entrées ne sont JAMAIS mises en file d'écriture; elles existent déjà dans le journal. */
 const SNAPSHOT=window.DEX_SNAPSHOT||null;
@@ -76,24 +78,116 @@ const localCaptures=state.captures.filter(x=>x.unsynced);
 const pending=state.queue.filter(x=>x.type==="capture").map(x=>x.data);
 const remote= data.captures.map(x=>({...x,qty:Number(x.qty)||1,dex:Number(x.dex)||0}));
 state.captures=remote;
-for(const p of [...localCaptures,...pending]){const index=state.captures.findIndex(c=>String(c.id)===String(p.id));if(index>=0){state.captures[index]={...state.captures[index],...p,unsynced:true}}else{const duplicate=state.captures.some(c=>c.dex===p.dex&&c.date===p.date&&c.game===p.game&&c.method===p.method);if(!duplicate)state.captures.push({...p,unsynced:true})}}
+for(const p of [...localCaptures,...pending]){const index=state.captures.findIndex(c=>String(c.id)===String(p.id));if(index>=0){state.captures[index]={...state.captures[index],...p,unsynced:true}}else state.captures.push({...p,unsynced:true})}
 if(data.extras&&typeof data.extras==="object"){const queued=state.queue.filter(x=>x.type==="extra");state.extras={...state.extras,...data.extras};for(const q of queued)state.extras[q.data.key]=q.data.value}
 if(Array.isArray(data.hunts))state.remoteHunts=data.hunts.map(x=>({...x}));
 for(const part of ["hunts","goals","events","meta","wishlist"]){if(Array.isArray(data[part])){const localPending=state.queue.filter(q=>({hunt:'hunts',goal:'goals',event:'events',meta:'meta',wish:'wishlist'})[q.type]===part).map(q=>q.data);state[part]=data[part];for(const item of localPending){const key=part==='wishlist'?'dex':'id';const idx=state[part].findIndex(x=>String(x[key])===String(item[key]));if(idx>=0)state[part][idx]={...state[part][idx],...item};else state[part].push(item)}}}
 state.connected=true;state.origin="Google Sheets";state.lastSync=new Date().toISOString();state.lastError="";persist()}
-function jsonp(action,params={},urlOverride=""){return new Promise((resolve,reject)=>{const cb="__sdx_"+uid("cb").replace(/-/g,"_");const script=document.createElement("script");const timer=setTimeout(()=>finish(Error("Google Apps Script n’a pas répondu.")),17000);function finish(err,data){clearTimeout(timer);script.remove();delete window[cb];err?reject(err):resolve(data)}window[cb]=data=>{if(data&&data.ok===false&&action!=="status")finish(Error(data.error||"Accès refusé."));else finish(null,data)};script.onerror=()=>finish(Error("Impossible de joindre le déploiement Apps Script."));script.referrerPolicy="no-referrer";const url=urlOverride||state.settings.scriptUrl||SCRIPT_URL;if(!validScriptUrl(url)){finish(Error("URL Apps Script /exec invalide."));return}script.src=url+(url.includes("?")?"&":"?")+new URLSearchParams({api:"1",action,callback:cb,...(action==="health"?{}:{token:state.settings.token}),...params});document.head.appendChild(script)})}
-function validScriptUrl(url){return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(url||""))}
-async function probe(url){const result=await jsonp("health",{},url||state.settings.scriptUrl||SCRIPT_URL);if(!result||result.ok!==true||result.service!=="ShinyDex")throw Error("API ShinyDex non reconnue. Vérifie la version déployée.");return result}
-function inGoogle(){return typeof google!=="undefined"&&google.script&&google.script.run}
-function gasRun(functionName,...params){return new Promise((resolve,reject)=>{google.script.run.withSuccessHandler(resolve).withFailureHandler(err=>reject(Error(err?.message||String(err))))[functionName](...params)})}
-async function connect(){if(!validScriptUrl(state.settings.scriptUrl||SCRIPT_URL)){state.connected=false;state.lastError="URL Apps Script /exec invalide.";persist();return false}if(!state.settings.token){state.connected=false;state.lastError="Code d’accès requis.";persist();return false}
-try{const data=inGoogle()?await gasRun("dexBootstrap",state.settings.token):await jsonp("bootstrap");listFromServer(data);await flushQueue();return true}catch(e){state.connected=false;state.lastError=e.message;persist();return false}}
+// Association à partir du menu privé du classeur. La clé reste hors des sauvegardes.
+const DEVICE_KEY=KEY+".device26";
+const link={pending:null,remember:false,busy:"",notice:"",error:"",verified:"",lastRead:null};
+let deviceKey="",pendingKey="",syncPromise=null,flushPromise=null;
+try{
+  const saved=localStorage.getItem(DEVICE_KEY);
+  if(/^[a-f0-9]{64}$/.test(saved||"")){deviceKey=saved;link.remember=true}
+}catch(_){}
+function hasDevice(){return !!deviceKey}
+function forgetKey(){
+  deviceKey="";state.connected=false;link.remember=false;link.verified="";link.lastRead=null;
+  try{localStorage.removeItem(DEVICE_KEY)}catch(_){}
+}
+function inGoogle(){return false}
+function hex(bytes){return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("")}
+async function request(action,args={},key=deviceKey){
+  if(!navigator.onLine)throw Error("Hors ligne. Les modifications restent sur cet appareil.");
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
+  try{
+    const body=JSON.stringify({...args,action,...(key?{token:key}:{})});
+    const response=await fetch(SCRIPT_URL,{method:"POST",body,headers:{"Content-Type":"text/plain;charset=UTF-8"},
+      redirect:"follow",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",signal:controller.signal});
+    if(!response.ok)throw Error("Google Apps Script a répondu avec le code "+response.status+".");
+    let result;
+    try{result=await response.json()}catch(_){throw Error("Réponse Google invalide. Vérifie le déploiement.")}
+    if(result?.ok!==true){
+      const err=Error(result?.error||"Google n’a pas confirmé cette opération.");
+      err.code=result?.code;err.serverState=result?.state;
+      if(err.code==="AUTH"&&key===deviceKey&&deviceKey)forgetKey();
+      throw err;
+    }
+    return result;
+  }catch(e){
+    if(e.name==="AbortError")throw Error("Délai dépassé. La synchronisation pourra être relancée.");
+    if(e instanceof TypeError)throw Error("Impossible de joindre Google. Vérifie le réseau puis réessaie.");
+    throw e;
+  }finally{clearTimeout(timer)}
+}
+async function probe(){
+  const v=await request("health",{},"");
+  if(v.service!=="ShinyDex"||v.version!=="26")throw Error("Version de l’API incompatible.");
+  return v;
+}
+async function beginPair(remember=false){
+  if(deviceKey)throw Error("Cet appareil est déjà associé.");
+  const key=hex(crypto.getRandomValues(new Uint8Array(32)));
+  const proof=hex(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(key)));
+  const v=await request("pair",{proof,remember},"");
+  if(!/^[A-F0-9]{12}$/.test(v.id||""))throw Error("Demande invalide.");
+  pendingKey=key;link.pending={id:v.id,expires:v.expires,remember};
+}
+function cancelPair(){pendingKey="";link.pending=null}
+function applyRemote(data){
+  if(!Array.isArray(data?.captures)||data.source!=="Google Sheets"||!["meta","hunts","goals","events","wishlist"].every(k=>Array.isArray(data[k])))throw Error("Réponse incomplète. Copie locale conservée.");
+  if(!data.captures.length&&state.captures.some(c=>!c.unsynced))throw Error("Le journal Google paraît vide. Copie locale conservée.");
+  if(!state.linkBackup26&&state.captures.length){
+    try{createBackup("Avant la première synchronisation");state.linkBackup26=true}
+    catch(_){throw Error("Espace local insuffisant pour la copie de sécurité. Exporte ta collection avant de réessayer.")}
+  }
+  link.lastRead={entries:data.captures.length,stock:data.captures.reduce((n,c)=>n+(Number(c.qty)||1),0)};
+  listFromServer(data);
+}
+async function finishPair(){
+  if(!link.pending||!pendingKey)throw Error("Lance d’abord l’association.");
+  let data;
+  try{data=await request("bootstrap",{},pendingKey)}
+  catch(e){if(e.code==="AUTH")throw Error("Validation manquante. Vérifie le numéro dans le menu Shiny Dex du classeur, puis réessaie.");throw e}
+  applyRemote(data);
+  deviceKey=pendingKey;
+  if(link.pending.remember)try{localStorage.setItem(DEVICE_KEY,deviceKey);link.remember=true}catch(_){}
+  cancelPair();await flushQueue();
+  if(state.queue.length)throw Error(state.lastError||"Des envois restent à confirmer.");
+}
+async function disconnect(){
+  if(flushPromise||syncPromise)throw Error("Attends la fin de la synchronisation.");
+  if(deviceKey)await request("disconnect");
+  forgetKey();cancelPair();state.lastError="";persist();
+}
+async function diagnose(){
+  const id=uid("check");
+  const ack=await request("push",{type:"diagnostic",actionId:id,data:{}});
+  if(ack.state!=="ok")throw Error("Écriture non confirmée.");
+  const proof=await request("status",{id});
+  if(proof.state!=="ok"||JSON.parse(proof.result||"{}").verified!==true)throw Error("Relecture non confirmée.");
+  link.verified=new Date().toISOString();
+}
+function connect(){
+  if(syncPromise)return syncPromise;
+  if(!hasDevice())return Promise.resolve(false);
+  syncPromise=(async()=>{
+    try{
+      if(flushPromise)await flushPromise;
+      const data=await request("bootstrap");
+      applyRemote(data);await flushQueue(true);
+      return state.connected&&!state.queue.length;
+    }catch(e){state.connected=false;state.lastError=e.message;persist();return false}
+  })().finally(()=>{syncPromise=null;emit("sync")});
+  return syncPromise;
+}
 async function refresh(force=false){if(!force&&Date.now()-lastFetch<25000)return;lastFetch=Date.now();return connect()}
 function recordLocal(type,data){let action=null;
 if(type==="hunt"||type==="extra"){
   for(let i=state.queue.length-1;i>=0;i--){const op=state.queue[i];
     const same=op.type===type&&(type==="hunt"?String(op.data?.id)===String(data.id):String(op.data?.key)===String(data.key));
-    if(same&&!(inflight&&i===0)){
+    if(same&&!op.attempted&&!(inflight&&i===0)){
       action=op;op.data=type==="hunt"?{...data,revision:Number(op.data?.revision??data.revision)||0}:data;
       op.created=Date.now();break;
     }
@@ -107,13 +201,47 @@ else if(type==="goal"){const i=state.goals.findIndex(x=>x.id===data.id);i>=0?sta
 else if(type==="wish"){const i=state.wishlist.findIndex(x=>Number(x.dex)===Number(data.dex));i>=0?state.wishlist[i]={...state.wishlist[i],...data}:state.wishlist.push(data)}
 else if(type==="event")state.events.unshift(data);
 else if(type==="extra"){state.extras[data.key]=data.value;}
-persist();if(state.settings.token&&navigator.onLine)flushQueue();return action.actionId}
-function postForm(action){return new Promise(resolve=>{const iframe=document.createElement("iframe");iframe.style.display="none";iframe.name="shiny_post_"+uid();const form=document.createElement("form");form.method="POST";form.target=iframe.name;form.action=state.settings.scriptUrl||SCRIPT_URL;form.style.display="none";const f=document.createElement("input");f.name="payload";f.value=JSON.stringify({...action,token:state.settings.token});form.appendChild(f);document.body.append(iframe,form);form.submit();setTimeout(()=>{iframe.remove();form.remove()},18000);resolve()})}
-async function send(action){if(inGoogle())return gasRun("dexAction",{...action,token:state.settings.token});
-await postForm(action);for(let i=0;i<7;i++){await new Promise(r=>setTimeout(r,1050+i*320));try{const v=await jsonp("status",{id:action.actionId});if(v.state==="ok")return v;if(v.state==="error"){const er=Error(v.error||"Opération refusée.");er.serverError=true;throw er}}catch(e){if(e.serverError||/refus|invalide|interdit|non autoris|incorrect/.test(e.message.toLowerCase()))throw e}}
-throw Error("Transmission non confirmée : l’opération reste en attente.")}
-async function flushQueue(){if(inflight||!state.settings.token||!navigator.onLine||!state.queue.length)return;inflight=true;emit("sync");
-try{while(state.queue.length){const op=state.queue[0];try{const res=await send(op);if(res?.ok===false||res?.state==="error")throw Error(res.error||"Erreur Apps Script");state.queue.shift();if(op.type==="hunt"){let result=res?.result;try{if(typeof result==="string")result=JSON.parse(result)}catch(e){}const revision=Number(result?.revision)||0;if(revision){const hunt=state.hunts.find(h=>h.id===op.data.id);if(hunt)hunt.revision=revision;for(const next of state.queue.filter(q=>q.type==="hunt"&&q.data.id===op.data.id))next.data.revision=revision}}if(op.type==="capture"){const x=state.captures.find(c=>c.id===op.data.id);if(x)delete x.unsynced}state.lastSync=new Date().toISOString();state.connected=true;state.lastError="";persist()}catch(e){state.lastError=e.message;persist();break}}}finally{inflight=false;emit("sync")}}
+persist();if(hasDevice()&&navigator.onLine)flushQueue();return action.actionId}
+async function send(op){
+  const res=await request("push",{actionId:op.actionId,type:op.type,data:op.data});
+  if(res.state!=="ok")throw Error("Envoi non confirmé. L’opération est conservée.");
+  const result=typeof res.result==="string"?JSON.parse(res.result):res.result;
+  if(!result||!Number.isInteger(result.sheetRow)||result.sheetRow<2)throw Error("Ligne Google non confirmée.");
+  return result;
+}
+function flushQueue(fromSync=false){
+  if(flushPromise)return flushPromise;
+  if(!fromSync&&syncPromise)return syncPromise;
+  if(!deviceKey||!navigator.onLine||!state.queue.length)return Promise.resolve(false);
+  inflight=true;
+  flushPromise=(async()=>{
+    while(state.queue.length){
+      const op=state.queue[0];
+      try{
+        op.attempted=(op.attempted||0)+1;
+        persist();
+        const result=await send(op);
+        if(state.queue[0]!==op)throw Error("La file locale a changé. Vérifie la dernière opération.");
+        state.queue.shift();
+        if(op.type==="hunt"&&result.revision){
+          const h=state.hunts.find(x=>x.id===op.data.id);
+          if(h)h.revision=result.revision;
+          for(const next of state.queue.filter(q=>q.type==="hunt"&&q.data.id===op.data.id))next.data.revision=result.revision;
+        }
+        if(op.type==="capture"&&!state.queue.some(q=>q.type==="capture"&&q.data.id===op.data.id)){
+          const x=state.captures.find(c=>c.id===op.data.id);if(x)delete x.unsynced;
+        }
+        state.lastSync=new Date().toISOString();state.connected=true;state.lastError="";persist();
+      }catch(e){
+        state.connected=false;
+        state.lastError=e.message;op.lastError=e.message;
+        persist();return false;
+      }
+    }
+    return true;
+  })().finally(()=>{inflight=false;flushPromise=null;emit("sync")});
+  return flushPromise;
+}
 function latestCounter(id){return state.hunts.find(h=>h.id===id)}
 function saveCapture(data){const id=data.id||uid("SH");const x={id,dex:Number(data.dex),name:speciesName(data.dex),game:safeStr(data.game),method:safeStr(data.method),attempts:data.attempts===""||data.attempts==null?"":Number(data.attempts),qty:Math.max(1,Number(data.qty)||1),charm:data.charm||"Inconnu",date:data.date||today(),form:data.form||"Standard",notes:data.notes||""};recordLocal("capture",x);
 if(data.meta){const extra={id,...data.meta,updated:today()};recordLocal("meta",extra)}
@@ -134,7 +262,8 @@ for(const r of rows.slice(1)){const dex=Number(field(r,["n° dex","num dex","dex
 const existing=new Set(state.captures.map(x=>x.id));let added=0;for(const x of items){if(!speciesById.has(Number(x.dex)))continue;let id=String(x.id||uid("IMP"));if(existing.has(id))continue;existing.add(id);state.captures.push({...x,id,unsynced:true});added++}
 state.origin="Import local";persist();return added}
 function download(name,text,type="text/plain"){const blob=new Blob([text],{type});const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-window.addEventListener("online",()=>{emit("online");if(state.settings.token)connect()});
+window.addEventListener("offline",()=>{state.connected=false;emit("sync")});
+window.addEventListener("online",()=>{emit("online");if(hasDevice())connect()});
 function saveMeta(data){const x={...data,id:String(data.id||"")};if(!x.id)throw Error("Capture manquante");recordLocal("meta",x);return x}
 function saveExtra(key,value){const data={key:String(key),value,updated:new Date().toISOString()};recordLocal("extra",data);return value}
 function setExtraLocal(key,value){state.extras[key]=value;persist();return value}
@@ -143,5 +272,6 @@ const BACKUP_KEY="hawaryou.shinydex.backups.v1";
 function listBackups(){try{return JSON.parse(localStorage.getItem(BACKUP_KEY)||"[]")}catch(e){return []}}
 function createBackup(label="Sauvegarde manuelle"){const x={id:uid("backup"),label,date:new Date().toISOString(),captureCount:state.captures.length,data:rawBackup()};const all=[x,...listBackups()].slice(0,8);localStorage.setItem(BACKUP_KEY,JSON.stringify(all));return {id:x.id,date:x.date,label:x.label,captureCount:x.captureCount}}
 function restoreBackup(id){if(state.queue.length)throw Error("Restauration bloquée : des modifications sont encore en attente de synchronisation. Exporte-les ou attends leur confirmation avant de restaurer.");const x=listBackups().find(b=>b.id===id);if(!x)throw Error("Sauvegarde introuvable");createBackup("Avant restauration "+new Date().toLocaleString("fr-FR"));for(const part of ["captures","meta","hunts","goals","wishlist","events","extras"])if(x.data[part])state[part]=JSON.parse(JSON.stringify(x.data[part]));state.connected=false;state.origin="Restauration locale "+x.date;state.queue=[];persist();return x}
-window.DexCore={state,species,speciesById,forms,games,GEN_NAMES,METHODS,POKEBALLS,NATURES,saveCapture,saveHunt,saveGoal,saveWish,logEvent,settings,setLocal,saveMeta,saveExtra,setExtraLocal,rawBackup,listBackups,createBackup,restoreBackup,subscribe,emit,persist,connect,refresh,flushQueue,aggregate,getMeta,achievements,randMissing,speciesName,generation,sprite,imageFallback,fmt,pct,today,dateOnly,esc,uid,exportCaptureCSV,exportElementCSV,importFile,download,KEY,SCRIPT_URL,jsonp,probe,validScriptUrl,inGoogle};
+window.DexCore={state,species,speciesById,forms,games,GEN_NAMES,METHODS,POKEBALLS,NATURES,saveCapture,saveHunt,saveGoal,saveWish,logEvent,settings,setLocal,saveMeta,saveExtra,setExtraLocal,rawBackup,listBackups,createBackup,restoreBackup,subscribe,emit,persist,connect,refresh,flushQueue,aggregate,getMeta,achievements,randMissing,speciesName,generation,sprite,imageFallback,fmt,pct,today,dateOnly,esc,uid,exportCaptureCSV,exportElementCSV,importFile,download,KEY,SCRIPT_URL,link,hasDevice,beginPair,cancelPair,finishPair,probe,diagnose,disconnect,inGoogle};
 })();
+

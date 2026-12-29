@@ -24,12 +24,12 @@ function empty(emoji,msg,detail,action){return'<div class="empty"><span class="i
 function syncUI(){
  const connected=!!S.connected,queue=S.queue?.length||0,chip=$('#sync-chip'),pill=$('#connection-pill');
  chip?.classList.toggle('connected',connected);pill?.classList.toggle('connected',connected);
- const label=connected?'Google Sheets connecté':queue?queue+' envoi(s) en attente':S.snapshotVersion?'Copie locale disponible':'Mode local';
+ const label=queue?queue+' envoi(s) en attente':connected?'Google Sheets connecté':!navigator.onLine?'Hors ligne':'Copie locale disponible';
  $('#sync-label').textContent=label;
- $('#conn-text').textContent=connected?'Google Sheets':queue?'À synchroniser':'Mode local';
- if(S.lastError||queue||!connected){
+ $('#conn-text').textContent=queue?'À synchroniser':connected?'Google Sheets':!navigator.onLine?'Hors ligne':'Mode local';
+ if(ui.view!=='settings'&&(S.lastError||queue||!connected)){
    banner.className='status-banner show'+(S.lastError?' error':'');
-   const intro=S.lastError?'⚠️ '+esc(S.lastError):queue?'⏳ '+queue+' modification(s) en attente de Google Sheets':S.snapshotVersion?'☁ Ta collection est disponible localement. Active Google Sheets pour enregistrer les nouveautés.':'☁ Active Google Sheets pour sauvegarder tes captures.';
+   const intro=S.lastError?'⚠️ '+esc(S.lastError):queue?'⏳ '+queue+' modification(s) en attente de Google Sheets':D.hasDevice()?(navigator.onLine?'Connexion à Google Sheets…':'Mode hors ligne. Tes changements seront envoyés au retour du réseau.'):'Ta collection est enregistrée ici. Associe cet appareil pour la synchroniser.';
    banner.innerHTML='<strong>'+intro+'</strong> '+btn('Paramètres','settings','btn-small btn-ghost');
  }else{banner.className='status-banner';banner.innerHTML=''}
 }
@@ -127,17 +127,8 @@ function share(a){let report=a.year.at(-1);return heading('Partager & sauvegarde
 '<div class="analytics-grid">'+panel(ptitle('Carte de collection')+'<div class="summary-banner">'+svgRing(a.percentage*100,'Living Dex')+'<div><h2>HAWARYOU</h2><p>'+a.obtained+' shiny species · '+a.stock+' exemplaires</p></div></div><div class="mt-24">'+btn('🖼️ Générer la carte PNG','share-card','btn-primary btn-block')+'</div>')+
 panel(ptitle('Mes données')+'<p class="tiny">Les exports ne modifient pas le classeur et peuvent servir de sauvegarde personnelle.</p><div class="mini-card-list">'+btn('⬇ Exporter CSV complet','export-csv','btn-secondary btn-block')+btn('⬇ Exporter JSON','export-json','btn-secondary btn-block')+btn('📊 Rapport mensuel','monthly-report','btn-secondary btn-block')+'</div>')+
 panel(ptitle('Pokémon Element SH')+'<p class="muted" style="font-size:12px">Le site ne possède pas d’API d’import vérifiée. Le CSV peut faciliter la saisie manuelle, mais aucune écriture automatique vers ton profil n’est activée.</p>'+btn('Préparer CSV Element SH','export-element','btn-primary btn-block')+'<div class="mt-12"><a target="_blank" rel="noopener" href="https://www.pokemon-element-sh.fr/shinydex/hawaryou">Ouvrir mon profil Pokémon Element SH ↗</a></div>')+
-panel(ptitle('Partage du Pokédex')+'<p class="tiny">Lien vers l’application. Ta collection reste privée tant qu’elle n’est pas importée sur un site public ou publiée volontairement.</p>'+btn('Copier le lien','copy-link','btn-secondary btn-block')+'</div>');}
-function settings(a){return heading('Paramètres & synchronisation','Configure l’accès à ton Google Sheets, les thèmes, les sprites et les réglages de chasse.')+
-'<div class="settings-list">'+panel(ptitle('🔐 Google Sheets / Apps Script')+
-'<div class="helper">Le déploiement actuel doit inclure <b>ShinyDexAPI.gs</b> et la fonction <b>installerShinyDex()</b> doit avoir été exécutée une fois. Puis crée une nouvelle version du déploiement Web App. N’inscris jamais le code secret dans GitHub.</div>'+
-'<div class="mt-18"><label>URL Apps Script /exec</label><input id="script-url" autocomplete="off" value="'+esc(S.settings.scriptUrl||D.SCRIPT_URL)+'"/></div>'+
-'<div class="mt-12"><label>Code secret créé par installerShinyDex()</label><input id="api-token" type="password" autocomplete="off" placeholder="Code d’accès personnel (64 caractères)" value="'+esc(S.settings.token||'')+'"/></div>'+
-'<div class="mt-18 field-row">'+btn('Tester l’API','probe-api','btn-secondary')+btn('⇄ Connecter et synchroniser','connect','btn-primary')+btn('Réessayer la file ('+S.queue.length+')','flush','btn-secondary')+'</div><p class="tiny mt-12">Statut : '+(S.connected?'<span class="success">Connecté à Google Sheets</span>':'<span class="gold">Non connecté</span>')+(S.lastSync?' · Dernière synchronisation : '+esc(D.dateOnly(S.lastSync)):'')+'</p>'+(S.lastError?'<p class="danger-text tiny">'+esc(S.lastError)+'</p>':'')+
-'<div class="mt-12"><a href="https://github.com/hawaryou/test/blob/main/shiny-dex/ShinyDexAPI.gs" target="_blank" rel="noopener noreferrer">Voir le script Apps Script à installer ↗</a></div>')+
-panel(ptitle('🎨 Apparence')+'<label>Thème</label><div class="segmented" style="width:100%;margin-bottom:14px">'+[['dark','🌙 Sombre'],['light','☀️ Clair'],['galaxy','🌌 Galaxie']].map(x=>'<button class="'+(S.settings.theme===x[0]?'active':'')+'" data-action="theme" data-value="'+x[0]+'">'+x[1]+'</button>').join('')+'</div><label>Style des sprites</label><select id="sprite-style">'+selectOption('official','Illustrations HOME',S.settings.spriteStyle)+selectOption('pixel','Pixels classiques',S.settings.spriteStyle)+'</select><div class="mt-18 field-row"><label style="margin:0"><input id="animated-toggle" type="checkbox" '+(S.settings.animated?'checked':'')+'> Animation des Pokémon (si disponible)</label></div><p class="tiny mt-12">Les images sont fournies par PokéAPI ; certaines espèces et formes ne disposent pas de tous les styles.</p>')+
-panel(ptitle('🎮 Mes habitudes')+'<label>Pseudo de collection</label><input id="user-name" value="'+esc(S.settings.username)+'" maxlength="40"/><div class="mt-12"><label>Jeu par défaut</label><select id="preferred-game">'+selectOption('','Choisir...',S.settings.currentGame)+D.games.map(g=>selectOption(g.name,g.name,S.settings.currentGame)).join('')+'</select></div><div class="mt-12"><label>Méthode par défaut</label><select id="preferred-method">'+selectOption('','Choisir...',S.settings.currentMethod)+D.METHODS.map(x=>selectOption(x,x,S.settings.currentMethod)).join('')+'</select></div><div class="mt-12"><label>Multiplicateur horde</label><input type="number" id="horde-factor" min="1" max="25" value="'+num(S.settings.hordeFactor||5)+'"/></div><div class="mt-18">'+btn('Enregistrer les préférences','save-settings','btn-primary btn-block')+'</div>')+
-panel(ptitle('💾 Données locales & iPhone')+'<p class="tiny">Une copie locale et les actions en attente sont conservées dans ce navigateur. Les données ne sont garanties dans Google Sheets qu’après confirmation de synchronisation.</p><div class="chip-row">'+btn('Importer CSV / JSON','import','btn-secondary')+btn('Exporter JSON','export-json','btn-secondary')+'</div><div class="helper mt-18">Sur iPhone : ouvre cette page dans Safari, puis Partager → Sur l’écran d’accueil. L’application conserve son interface même hors connexion ; les changements sont envoyés dès que la connexion revient.</div><div class="helper warning mt-18">Ne partage jamais ton code secret Apps Script. Ne publie pas de capture contenant des données personnelles que tu souhaites garder privées.</div>')+'</div>';}
+panel(ptitle('Partage du Pokédex')+'<p class="tiny">Lien vers l’application. Le site inclut un instantané historique public. Tes nouvelles captures restent sur les appareils associés et dans le classeur.</p>'+btn('Copier le lien','copy-link','btn-secondary btn-block')+'</div>');}
+function settings(){return window.ShinyPlus.views.settings()}
 function modalOpen(title,body,footer=''){modal.className='modal-holder show';modal.innerHTML='<div class="modal-backdrop" data-action="modal-close"></div><section class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-header"><h2>'+title+'</h2><button type="button" class="close-btn" data-action="modal-close" aria-label="Fermer">×</button></div>'+body+(footer?'<div class="modal-footer">'+footer+'</div>':'')+'</section>';document.body.style.overflow='hidden'}
 function modalClose(){modal.className='modal-holder';modal.innerHTML='';document.body.style.overflow=''}
 function field(label,name,value='',type='text',extra=''){return'<div><label>'+label+'</label><input type="'+type+'" name="'+name+'" value="'+esc(value)+'" '+extra+'/></div>'}
@@ -195,7 +186,7 @@ if(form.id==='capture-form'){const dex=Number(v.dex);if(!dex||!v.game||!v.method
 if(v.attempts!==''&&(!Number.isInteger(Number(v.attempts))||Number(v.attempts)<0)){toast('Nombre de tentatives invalide.',true);return}
 const existing=String(form.dataset.existing||'');const old=S.captures.find(c=>c.id===existing);
 const x=D.saveCapture({...old,...v,id:existing||undefined,dex,meta:{...D.getMeta(existing),nickname:v.nickname,ball:v.ball,gender:v.gender,nature:v.nature,location:v.location,ownership:v.ownership,fullOdds:v.fullOdds,photo:v.photo,favorite:!!form.querySelector('[name=favorite]:checked'),tags:v.tags,shalpha:!!form.querySelector('[name=shalpha]:checked'),marks:v.marks,ribbons:v.ribbons,size:v.size,console:v.console,saveFile:v.saveFile,origin:v.origin,level:v.level,transferred:v.transferred,details:v.details,odds:v.odds,oddsConditions:v.oddsConditions,captureTime:v.captureTime,methodDetail:v.methodDetail}});
-D.settings({currentGame:v.game,currentMethod:v.method});const next=e.submitter?.dataset.next==='yes';modalClose();toast('Capture '+x.name+' enregistrée localement. Synchronisation en cours…');if(next)captureForm();return}
+D.settings({currentGame:v.game,currentMethod:v.method});const next=e.submitter?.dataset.next==='yes';modalClose();toast('Capture '+x.name+' enregistrée sur cet appareil.');if(next)captureForm();return}
 if(form.id==='hunt-form'){if(!v.dex||!v.game){toast('Choisis Pokémon et jeu.',true);return}const h=D.saveHunt(v);D.logEvent('Début chasse',{refId:h.id,pokemon:D.speciesName(h.dex),value:h.count,game:h.game,method:h.method});modalClose();toast('Compteur de chasse créé');go('hunts');return}
 if(form.id==='goal-form'){D.saveGoal({...v,id:form.dataset.id||undefined});modalClose();toast('Objectif enregistré');go('goals');return}
 if(form.id==='wish-form'){D.saveWish(v);modalClose();toast('Pokémon ajouté à la wishlist');go('goals');return}}
@@ -221,9 +212,6 @@ case'dex-filter':ui.filter=val;ui.page=1;render();break;
 case'prev-page':ui.page=Math.max(1,ui.page-1);render();break;case'next-page':ui.page++;render();break;
 case'captures-prev':ui.capturePage=Math.max(1,ui.capturePage-1);render();break;case'captures-next':ui.capturePage++;render();break;
 case'theme':D.settings({theme:val});break;
-case'probe-api':{const url=$('#script-url')?.value?.trim()||D.SCRIPT_URL;toast('Test de l’API en cours…');D.probe(url).then(v=>toast('API ShinyDex v'+v.version+' accessible.')).catch(e=>toast('Test impossible : '+e.message,true));break}
-case'connect':{const url=$('#script-url')?.value?.trim(),token=$('#api-token')?.value?.trim();D.settings({scriptUrl:url||D.SCRIPT_URL,token:token||''});toast('Connexion Google Sheets en cours…');D.connect().then(ok=>{toast(ok?'Connecté à Google Sheets !':'Connexion impossible : '+(S.lastError||'vérifie ton script.'),!ok);render()});break}
-case'flush':D.flushQueue().then(()=>toast(S.queue.length?'Certaines écritures attendent toujours.':'File de synchronisation traitée.'));break;
 case'save-settings':D.settings({username:$('#user-name')?.value?.trim()||'hawaryou',currentGame:$('#preferred-game')?.value||'',currentMethod:$('#preferred-method')?.value||'',hordeFactor:Math.max(1,Number($('#horde-factor')?.value)||5)});toast('Préférences sauvegardées');break;
 case'odds':{const rate=Math.max(2,Number($('#odds-rate').value)||4096),n=Math.max(0,Number($('#odds-n').value)||0),pct=(1-Math.pow(1-1/rate,n))*100;$('#odds-result').textContent=pct.toFixed(2).replace('.',',')+' %';break}
 case'export-csv':D.download('ShinyDex-hawaryou.csv',D.exportCaptureCSV(),'text/csv;charset=utf-8');break;
@@ -250,8 +238,12 @@ $('#overlay').addEventListener('click',()=>{$('#sidebar').classList.remove('open
 $('#import-file').addEventListener('change',e=>{if(e.target.files?.length){e.target.value='';toast('Utilise le nouvel assistant d’import pour vérifier les doublons avant validation.');go('importreview')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){modalClose();$('#sidebar').classList.remove('open');$('#overlay').hidden=true}if(e.key==='n'&&!e.target.matches('input,textarea,select')&&(e.ctrlKey||e.metaKey)){e.preventDefault();captureForm()}});
 window.ShinyDexUI={go,render,modalOpen,modalClose,toast,captureForm,huntForm,setGeneration:n=>{ui.gen=Number(n);go('pokedex')},globalCard:shareCard,speciesDetail};
-D.subscribe(()=>render());
+D.subscribe(topic=>{
+ if((topic==='sync'||topic==='online')&&ui.view!=='settings'){syncUI();return}
+ if(ui.view==='quickcapture'&&root.querySelector('input,select')){syncUI();return}
+ render()
+});
 const initial=location.hash.slice(1);ui.view=views[initial]?initial:'dashboard';render();
-if(S.settings.token)D.connect().then(ok=>{if(ok)toast('✨ Google Sheets synchronisé');else toast('Connexion Google Sheets à vérifier.',true)});
+if(D.hasDevice()&&navigator.onLine)D.connect();
 if('serviceWorker'in navigator&&!D.inGoogle())navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();

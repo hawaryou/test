@@ -83,19 +83,68 @@ function quickcapture(){
  '<div class="sl15-actions">'+P.btn('Enregistrer la capture','sl15-save-capture','','btn-primary')+P.btn('Annuler','captures','','btn-secondary')+'</div>'+
  '<p class="sl15-muted">Enregistré localement d’abord, puis synchronisé avec Sheets lorsque l’envoi est confirmé.</p></section>';
 }
+const sheetURL='https://docs.google.com/spreadsheets/d/1Ikt96ssgDPlfan7PKh3GQI4rjYpldzXJN_t9grx5L3M/edit';
+function syncView(){
+ const l=D.link, q=S.queue, paired=D.hasDevice(), p=l.pending, disabled=l.busy?'disabled':'';
+ const act=(label,id,primary=false)=>P.btn(label,'cloud-'+id,disabled,primary?'btn-primary':'btn-secondary');
+ const when=dt=>E(new Date(dt).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+ const tag=S.connected&&!q.length?'Synchronisé':!navigator.onLine?'Hors ligne':q.length?'À synchroniser':paired?'Appareil associé':p?'Validation en attente':'Mode local';
+ const open='<a class="sh26-sheet" href="'+sheetURL+'" target="_blank" rel="noopener noreferrer">Ouvrir mon classeur ↗</a>';
+ let info='';
+ if(paired){
+   info='<p>'+(l.lastRead?'Dernière lecture du journal · <b>'+F(l.lastRead.entries)+' captures</b> et <b>'+F(l.lastRead.stock)+' exemplaires</b>. ':'')+
+     (l.remember?'Cet appareil est mémorisé pour 90 jours maximum.':'Connexion temporaire dans cet onglet. Fermer ou recharger la page termine la session.')+'</p>'+
+      '<div class="sh26-tools">'+act(q.length?'Reprendre les envois':'Synchroniser maintenant','sync',true)+act('Vérifier l’écriture','check')+open+'</div>'+
+      (l.verified?'<p class="sh26-result">✓ Écriture et relecture confirmées le '+when(l.verified)+'.</p>':'<p class="sh26-hint">Le test écrit une ligne de diagnostic dans Opérations. Il ne modifie aucune capture.</p>');
+ }else if(p){
+   info='<div class="sh26-pair"><div><span>Numéro de cet appareil</span><strong id="pairing-code">'+E(p.id.match(/.{4}/g).join(' '))+'</strong><small>Valable 10 minutes · Garde cet onglet ouvert.</small></div>'+
+     '<ol><li>'+open+' sur ordinateur.</li><li>Dans le menu <b>✨ Shiny Dex</b>, choisis <b>Associer un appareil</b>.</li><li>Saisis le numéro et valide dans Google Sheets. Reviens ici pour terminer.</li></ol></div>'+
+     '<div class="sh26-tools">'+act('Terminer la connexion','finish',true)+act('Annuler','cancel')+'</div>';
+ }else{
+   info='<p>Relie ce navigateur à ton classeur pour retrouver tes captures, tes compteurs et tes objectifs sur tes autres appareils.</p>'+
+    '<label class="sh26-remember"><input id="remember-device" type="checkbox"> Mémoriser ce navigateur personnel pendant 90 jours</label>'+
+    '<div class="sh26-tools">'+act('Associer cet appareil','start',true)+act('Tester l’API','probe')+open+'</div>'+
+    '<p class="sh26-hint">La validation se fait depuis le menu Shiny Dex du classeur sur ordinateur. Sans mémorisation, la connexion dure le temps de cet onglet, jusqu’à 12 h.</p>';
+ }
+ const kinds={capture:'Capture',meta:'Détails',hunt:'Chasse',goal:'Objectif',extra:'Préférences',wish:'Souhait',event:'Événement'};
+ const queue=q.length?'<details class="sh26-queue"><summary>'+F(q.length)+' modification'+(q.length>1?'s':'')+' en attente sur cet appareil</summary>'+q.map(op=>'<div><b>'+E(kinds[op.type]||'Envoi')+'</b> '+(op.data.dex?E(D.speciesName(op.data.dex)):'')+' · '+when(op.created)+(op.lastError?'<p class="sl15-error">'+E(op.lastError)+'</p>':'')+'</div>').join('')+'</details>':'';
+ const message=l.busy||l.error||S.lastError||l.notice;
+ return '<section class="sl15-panel sh26-sync" aria-labelledby="sync-title"><div class="sh26-title"><div><span class="sl18-section-kicker">SYNCHRONISATION</span><h2 id="sync-title">Google Sheets</h2></div><span class="sh26-state '+(S.connected&&!q.length?'ready':'')+'">'+tag+'</span></div>'+
+ info+'<div role="status" aria-live="polite" class="sh26-note '+(!l.busy&&(l.error||S.lastError)?'problem':'')+'">'+E(message)+'</div>'+queue+
+ '<div class="sh26-foot"><span>'+(S.lastSync?'Dernier échange confirmé le '+when(S.lastSync):'Aucune synchronisation confirmée')+'</span>'+
+ (paired?'<button type="button" data-action="xp-cloud-disconnect" '+disabled+'>Déconnecter cet appareil</button>':'')+'</div></section>';
+}
+async function cloudAction(title,fn){
+ const l=D.link;if(l.busy)return;
+ l.busy=title;l.error='';l.notice='';P.render();
+ try{l.notice=await fn()||''}catch(e){l.error=e.message||'La connexion a échoué.'}
+ finally{l.busy='';P.render()}
+}
+P.actions['cloud-start']=()=>{
+ const keep=!!$('#remember-device')?.checked;
+ cloudAction('Création de la demande…',()=>D.beginPair(keep));
+};
+P.actions['cloud-cancel']=()=>{D.cancelPair();D.link.error='';D.link.notice='';P.render()};
+P.actions['cloud-finish']=()=>cloudAction('Lecture du classeur et vérification des envois…',async()=>{
+ await D.finishPair();return 'Connexion établie. Les prochains envois sont automatiques.';
+});
+P.actions['cloud-probe']=()=>cloudAction('Test de Google Apps Script…',async()=>{
+ const v=await D.probe();return 'API ShinyDex v'+v.version+' accessible. Associe cet appareil pour accéder au journal.';
+});
+P.actions['cloud-check']=()=>cloudAction('Écriture puis relecture du diagnostic…',()=>D.diagnose());
+P.actions['cloud-sync']=()=>cloudAction('Synchronisation en cours…',async()=>{
+ if(!await D.connect())throw Error(S.lastError||'Certaines modifications restent en attente.');
+ return 'Collection actualisée. Tous les envois sont confirmés.';
+});
+P.actions['cloud-disconnect']=()=>cloudAction('Déconnexion…',async()=>{await D.disconnect();return 'Appareil déconnecté. La copie locale reste disponible.'});
 function settingsView(){
  const backups=D.listBackups();
  return P.head('Paramètres & sauvegarde','Tout le nécessaire pour protéger et personnaliser ton Living Dex.')+
- section('☁ Google Sheets','<p class="sl15-muted">État : '+(S.connected?'Connecté':'Non connecté')+' · '+S.queue.length+' envoi(s) en attente</p>'+
- '<label>URL Apps Script /exec<input id="script-url" type="url" autocomplete="off" value="'+E(S.settings.scriptUrl||D.SCRIPT_URL)+'"></label>'+
- '<label>Code d’accès privé<input id="api-token" type="password" autocomplete="off" placeholder="Code défini dans Apps Script" value="'+E(S.settings.token||'')+'"></label>'+
- '<div class="sl15-actions"><button class="btn btn-primary" data-action="connect">Connecter</button><button class="btn btn-secondary" data-action="flush">Réessayer les envois</button></div>'+
- (S.lastError?'<p class="sl15-error">'+E(S.lastError)+'</p>':'')+
- '<p class="sl15-muted">La copie historique reste visible hors connexion ; les nouveautés ne sont sauvegardées dans Sheets qu’après activation du script et confirmation de la synchronisation.</p><a class="sl15-link" href="https://github.com/hawaryou/test/blob/main/shiny-dex/ShinyDexAPI.gs" target="_blank" rel="noopener noreferrer">Voir le script Apps Script à installer ↗</a>')+
+ syncView()+
  section('🎨 Apparence','<div class="sl15-actions">'+[['dark','🌙 Sombre'],['light','☀️ Clair'],['galaxy','🌌 Galaxie']].map(([id,t])=>'<button class="sl15-chip '+(S.settings.theme===id?'active':'')+'" data-action="xp-sl15-theme" data-theme="'+id+'">'+t+'</button>').join('')+'</div>')+
  section('💾 Sauvegardes','<p class="sl15-muted">Les anciens réglages et données restent conservés. Exporte une copie pour sécuriser ta collection.</p>'+
  '<div class="sl15-actions">'+P.btn('Exporter JSON','sl15-json','','btn-secondary')+P.btn('Exporter CSV','sl15-csv','','btn-secondary')+P.btn('Sauvegarder ici','sl15-backup','','btn-secondary')+'</div>'+ (backups.length?'<details class="sl15-local-restores"><summary>Restaurer une ancienne sauvegarde locale</summary>'+backups.map(x=>'<button data-action="xp-sl15-restore" data-id="'+E(x.id)+'"><strong>'+E(x.label)+'</strong><small>'+E(new Date(x.date).toLocaleString('fr-FR'))+' · '+F(x.captureCount)+' captures</small></button>').join('')+'</details>':'') )+
- '<p class="sl15-muted">Aucune sauvegarde Drive automatique ne fonctionne sans activation préalable dans Apps Script.</p>';
+ '<p class="sl15-muted">Les sauvegardes locales restent dans ce navigateur. Les exports ne contiennent aucune clé de connexion.</p>';
 }
 
 /* Three essential views replace the legacy large tables and secondary graphs. */
@@ -178,7 +227,7 @@ P.actions['sl15-save-capture']=()=>{
  if(!Number.isInteger(qty)||qty<1||qty>999)return P.toast('Nombre d’exemplaires invalide.',true);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return P.toast('Date invalide.',true);
  D.saveCapture({dex,game,method,attempts,qty,date,charm,form:'Standard'});D.settings({currentGame:game,currentMethod:method});
- selectedDex=0;searchDex='';P.toast('✨ Capture enregistrée.');P.goto('captures');
+ selectedDex=0;searchDex='';P.toast(D.hasDevice()?'Capture enregistrée. Envoi à Google Sheets en cours.':'Capture enregistrée sur cet appareil.');P.goto('captures');
 };
 P.actions['sl15-theme']=e=>D.settings({theme:e.dataset.theme||'dark'});
 P.actions['sl15-backup']=()=>{try{D.createBackup('Sauvegarde Living Dex '+D.today());P.toast('Sauvegarde locale créée.');P.render()}catch(e){P.toast('Sauvegarde impossible : '+e.message,true)}};
@@ -197,3 +246,4 @@ P.inputs['sl15-search']=e=>{
  searchDex=e.target.value;selectedDex=0;smoothSearchRender('sl15-search',searchDex);return true;
 };
 })();
+
