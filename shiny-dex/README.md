@@ -1,3 +1,32 @@
+## Version 25 — Palette claire et connexion Google Sheets
+
+- Thème clair coloré par défaut, avec dégradés, cartes de statistiques différenciées et générations colorées.
+- Les thèmes sombre et galaxie restent disponibles dans les paramètres. Une migration unique remplace l’ancien thème sombre par défaut. Les choix suivants sont conservés.
+- Le bouton « Tester l’API » vérifie la présence de l’API ShinyDex sans transmettre le code secret. Le bouton « Connecter et synchroniser » vérifie ensuite l’accès au classeur.
+- Les URL de connexion sont limitées aux déploiements Google Apps Script /exec.
+
+### Activer la connexion
+
+1. Dans le [classeur ShinyDex](https://docs.google.com/spreadsheets/d/1Ikt96ssgDPlfan7PKh3GQI4rjYpldzXJN_t9grx5L3M/edit), ouvrir Extensions → Apps Script.
+2. Ajouter ou remplacer le fichier **ShinyDexAPI.gs** avec la [version du dépôt](./ShinyDexAPI.gs). Conserver le script de saisie rapide. Si ce dernier définit déjà doGet ou doPost, fusionner les gestionnaires avant déploiement afin de garder une seule définition de chaque fonction.
+3. Exécuter **installerShinyDex** et accepter les autorisations Google nécessaires. Conserver le code secret du journal d’exécution en privé.
+4. Déployer → Gérer les déploiements → Modifier → Nouvelle version. Utiliser le lien /exec du déploiement. L’application GitHub Pages doit pouvoir joindre l’application Web sans redirection interactive vers une connexion Google. Évaluer les paramètres d’accès et la protection par code avant de déployer.
+5. Dans ShinyDex → Paramètres & sauvegarde, saisir l’URL /exec et le code secret, tester l’API puis connecter et synchroniser. Vérifier la dernière synchronisation et la file d’attente. Ne pas publier le code secret dans GitHub.
+6. La sauvegarde quotidienne Drive reste facultative. Exécuter installerSauvegardesShinyDex uniquement si souhaité.
+
+La publication du code dans GitHub ne déploie pas automatiquement le projet Google. Une synchronisation réelle doit être vérifiée après installation et autorisation dans Google.
+
+### Améliorations proposées
+
+- Priorité haute : confirmer les écritures dans Sheets et afficher les erreurs de chaque opération en attente.
+- Priorité haute : afficher un état clair de disponibilité du service et permettre la reprise après une coupure.
+- Priorité moyenne : ajouter des filtres de disponibilité des shiny par jeu et méthode, avec sources et dates de vérification.
+- Priorité moyenne : proposer des objectifs par génération et des suggestions de chasse adaptées aux jeux possédés.
+- Priorité moyenne : ajouter une comparaison des chances cumulées pour différents nombres de rencontres.
+- Priorité basse : personnaliser davantage les couleurs des générations et les animations des badges.
+
+---
+
 # ✨ ShinyDex Hawaryou — application web & iPhone
 
 **Application :** https://hawaryou.github.io/test/shiny-dex/  
