@@ -1,0 +1,77 @@
+/* ShinyDex — palette claire et détails de collection */
+body[data-theme="light"] {
+  color-scheme: light;
+  --bg:#f4f3fc; --bg2:#ecebfa; --sidebar:#ffffff; --panel:#ffffff;
+  --panel-strong:#f8f6ff; --panel-hi:#f0edff; --input:#ffffff;
+  --text:#252443; --muted:#514d70; --subtle:#696584;
+  --accent:#5940c6; --accent2:#087eae; --gold:#925500; --danger:#b52f55;
+  --border:#dcd8ef; --shadow:0 10px 28px #443b7410;
+}
+body[data-theme="light"] {
+  background:radial-gradient(ellipse at 92% 3%,#dcefff 0,transparent 34%),
+    radial-gradient(ellipse at 28% 42%,#eee3ff 0,transparent 40%),var(--bg);
+  background-attachment:fixed;
+}
+body[data-theme="light"] #background-orbs {display:none}
+body[data-theme="light"] .sidebar {background:linear-gradient(180deg,#fff 15%,#f3edff 100%);box-shadow:4px 0 24px #443b7409}
+body[data-theme="light"] .brand-icon {background:linear-gradient(145deg,#7151e0,#168eca);color:white;box-shadow:0 5px 16px #7151e035}
+body[data-theme="light"] .nav-link.active,body[data-theme="light"] .mobile-link.active {
+  color:#5136bd;background:linear-gradient(110deg,#ede5ff,#def3ff);
+}
+body[data-theme="light"] .topbar {background:#faf9fff0;border-color:var(--border)}
+body[data-theme="light"] .hero,body[data-theme="light"] .hero-v9 {
+  background:radial-gradient(ellipse at 85% 12%,#fff0ad 0,transparent 30%),
+    radial-gradient(ellipse at 60% 110%,#b1ebfa 0,transparent 42%),
+    linear-gradient(115deg,#e9d8ff 0%,#d9e8ff 55%,#ffdfe9 100%);
+  border:1px solid #c9b8ee;color:#282044;box-shadow:0 12px 30px #6d51b21c;
+}
+body[data-theme="light"] .hero p,body[data-theme="light"] .hero-description {color:#454363}
+body[data-theme="light"] .hero .eyebrow {color:#5034ad}
+body[data-theme="light"] .shine-word {color:#6133ba;background:none;-webkit-text-fill-color:#6133ba}
+body[data-theme="light"] .hero:before {color:#6745b512}
+body[data-theme="light"] .v9-showcase,body[data-theme="light"] .v9-sprite {border-color:#b4a1db;background-color:#ffffff48}
+body[data-theme="light"] .v9-sprite small {color:#3e3262}
+body[data-theme="light"] .btn-primary {background:linear-gradient(115deg,#6645d0,#256ac4);color:#fff;border-color:#5540bb;box-shadow:0 4px 12px #5940c632}
+body[data-theme="light"] .btn-secondary,body[data-theme="light"] .btn-ghost {color:var(--text);border-color:var(--border)}
+body[data-theme="light"] .panel,body[data-theme="light"] .sl15-panel {
+  background:linear-gradient(150deg,#fff 65%,#f5f1ff);border-color:var(--border);
+}
+body[data-theme="light"] .stat-card {border-top:4px solid var(--tile);background:linear-gradient(145deg,#fff 48%,var(--wash))}
+body[data-theme="light"] .stat-card:nth-child(4n+1){--tile:#6650d2;--wash:#eee7ff}
+body[data-theme="light"] .stat-card:nth-child(4n+2){--tile:#008576;--wash:#dcf7ee}
+body[data-theme="light"] .stat-card:nth-child(4n+3){--tile:#1c74af;--wash:#dff2ff}
+body[data-theme="light"] .stat-card:nth-child(4n+4){--tile:#a45a11;--wash:#fff0d6}
+body[data-theme="light"] .stat-card .stat-value {color:var(--tile)}
+body[data-theme="light"] .v9-shortcut,body[data-theme="light"] .v9-shortcut-icon {
+  color:var(--text);background:linear-gradient(135deg,#fff,#eee8ff);border-color:var(--border);
+}
+body[data-theme="light"] .v9-shortcut:nth-child(2) {background:#e2f5ff}
+body[data-theme="light"] .v9-shortcut:nth-child(3) {background:#e2f8ee}
+body[data-theme="light"] .v9-shortcut:nth-child(4) {background:#fff0dc}
+body[data-theme="light"] .pokemon-card,body[data-theme="light"] .home-slot {
+  background:linear-gradient(155deg,#fff 42%,color-mix(in srgb,var(--gen-color,#b9a7ed) 18%,white));
+  border-color:color-mix(in srgb,var(--gen-color,#b9a7ed) 45%,white);
+}
+body[data-theme="light"] .pokemon-card.owned {
+  background:linear-gradient(150deg,#fff 32%,color-mix(in srgb,var(--gen-color,#70cbb8) 32%,white));
+  border-top:3px solid var(--gen-color,#008576);
+}
+body[data-theme="light"] .pokemon-card:not(.owned) img {filter:none;opacity:.76}
+body[data-theme="light"] .pokemon-card .id {color:#555176}
+body[data-theme="light"] .pokemon-card.owned .foot {color:#006b5c}
+body[data-theme="light"] .pokemon-card:hover {box-shadow:0 9px 22px #5940c628;border-color:#7458d8}
+body[data-theme="light"] .progress,body[data-theme="light"] .sl15-track {background:#e4def5}
+body[data-theme="light"] .status-banner {background:#fff1d6;color:#70420a;border-color:#edcd94}
+body[data-theme="light"] .status-banner.error {background:#ffe5ec;color:#85203c;border-color:#efb6c4}
+body[data-theme="light"] .stat-card .stat-foot,body[data-theme="light"] .tiny {color:var(--subtle)}
+body[data-theme="light"] .sl18-generation {
+  background:linear-gradient(125deg,#fff,color-mix(in srgb,var(--region-accent,#bca4ed) 24%,white));
+  color:var(--text);border-color:color-mix(in srgb,var(--region-accent,#bca4ed) 50%,white);
+}
+body[data-theme="light"] .sl18-generation.is-active {outline:2px solid #7054d3;outline-offset:1px}
+body[data-theme="light"] .chip.active,body[data-theme="light"] .segmented .active {background:#e7dfff;color:#4026a0;border-color:#a998ea}
+body[data-theme="light"] input,body[data-theme="light"] select,body[data-theme="light"] textarea {color:var(--text);background:var(--input);border-color:var(--border)}
+:focus-visible {outline:3px solid #7560da;outline-offset:3px}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
