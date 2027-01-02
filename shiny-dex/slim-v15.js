@@ -54,6 +54,8 @@ function home(a){
  <div class="track28" role="progressbar" aria-label="Espèces obtenues" aria-valuenow="${a.obtained}" aria-valuemax="${a.total}"><i style="width:${percent(a.obtained,a.total)}%"></i></div></div>
  <button type="button" class="explore28" data-action="xp-sl15-gen" data-gen="0">Explorer le Dex ${icon('next',17)}</button></div></section>
  <div class="metrics28">${stat('stack',a.stock,'Exemplaires','captures','iris28')}${stat('grid',missing,'À obtenir','show-missing','blue28')}${stat('star',window.ShinySmart.targets().length,'Cibles suivies','radar','rose28')}${stat('prize',wins,'Badges','achievements','gold28')}</div>
+ ${window.ShinyHistory33?.teaser()||''}
+ <section class="memory-teaser33"><div class="memory-icon33">${icon('star',27)}</div><div><small>Défis</small><h2>Bingo Shiny</h2><p>Une grille de neuf défis à compléter.</p></div>${P.btn('Ouvrir le bingo','bingo')}</section>
  <div class="homegrid28">
  <section class="panel28"><div class="row28"><h2>${icon('hunt')}Mes shasses${active.length?'<em>'+active.length+'</em>':''}</h2>${link('Compteurs','hunts')}</div>
  ${active.length?active.slice(0,3).map(hunt).join('')+begin('route','plus','Nouvelle shasse','Choisis un lieu et tes cibles','iris28'):

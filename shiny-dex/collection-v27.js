@@ -4,7 +4,7 @@
 const D=window.DexCore,S=D.state,P=window.ShinyPlus,A=window.SD27,O=window.ShinyOddsEngine;
 const {b,act,E,F,name,img,go,render,tag,tabs,box,gloss,$,norm,sel,input,pct,formList}=A;
 const dexNav=v=>tabs([['Pokémon','pokedex',v==='pokedex'],['Familles','families',v==='families'],['Évolutions','evolutions',v==='evolutions'],['Formes','forms',v==='forms']]);
-const logNav=v=>tabs([['Journal','captures',v==='captures'],['Doublons','duplicates',v==='duplicates'],['Calendrier','calendar',v==='calendar'],['Records','records',v==='records'],['Bilan annuel','annual',v==='annual']]);
+const logNav=v=>tabs([['Journal','captures',v==='captures'],['Doublons','duplicates',v==='duplicates'],['Calendrier','calendar',v==='calendar'],['Records','records',v==='records'],['Bilan annuel','annual',v==='annual'],['Souvenirs du jour','memories',v==='memories']]);
 P.dexNav=dexNav;P.logNav=logNav;
 const edit=(c,text)=>`<button data-action="edit-capture" data-id="${E(c.id)}" class="v27-line">${img(c.dex)}<span><strong>${E(name(c.dex))}${c.qty>1?' ×'+F(c.qty):''}</strong><small>${E(text||[c.game,c.method,c.date].filter(Boolean).join(' · '))}</small></span><i>›</i></button>`;
 const held=c=>!['Échangé','Évolué','Perdu'].includes(D.getMeta(c.id).ownership);
