@@ -30,8 +30,8 @@ function facts(a){
   }
   const form=clean(c.form);
   if(form&&form!=='standard'&&form!=='normal')special.add(form);
-  if(isDate(c.date)){
-   const dayKey=String(c.date).slice(0,10),y=dayKey.slice(0,4),mon=dayKey.slice(0,7);
+  for(const date of D.dates30(c).keys())if(isDate(date)){
+   const dayKey=String(date).slice(0,10),y=dayKey.slice(0,4),mon=dayKey.slice(0,7);
    day.add(dayKey);years.add(y);monthly.set(mon,(monthly.get(mon)||0)+1);yearly.set(y,(yearly.get(y)||0)+1);
   }
   if(bool(m.favorite))counters.favorite++;

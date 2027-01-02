@@ -26,7 +26,8 @@ const pct=(n,total)=>F(percent(n,total),1)+' %';
 const genInfo=g=>`<button type="button" class="region28" data-action="xp-sl15-gen" data-gen="${g.gen}" style="--ink:${GEN_COLORS[g.gen]}">
  <span class="rArt28">${img(STARTERS[g.gen])}</span>
  <span><span class="row28"><strong>${E(g.name)}</strong><small>${pct(g.owned,g.total)}</small></span><i class="track28"><i style="width:${percent(g.owned,g.total)}%"></i></i><small>Génération ${g.gen} · ${g.owned} sur ${g.total}</small></span></button>`;
-const rowDate=(a,b)=>String(b.date||'').localeCompare(String(a.date||''));
+const newest30=c=>c.qty>1?[...D.dates30(c).keys()].sort().at(-1)||'':c.date||'';
+const rowDate=(a,b)=>newest30(b).localeCompare(newest30(a));
 const shot=(c,mini=false)=>{
  const meta=D.getMeta(c.id),detail=[c.game||'Jeu inconnu',!mini?c.method:''].filter(Boolean).join(' · ');
  const phase=window.SD27.phaseOf(c.id);
@@ -34,8 +35,8 @@ const shot=(c,mini=false)=>{
  const variant=c.form&&norm(c.form)!=='standard'?c.form:'';
  return `<button type="button" class="shot28 ${mini?'mini28':''}" data-action="edit-capture" data-id="${E(c.id)}">
  <span class="thumb28">${img(c.dex)}</span><span class="who28"><b>${E(D.speciesName(c.dex))}${c.qty>1?' ×'+F(c.qty):''}${meta.favorite?' <i aria-label="Favori">★</i>':''}</b>
- <small>${E(detail)}</small>${!mini?'<small>'+E([variant,meta.location,phaseInfo,meta.ownership&&meta.ownership!=='Possédé'?meta.ownership:''].filter(Boolean).join(' · '))+'</small>':''}</span>
- <span class="when28"><small>${E(formatDate(c.date))}</small>${!mini?'<b>'+(c.attempts==null||c.attempts===''?'Sans compteur':F(c.attempts)+' essais')+'</b>':''}</span>
+ <small>${E(detail)}</small>${!mini?'<small>'+E([variant,P.places30(c),phaseInfo,meta.ownership&&meta.ownership!=='Possédé'?meta.ownership:''].filter(Boolean).join(' · '))+'</small>':''}</span>
+ <span class="when28"><small>${E(P.datesLabel30(c))}</small>${!mini?'<b>'+(c.attempts==null||c.attempts===''?'Sans compteur':F(c.attempts)+' essais')+'</b>':''}</span>
  ${icon(mini?'right':'edit',16)}</button>`
 };
 function home(a){
@@ -79,7 +80,7 @@ function dexView(a){
  const v=a.by.get(p.id),color=GEN_COLORS[p.gen];
  return `<button style="--ink:${color}" class="species28 ${v?'have28':'missing28'}" data-action="detail" data-id="${p.id}">
  <span class="row28"><small>#${String(p.id).padStart(4,'0')}</small>${v?icon('check',16):''}</span>${img(p.id)}<b>${E(p.name)}</b><small>${v?(v.count>1?F(v.count)+' exemplaires':'Obtenu'):'À obtenir'}</small></button>`}).join('');
- return P.head('Living Dex','Ouvre une fiche pour consulter tes captures ou trouver un lieu de shasse.',link('Mes cibles','radar','star'))+P.dexNav('pokedex')+
+ return P.head('Living Dex','Ouvre une fiche pour consulter tes captures ou trouver un lieu de shasse.','<div class=tools30>'+link('Dates et lieux','corrections','calendar')+link('Mes cibles','radar','star')+'</div>')+P.dexNav('pokedex')+
  `<section class="panel28 filters28"><div class="row28"><h2>${E(current.name)}</h2><span class="ratio28">${current.owned} / ${F(current.total)} · ${pct(current.owned,current.total)}</span></div>
  <div class="track28"><i style="width:${percent(current.owned,current.total)}%"></i></div>
  <div class="fields28">${searchField('sl15-dex-search',dexQuery,'Nom ou numéro')+dropdown('Génération','sl15-dex-gen',[[0,'Toutes les générations'],...a.gen.map(g=>[g.gen,'G'+g.gen+' · '+g.name])],dexGen)}</div>
@@ -92,10 +93,10 @@ function captureView(){
  const methods=unique(S.captures.map(c=>c.method).filter(Boolean)).sort((a,b)=>a.localeCompare(b,'fr'));
  const q=norm(capQuery);
  const list=S.captures.filter(c=>{
-   const m=D.getMeta(c.id);return (capGame==='all'||capGame===c.game)&&(capMethod==='all'||capMethod===c.method)&&(!capStar||m.favorite)&&(!q||[D.speciesName(c.dex),c.game,c.form,m.location,m.nickname,String(c.dex).padStart(4,'0')].some(s=>norm(s).includes(q)))
- }).sort(({new:rowDate,old:(a,b)=>!a.date-!b.date||rowDate(b,a),dex:(a,b)=>a.dex-b.dex,count:(a,b)=>Number(b.attempts)-Number(a.attempts)})[capSort]);
+   const m=D.getMeta(c.id);return (capGame==='all'||capGame===c.game)&&(capMethod==='all'||capMethod===c.method)&&(!capStar||m.favorite)&&(!q||[D.speciesName(c.dex),c.game,c.form,P.places30(c),m.nickname,String(c.dex).padStart(4,'0')].some(s=>norm(s).includes(q)))
+ }).sort(({new:rowDate,old:(a,b)=>!newest30(a)-!newest30(b)||rowDate(b,a),dex:(a,b)=>a.dex-b.dex,count:(a,b)=>Number(b.attempts)-Number(a.attempts)})[capSort]);
  const pages=Math.max(1,Math.ceil(list.length/24));capPage=Math.max(1,Math.min(pages,capPage));
- return P.head('Mes captures','Retrouve une capture et ouvre sa fiche pour la modifier.')+P.logNav('captures')+
+ return P.head('Mes captures','Retrouve une capture et ouvre sa fiche pour la modifier.',link('Dates et lieux','corrections','calendar'))+P.logNav('captures')+
  `<section class="panel28 filters28"><div class="fields28 journalFields28">${searchField('sl15-cap-search',capQuery,'Pokémon, lieu, surnom…')+dropdown('Jeu','sl15-cap-game',[['all','Tous les jeux'],...games],capGame)+dropdown('Méthode','cap-method28',[['all','Toutes les méthodes'],...methods],capMethod)+dropdown('Trier par','cap-sort28',[['new','Plus récentes'],['old','Plus anciennes'],['dex','N° de Pokédex'],['count','Plus de tentatives']],capSort)}</div>
  <div class="row28"><div class="chips28"><button aria-pressed="${capStar}" data-action="xp-capstar">${icon('star',16)} Favoris</button>${capStar||capGame!=='all'||capMethod!=='all'||capQuery||capSort!=='new'?link('Effacer','capclear','close'):''}</div>
  <small>${F(list.length)} fiche${list.length!==1?'s':''} · ${F(list.reduce((t,c)=>t+Number(c.qty||1),0))} exemplaire${list.reduce((t,c)=>t+Number(c.qty||1),0)!==1?'s':''}</small></div></section>
@@ -158,13 +159,13 @@ function syncView(){
  const l=D.link, q=S.queue, paired=D.hasDevice(), p=l.pending, disabled=l.busy?'disabled':'';
  const act=(label,id,primary=false)=>P.btn(label,'cloud-'+id,disabled,primary?'btn-primary':'btn-secondary');
  const when=dt=>E(new Date(dt).toLocaleString('fr-FR',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'}));
- const tag=S.connected&&!q.length?'Synchronisé':!navigator.onLine?'Hors ligne':q.length?'À synchroniser':paired?'Appareil associé':p?'Validation en attente':'Mode local';
+ const tag=S.connected&&!q.length?'Synchronisé':!navigator.onLine?'Hors ligne':q.length?(D.waiting30()?'À vérifier':'Envoi en cours'):paired?'Appareil associé':p?'Validation en attente':'Mode local';
  const open='<a class="sh26-sheet" href="'+sheetURL+'" target="_blank" rel="noopener noreferrer">Ouvrir mon classeur ↗</a>';
  let info='';
  if(paired){
    info='<p>'+(l.lastRead?'Dernière lecture du journal · <b>'+F(l.lastRead.entries)+' captures</b> et <b>'+F(l.lastRead.stock)+' exemplaires</b>. ':'')+
      (l.remember?'Cet appareil est mémorisé pour 90 jours maximum.':'Connexion temporaire dans cet onglet. Fermer ou recharger la page termine la session.')+'</p>'+
-      '<div class="sh26-tools">'+act(q.length?'Reprendre les envois':'Synchroniser maintenant','sync',true)+act('Vérifier l’écriture','check')+open+'</div>'+
+      '<div class="sh26-tools">'+act('Relire le classeur','sync',true)+act('Vérifier l’écriture','check')+open+'</div>'+
       (l.verified?'<p class="sh26-result">✓ Écriture et relecture confirmées le '+when(l.verified)+'.</p>':'<p class="sh26-hint">Le test écrit une ligne de diagnostic dans Opérations. Il ne modifie aucune capture.</p>');
  }else if(p){
    info='<div class="sh26-pair"><div><span>Numéro de cet appareil</span><strong id="pairing-code">'+E(p.id.match(/.{4}/g).join(' '))+'</strong><small>Valable 10 minutes · Garde cet onglet ouvert.</small></div>'+
@@ -176,11 +177,10 @@ function syncView(){
     '<div class="sh26-tools">'+act('Associer cet appareil','start',true)+act('Tester l’API','probe')+open+'</div>'+
     '<p class="sh26-hint">La validation se fait depuis le menu Shiny Dex du classeur sur ordinateur. Sans mémorisation, la connexion dure le temps de cet onglet, jusqu’à 12 h.</p>';
  }
- const kinds={capture:'Capture',meta:'Détails',hunt:'Shasse',goal:'Objectif',extra:'Préférences',wish:'Souhait',event:'Événement'};
- const queue=q.length?'<details class="sh26-queue"><summary>'+F(q.length)+' modification'+(q.length>1?'s':'')+' en attente sur cet appareil</summary>'+q.map(op=>'<div><b>'+E(op.type==='extra'&&op.data.key?.startsWith('hunt27.')?'Détails de shasse':kinds[op.type]||'Envoi')+'</b> '+(op.data.dex?E(D.speciesName(op.data.dex)):'')+' · '+when(op.created)+(op.lastError?'<p class="sl15-error">'+E(op.lastError)+'</p>':'')+'</div>').join('')+'</details>':'';
+ const queue=P.queueCard30();
  const message=l.busy||l.error||S.lastError||l.notice;
  return '<section class="panel28 sh26-sync" aria-labelledby="sync-title"><div class="sh26-title"><div><h2 id="sync-title">'+icon('cloud')+'Google Sheets</h2></div><span class="sh26-state '+(S.connected&&!q.length?'ready':'')+'">'+tag+'</span></div>'+
- info+'<div role="status" aria-live="polite" class="sh26-note '+(!l.busy&&(l.error||S.lastError)?'problem':'')+'">'+E(message)+'</div>'+queue+
+ queue+info+'<div role="status" aria-live="polite" class="sh26-note '+(!l.busy&&(l.error||S.lastError)?'problem':'')+'">'+E(message)+'</div>'+
  '<div class="sh26-foot"><span>'+(S.lastSync?'Dernier échange confirmé le '+when(S.lastSync):'Aucune synchronisation confirmée')+'</span>'+
  (paired?'<button type="button" data-action="xp-cloud-disconnect" '+disabled+'>Déconnecter cet appareil</button>':'')+'</div></section>';
 }
@@ -195,8 +195,8 @@ P.actions['cloud-start']=()=>{
  cloudAction('Création de la demande…',()=>D.beginPair(keep));
 };
 P.actions['cloud-cancel']=()=>{D.cancelPair();D.link.error='';D.link.notice='';P.render()};
-P.actions['cloud-finish']=()=>cloudAction('Lecture du classeur et vérification des envois…',async()=>{
- await D.finishPair();return 'Connexion établie. Les prochains envois sont automatiques.';
+P.actions['cloud-finish']=()=>cloudAction('Lecture du classeur…',async()=>{
+ await D.finishPair();return S.queue.length?'Appareil associé. Vérifie les données en attente avant tout envoi.':'Connexion établie. Collection actualisée.';
 });
 P.actions['cloud-probe']=()=>cloudAction('Test de Google Apps Script…',async()=>{
  const v=await D.probe();return 'API ShinyDex v'+v.version+' accessible. Associe cet appareil pour accéder au journal.';
@@ -204,7 +204,7 @@ P.actions['cloud-probe']=()=>cloudAction('Test de Google Apps Script…',async()
 P.actions['cloud-check']=()=>cloudAction('Écriture puis relecture du diagnostic…',()=>D.diagnose());
 P.actions['cloud-sync']=()=>cloudAction('Synchronisation en cours…',async()=>{
  if(!await D.connect())throw Error(S.lastError||'Certaines modifications restent en attente.');
- return 'Collection actualisée. Tous les envois sont confirmés.';
+ return S.queue.length?'Classeur relu. Les modifications locales restent en attente.':'Collection actualisée.';
 });
 P.actions['cloud-disconnect']=()=>cloudAction('Déconnexion…',async()=>{await D.disconnect();return 'Appareil déconnecté. La copie locale reste disponible.'});
 function settingsView(){
@@ -235,7 +235,7 @@ P.actions['sl15-save-capture']=()=>{
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return P.toast('Date invalide.',true);
  const location=$('#sl15-location').value.trim(),ball=$('#sl15-ball').value;
  D.saveCapture({dex,game,method,attempts,qty,date,charm,form:$('#sl27-form')?.value||'Standard',meta:location||ball?{location,ball}:undefined});D.settings({currentGame:game,currentMethod:method});
- P.toast(D.hasDevice()?'Capture enregistrée. Envoi à Google Sheets en cours.':'Capture enregistrée sur cet appareil.');capQuery='';capGame=capMethod='all';capStar=false;capSort='new';capPage=1;leaveCapture();
+ P.toast(D.hasDevice()&&!D.waiting30()?'Capture enregistrée. Envoi à Google Sheets en cours.':'Capture enregistrée sur cet appareil.');capQuery='';capGame=capMethod='all';capStar=false;capSort='new';capPage=1;leaveCapture();
 };
 P.actions['sl15-theme']=e=>D.settings({theme:e.dataset.theme||'dark'});
 P.actions['sl15-backup']=()=>{try{D.createBackup('Sauvegarde Living Dex '+D.today());P.toast('Sauvegarde locale créée.');P.render()}catch(e){P.toast('Sauvegarde impossible : '+e.message,true)}};

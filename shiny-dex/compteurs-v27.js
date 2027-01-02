@@ -250,6 +250,6 @@ act('confirm',()=>{
   }
  });
  deltaMem.delete(id);
- P.toast(name(d)+' ajouté au journal. '+(keep?'Phase '+(number+1)+' · total conservé à '+F(h.count)+'.':D.hasDevice()?'Envoi en cours.':'Enregistré sur cet appareil.'));
+ P.toast(name(d)+' ajouté au journal. '+(keep?'Phase '+(number+1)+' · total conservé à '+F(h.count)+'.':D.hasDevice()&&!D.waiting30()?'Envoi en cours.':'Enregistré sur cet appareil.'));
 });
 })();

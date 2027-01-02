@@ -95,7 +95,7 @@ act('trade',k=>{const x=dupes().find(y=>y.key===k);if(x)P.save('trade27.'+k,!x.o
 const valid=c=>/^\d{4}-\d{2}-\d{2}$/.test(c.date);
 let month='',pickedDay=0;
 function calendar(){
- const dated=S.captures.filter(valid),months=[...new Set(dated.map(c=>c.date.slice(0,7)))].sort().reverse();
+ const dated=D.exemplars30().filter(valid),months=[...new Set(dated.map(c=>c.date.slice(0,7)))].sort().reverse();
  if(!month)month=months[0]||D.today().slice(0,7);
  const [year,m]=month.split('-').map(Number),days=new Date(year,m,0).getDate(),offset=(new Date(year,m-1,1).getDay()+6)%7;
  const hits=dated.filter(c=>c.date.startsWith(month)),perDay=day=>hits.filter(c=>c.date.endsWith('-'+pad(day)));
@@ -106,8 +106,8 @@ function calendar(){
  return P.head('Calendrier des captures','Sélectionne un jour pour retrouver les fiches de tes shiny.')+logNav('calendar')+
  box('<div class="v27-flex"><h2>'+fmt(month)+' · '+F(total(hits))+' exemplaires</h2><div class="v27-actions">'+'<button type="button" class="v27-btn" data-action="xp-v27-month" data-k="-1" aria-label="Mois précédent">←</button>'+sel('Mois','month',[...new Set([month,...months])].sort().reverse().map(v=>[v,fmt(v)]),month)+'<button type="button" class="v27-btn" data-action="xp-v27-month" data-k="1" aria-label="Mois suivant">→</button>'+'</div></div>'+
  '<div class="v27-calendar">'+['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(day=>'<small>'+day+'</small>').join('')+'<span></span>'.repeat(offset)+buttons+'</div>'+
- '<p class="v27-note">'+(highlight?'Meilleur mois · '+fmt(highlight[0])+' avec '+F(highlight[1])+' exemplaires. ':'')+F(S.captures.length-dated.length)+' fiches sans date exploitable.</p>')+
- box('<div class="v27-flex"><h2>'+(pickedDay?pickedDay+' '+fmt(month):'Tout le mois')+'</h2>'+(pickedDay?b('Voir tout le mois','day',0):'')+'</div><div class="v27-grid">'+(rows.map(c=>edit(c)).join('')||'<p>Aucune capture à cette date.</p>')+'</div>')
+ '<p class="v27-note">'+(highlight?'Meilleur mois · '+fmt(highlight[0])+' avec '+F(highlight[1])+' exemplaires. ':'')+F(total(S.captures)-dated.length)+' exemplaires sans date.</p>')+
+ box('<div class="v27-flex"><h2>'+(pickedDay?pickedDay+' '+fmt(month):'Tout le mois')+'</h2>'+(pickedDay?b('Voir tout le mois','day',0):'')+'</div><div class="v27-grid">'+(rows.map(c=>c.total>1?P.btn(E(name(c.dex))+' · '+F(c.number)+'/'+F(c.total)+' · '+E(P.date(c.date))+' · '+E(c.location||c.game),'correct30','data-id='+Number(c.dex)):edit(c,[c.game,c.location,P.date(c.date)].filter(Boolean).join(' · '))).join('')||'<p>Aucune capture à cette date.</p>')+'</div>')
 }
 act('day',d=>{pickedDay=+d===pickedDay?0:+d;render();if(pickedDay&&matchMedia('(max-width:760px)').matches)document.querySelector('#view-root>.v27-box:last-child')?.scrollIntoView({block:'start'})});
 act('month',k=>{const [yr,m]=month.split('-').map(Number);const n=new Date(yr,m-1+Number(k),1);pickedDay=0;month=n.getFullYear()+'-'+pad(n.getMonth()+1);render()});
@@ -123,7 +123,7 @@ function records(){
  const usable=S.captures.filter(c=>+c.attempts>0).sort((a,b)=>a.attempts-b.attempts);
  const best=usable[0],long=usable.at(-1),byRate=usable.map(c=>({c,rate:knownRate(c)})).filter(x=>x.rate>0).sort((a,b)=>b.rate-a.rate);
  const rare=byRate[0],over=byRate.sort((a,b)=>b.c.attempts/b.rate-a.c.attempts/a.rate)[0];
- const byDay={};for(const c of S.captures.filter(valid))(byDay[c.date]??=[]).push(c);
+ const byDay={};for(const c of D.exemplars30().filter(valid))(byDay[c.date]??=[]).push(c);
  const day=Object.entries(byDay).sort((a,b)=>total(b[1])-total(a[1]))[0];
  const timed=S.hunts.map(h=>A.stats(h)).filter(z=>z.caught&&z.elapsed>0).sort((x,y)=>y.elapsed-x.elapsed)[0];
  const trophy=(t,c,value,empty='Pas encore de fiche compatible')=>`<article class="v27-award"><div class="v27-over">${E(t)}</div>${c?`<div class="v27-face">${img(c.dex)}<div><strong>${E(value)}</strong><small>${E(name(c.dex))} · ${E(c.game)}</small></div></div><button class="v27-btn" data-action="edit-capture" data-id="${E(c.id)}">Voir la capture</button>`:'<p>'+E(empty)+'</p>'}</article>`;
