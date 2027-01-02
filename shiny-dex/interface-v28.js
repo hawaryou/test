@@ -37,10 +37,10 @@ const paths={
 const icon=P.icon=(n,size=21)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[n]||paths.shiny}"/></svg>`;
 const routes={
  pending:['Données en attente','cloud'],corrections:['Dates et lieux','calendar'],
- dashboard:['Accueil','home'],pokedex:['Living Dex','grid'],captures:['Mes captures','log'],achievements:['Succès','prize'],hunts:['Mes shasses','hunt'],atlas:['Routes et lieux','map'],probabilities:['Probabilités','bar'],
+ annual:['Bilan annuel','calendar'],dashboard:['Accueil','home'],pokedex:['Living Dex','grid'],captures:['Mes captures','log'],achievements:['Succès','prize'],hunts:['Mes shasses','hunt'],atlas:['Routes et lieux','map'],probabilities:['Probabilités','bar'],
  best:['Meilleurs lieux','map'],evolutions:['Assistant d’évolution','family'],quickcapture:['Ajouter une capture','plus'],families:['Familles d’évolution','family'],forms:['Formes et variantes','stack'],where:['Où le shasser ?','pin'],locks:['Shiny Lock','lock'],radar:['Mes cibles','star'],archives:['Historique des shasses','restore'],duplicates:['Doublons','stack'],records:['Musée des records','prize'],calendar:['Calendrier','calendar'],settings:['Paramètres','settings'],'odds-guide':['Calculateur de chances','bar']
 };
-const parent={pending:'settings',corrections:'pokedex',best:'atlas',evolutions:'pokedex',where:'atlas',locks:'atlas',radar:'hunts',archives:'hunts',forms:'pokedex',families:'pokedex',calendar:'captures',duplicates:'captures',records:'captures',quickcapture:'captures','odds-guide':'probabilities'};
+const parent={annual:'captures',pending:'settings',corrections:'pokedex',best:'atlas',evolutions:'pokedex',where:'atlas',locks:'atlas',radar:'hunts',archives:'hunts',forms:'pokedex',families:'pokedex',calendar:'captures',duplicates:'captures',records:'captures',quickcapture:'captures','odds-guide':'probabilities'};
 const item=(id,t='',cls='link28')=>`<button class="${cls}" data-view="${id}">${icon(routes[id][1])}<span>${t||routes[id][0]}</span>${id==='hunts'&&cls==='link28'?'<b id="active28" hidden></b>':''}</button>`;
 document.querySelectorAll('[data-glyph]').forEach(x=>x.innerHTML=icon(x.dataset.glyph));
 $('#side-nav').innerHTML=item('dashboard')+'<p>Ma collection</p>'+item('pokedex')+item('captures')+item('achievements')+'<p>Shasse</p>'+item('hunts')+item('atlas')+item('probabilities');
@@ -78,7 +78,7 @@ const result=(label,action,attrs,visual,info)=>`<button type="button" data-actio
 function search(value){
  const q=norm(value),n=/^\d+$/.test(q)?Number(q):null;
  const exact=n?D.speciesById.get(n):null;
- const pages=q?Object.keys(routes).filter(k=>norm(routes[k][0]+' '+({pending:'synchronisation retirer effacer hors ligne',corrections:'modifier date lieu capture living dex',best:'top comparer routes taux cumulés meilleures zones',evolutions:'évoluer évolution doublons plan',hunts:'compteurs chasse',radar:'favoris liste',settings:'google sauvegarde theme',where:'localisation',captures:'journal',atlas:'safari amis lieux',duplicates:'échanges'}[k]||'')).includes(q)):['hunts','atlas','where','quickcapture','calendar','duplicates'];
+ const pages=q?Object.keys(routes).filter(k=>norm(routes[k][0]+' '+({annual:'bilan année statistiques rétrospective célébration confettis',pending:'synchronisation retirer effacer hors ligne',corrections:'modifier date lieu capture living dex',best:'top comparer routes taux cumulés meilleures zones',evolutions:'évoluer évolution doublons plan',hunts:'compteurs chasse',radar:'favoris liste',settings:'google sauvegarde theme',where:'localisation',captures:'journal',atlas:'safari amis lieux',duplicates:'échanges'}[k]||'')).includes(q)):['hunts','atlas','where','quickcapture','calendar','duplicates'];
  const mon=q?(exact?[exact]:D.species.filter(x=>norm(x.name).includes(q)).sort((a,b)=>Number(norm(b.name).startsWith(q))-Number(norm(a.name).startsWith(q))).slice(0,8)):[];
  const registered=new Set(S.captures.map(c=>+c.dex));
  const html=mon.map(x=>result(x.name,'detail','data-id="'+x.id+'"',P.sprite(x.id),'#'+String(x.id).padStart(4,'0')+' · '+(registered.has(x.id)?'Déjà obtenu':'À obtenir'))).join('')+

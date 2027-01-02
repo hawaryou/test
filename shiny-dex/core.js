@@ -548,7 +548,7 @@ function flushQueue(fromSync=false){
 function latestCounter(id){return state.hunts.find(h=>h.id===id)}
 function saveCapture(data){const id=data.id||uid("SH");const x={id,dex:Number(data.dex),name:speciesName(data.dex),game:safeStr(data.game),method:safeStr(data.method),attempts:data.attempts===""||data.attempts==null?"":Number(data.attempts),qty:Math.max(1,Number(data.qty)||1),charm:data.charm||"Inconnu",date:data.date||today(),form:data.form||"Standard",notes:data.notes||""};recordLocal("capture",x);
 if(data.meta){const extra={id,...data.meta,updated:today()};recordLocal("meta",extra)}
-return x}
+window.dispatchEvent?.(new CustomEvent("shinydex:capture32",{detail:x}));return x}
 function saveHunt(hunt){const h={...hunt,id:hunt.id||uid("hunt"),dex:Number(hunt.dex),game:hunt.game||"",method:hunt.method||"Rencontres libres",count:Math.max(0,Number(hunt.count)||0),multiplier:Math.max(1,Number(hunt.multiplier)||1),started:hunt.started||new Date().toISOString(),status:hunt.status||"En cours",notes:hunt.notes||"",form:hunt.form||"Standard",rate:hunt.rate||"",updated:new Date().toISOString()};recordLocal("hunt",h);return h}
 function saveGoal(x){const g={id:x.id||uid("goal"),title:x.title||"Objectif",type:x.type||"custom",target:Math.max(1,Number(x.target)||1),current:Math.max(0,Number(x.current)||0),deadline:x.deadline||"",status:x.status||"En cours",notes:x.notes||"",updated:new Date().toISOString()};recordLocal("goal",g);return g}
 function saveWish(x){recordLocal("wish",{dex:Number(x.dex),priority:x.priority||"Normal",game:x.game||"",method:x.method||"",notes:x.notes||"",date:today()})}
