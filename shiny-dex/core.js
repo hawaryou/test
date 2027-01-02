@@ -42,7 +42,15 @@ initShinySnapshot();
 state.extras=state.extras&&typeof state.extras==="object"?state.extras:{};
 const listeners=new Set(),bus={};let inflight=false,lastFetch=0;
 function emit(topic="update"){for(const fn of listeners){try{fn(topic,state)}catch(e){console.error(e)}}}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify({...state,connected:false}))}catch(e){console.warn("Local storage full",e)}emit()}
+let batching=0;
+function batch(fn){
+  batching++;
+  try{return fn()}finally{
+    batching--;
+    if(!batching){persist();if(hasDevice()&&navigator.onLine)flushQueue()}
+  }
+}
+function persist(){if(batching)return;try{localStorage.setItem(KEY,JSON.stringify({...state,connected:false}))}catch(e){console.warn("Local storage full",e)}emit()}
 function subscribe(fn){listeners.add(fn);return()=>listeners.delete(fn)}
 function uid(prefix="sh"){return prefix+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,9)}
 function safeStr(v){return v==null?"":String(v)}
@@ -55,7 +63,7 @@ function speciesName(id){return speciesById.get(Number(id))?.name||("Pokémon #"
 function generation(id){return speciesById.get(Number(id))?.gen||0}
 function sprite(id,shiny=false,animated=false){id=Number(id);if(!Number.isInteger(id)||id<1)return"";const root="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/";if(animated)return root+"other/showdown/"+(shiny?"shiny/":"")+id+".gif";if(state.settings.spriteStyle==="pixel")return root+(shiny?"shiny/":"")+id+".png";return root+"other/home/"+(shiny?"shiny/":"")+id+".png"}
 function imageFallback(el,id,shiny){if(el.dataset.fallback)return;el.dataset.fallback="1";el.src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+(shiny?"shiny/":"")+Number(id)+".png"}
-function captureMap(){const m=new Map();for(const c of state.captures){const n=Number(c.dex);if(!Number.isInteger(n)||n<1)continue;let old=m.get(n);if(!old){old={count:0,owned:0,list:[]};m.set(n,old)}old.count+=Math.max(0,Number(c.qty)||0);let meta=state.meta.find(x=>x.id===c.id);if(!meta||!["Échangé","Perdu"].includes(meta.ownership))old.owned+=Math.max(0,Number(c.qty)||0);old.list.push(c)}return m}
+function captureMap(){const m=new Map();for(const c of state.captures){const n=Number(c.dex);if(!Number.isInteger(n)||n<1)continue;let old=m.get(n);if(!old){old={count:0,owned:0,list:[]};m.set(n,old)}old.count+=Math.max(0,Number(c.qty)||0);let meta=state.meta.find(x=>x.id===c.id);if(!meta||!["Échangé","Évolué","Perdu"].includes(meta.ownership))old.owned+=Math.max(0,Number(c.qty)||0);old.list.push(c)}return m}
 function aggregate(){const by=captureMap(),total=species.length||1025;let obtained=0,possessed=0,stock=0,duplicated=0,hasAttempts=0,attempts=0;
 for(const [k,v] of by){if(v.count>0)obtained++;if(v.owned>0)possessed++;stock+=v.count;duplicated+=Math.max(0,v.owned-1)}
 const method=new Map(),game=new Map(),year=new Map(),gen=Array.from({length:9},(_,i)=>({gen:i+1,name:GEN_NAMES[i+1],total:species.filter(p=>p.gen===i+1).length,owned:0,attempts:0,captures:0}));
@@ -201,7 +209,7 @@ else if(type==="goal"){const i=state.goals.findIndex(x=>x.id===data.id);i>=0?sta
 else if(type==="wish"){const i=state.wishlist.findIndex(x=>Number(x.dex)===Number(data.dex));i>=0?state.wishlist[i]={...state.wishlist[i],...data}:state.wishlist.push(data)}
 else if(type==="event")state.events.unshift(data);
 else if(type==="extra"){state.extras[data.key]=data.value;}
-persist();if(hasDevice()&&navigator.onLine)flushQueue();return action.actionId}
+persist();if(!batching&&hasDevice()&&navigator.onLine)flushQueue();return action.actionId}
 async function send(op){
   const res=await request("push",{actionId:op.actionId,type:op.type,data:op.data});
   if(res.state!=="ok")throw Error("Envoi non confirmé. L’opération est conservée.");
@@ -272,6 +280,6 @@ const BACKUP_KEY="hawaryou.shinydex.backups.v1";
 function listBackups(){try{return JSON.parse(localStorage.getItem(BACKUP_KEY)||"[]")}catch(e){return []}}
 function createBackup(label="Sauvegarde manuelle"){const x={id:uid("backup"),label,date:new Date().toISOString(),captureCount:state.captures.length,data:rawBackup()};const all=[x,...listBackups()].slice(0,8);localStorage.setItem(BACKUP_KEY,JSON.stringify(all));return {id:x.id,date:x.date,label:x.label,captureCount:x.captureCount}}
 function restoreBackup(id){if(state.queue.length)throw Error("Restauration bloquée : des modifications sont encore en attente de synchronisation. Exporte-les ou attends leur confirmation avant de restaurer.");const x=listBackups().find(b=>b.id===id);if(!x)throw Error("Sauvegarde introuvable");createBackup("Avant restauration "+new Date().toLocaleString("fr-FR"));for(const part of ["captures","meta","hunts","goals","wishlist","events","extras"])if(x.data[part])state[part]=JSON.parse(JSON.stringify(x.data[part]));state.connected=false;state.origin="Restauration locale "+x.date;state.queue=[];persist();return x}
-window.DexCore={state,species,speciesById,forms,games,GEN_NAMES,METHODS,POKEBALLS,NATURES,saveCapture,saveHunt,saveGoal,saveWish,logEvent,settings,setLocal,saveMeta,saveExtra,setExtraLocal,rawBackup,listBackups,createBackup,restoreBackup,subscribe,emit,persist,connect,refresh,flushQueue,aggregate,getMeta,achievements,randMissing,speciesName,generation,sprite,imageFallback,fmt,pct,today,dateOnly,esc,uid,exportCaptureCSV,exportElementCSV,importFile,download,KEY,SCRIPT_URL,link,hasDevice,beginPair,cancelPair,finishPair,probe,diagnose,disconnect,inGoogle};
+window.DexCore={batch,state,species,speciesById,forms,games,GEN_NAMES,METHODS,POKEBALLS,NATURES,saveCapture,saveHunt,saveGoal,saveWish,logEvent,settings,setLocal,saveMeta,saveExtra,setExtraLocal,rawBackup,listBackups,createBackup,restoreBackup,subscribe,emit,persist,connect,refresh,flushQueue,aggregate,getMeta,achievements,randMissing,speciesName,generation,sprite,imageFallback,fmt,pct,today,dateOnly,esc,uid,exportCaptureCSV,exportElementCSV,importFile,download,KEY,SCRIPT_URL,link,hasDevice,beginPair,cancelPair,finishPair,probe,diagnose,disconnect,inGoogle};
 })();
 

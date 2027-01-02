@@ -1,6 +1,47 @@
 # ✨ ShinyDex Hawaryou
 
-[Ouvrir ShinyDex](https://hawaryou.github.io/test/shiny-dex/?v=26) · [Paramètres & sauvegarde](https://hawaryou.github.io/test/shiny-dex/?v=26#settings) · [Classeur Google Sheets](https://docs.google.com/spreadsheets/d/1Ikt96ssgDPlfan7PKh3GQI4rjYpldzXJN_t9grx5L3M/edit)
+[Ouvrir ShinyDex](https://hawaryou.github.io/test/shiny-dex/?v=27) · [Paramètres & sauvegarde](https://hawaryou.github.io/test/shiny-dex/?v=27#settings) · [Classeur Google Sheets](https://docs.google.com/spreadsheets/d/1Ikt96ssgDPlfan7PKh3GQI4rjYpldzXJN_t9grx5L3M/edit)
+
+## Version 27 · Routes, shasses multi-cibles et collection
+
+### Sur une route
+
+1. Dans [Routes & lieux](https://hawaryou.github.io/test/shiny-dex/?v=27#atlas), choisis une version, une zone, le type de rencontre et les conditions. La liste donne les espèces, les niveaux connus et la part de chaque espèce dans les rencontres correspondantes.
+2. Coche une ou plusieurs espèces. **Manquantes** sélectionne celles qui ne sont pas dans ton stock. Le compteur est commun à toute la sortie. Choisis la technique de shasse, les bonus et un éventuel compteur de départ.
+3. Dans [Mes shasses](https://hawaryou.github.io/test/shiny-dex/?v=27#hunts), un clic sur **+1** ajoute une rencontre quel que soit le nombre de cibles. En mode Hordes, il ajoute une horde. Tu peux corriger le total ou annuler le dernier clic. Mets le chronomètre en pause quand tu arrêtes de jouer, y compris si tu quittes l’application. La cadence exclut le compteur de départ et les changements réalisés en pause.
+4. Appuie sur **Shiny obtenu !**, choisis l’espèce réellement attrapée, précise sa forme et sa date puis valide. Tu peux aussi sélectionner une autre espèce du lieu ou un shiny inattendu. Une seule fiche rejoint le journal. Coche la relance pour créer une nouvelle sortie à zéro avec les cibles restantes. **Terminer sans capture** conserve la sortie dans l’historique.
+5. Pour reprendre le même lieu plus tard, utilise **Relancer** dans les sorties terminées. Pour partir d’une espèce, utilise [Où le shasser ?](https://hawaryou.github.io/test/shiny-dex/?v=27#where) ou sa fiche du Living Dex.
+
+### Safari des Amis et saisie libre
+
+Dans **Mes shasses → Safari des Amis**, choisis X ou Y, le type du Safari et les deux premiers emplacements. Ajoute le troisième s’il est débloqué. La liste des espèces disponibles se règle indépendamment des cibles. Avec trois emplacements actifs et deux espèces cochées, les cibles couvrent deux rencontres sur trois. Un nom d’ami est facultatif.
+
+La **Saisie libre** fonctionne pour toutes les entrées du catalogue. Renseigne ton lieu et les espèces à suivre. Lorsque la répartition des espèces manque, tu peux saisir tes propres taux facultatifs, en pourcentage, pour cette sortie. Leur total peut être inférieur à 100 %. Si une cible n’a pas de taux connu, aucune part globale n’est déduite. Les valeurs personnelles sont identifiées sur le compteur.
+
+### Lecture des taux et couverture
+
+- L’atlas recense 5 171 couples version et lieu pour 46 entrées sur les 53 du sélecteur. Les extensions sont comptées séparément. Sur 29 299 tables de rencontres, 26 309 proposent des pourcentages, réparties sur 39 entrées. Le Safari des Amis se configure en plus de ces tables.
+- Une table représente une seule combinaison de version, zone, méthode et conditions. La météo, l’heure, les objets, la progression, les événements ou les variantes locales peuvent modifier les rencontres. Certaines combinaisons manquent. Les listes sont partielles, en particulier pour les rencontres spéciales et les mondes ouverts.
+- **Variable** indique qu’aucun pourcentage fixe fiable n’est disponible dans cette table. C’est notamment le cas des listes par zone d’Écarlate, Violet et Z-A. GO, HOME, Pokopia, Champions, Vents, Vagues et la catégorie Autre jeu / événement n’ont pas de table de lieux intégrée.
+- Le taux d’apparition est la part de l’espèce parmi les rencontres correspondant à la sélection. Le taux shiny est la probabilité par essai de la technique retenue. L’indice de chance estime le cumul à paramètres constants sur des essais indépendants. Atteindre la moyenne ne garantit aucune capture.
+- Le [répertoire Shiny Lock](https://hawaryou.github.io/test/shiny-dex/?v=27#locks) signale des rencontres documentées et reste partiel. Un cadeau et une rencontre sauvage d’une même espèce peuvent suivre des règles différentes.
+
+### Collection et synchronisation
+
+- **Living Dex → Familles** regroupe les lignées et leurs branches. **Formes** suit 288 variantes. Les captures Standard restent distinctes. Les fiches historiques qui citent plusieurs formes sont signalées pour vérification.
+- **Mes captures → Doublons** réserve un exemplaire par forme connue. Tu peux marquer les surplus à échanger. Cette marque reste personnelle et laisse le stock inchangé. Les anciennes fiches qui regroupent plusieurs formes sont exclues des surplus.
+- **Calendrier** utilise les dates renseignées et indique les fiches non datées. Le **Musée des records** réunit les extrêmes des compteurs, les probabilités connues, le temps actif et le meilleur jour.
+- Le site conserve le protocole Apps Script 26. La feuille des shasses enregistre l’espèce de référence, puis l’espèce attrapée après validation. Les données complémentaires suivent la même file d’envoi, sous les clés `hunt27.` et `trade27.` de l’onglet **14 App · Organisation**. Une association valide est nécessaire pour synchroniser un appareil. Après le premier chargement en ligne, l’atlas est également disponible hors connexion dans les navigateurs qui autorisent sa mise en cache.
+
+### Sources des tables et repères
+
+Les liens de chaque table sont accessibles depuis le site. Les données locales sont regroupées par espèce et par conditions. Les pourcentages incomplets ne sont pas extrapolés.
+
+- [PokéAPI](https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv) et [licence et mentions](./atlas-v27/LICENSE-PokeAPI.txt) pour les rencontres, les noms et les lignées.
+- [Scott’s Thoughts](https://github.com/Scotts-Thoughts/pokemon-data/tree/main/encounters/by_location) pour les remakes de Hoenn et Alola.
+- Altissimo pour [Let’s Go](https://github.com/Altissimo1/altissimo1.github.io/tree/main/Main-Series/javascript/LGPE) et les [points de rencontre de Hisui](https://altissimo1.github.io/Supplementary-Series/Legends/Legends-Arceus/Pokemon/index.html).
+- [EncounterTableGenerator](https://github.com/Admiral-Fish/EncounterTableGenerator/tree/master/Gen8/bdsp) et [PKHeX](https://github.com/kwsch/PKHeX/tree/master/PKHeX.Core/Resources/legality/wild) pour les rencontres de Sinnoh et les listes de zones récentes.
+- [Bulbapedia](https://bulbapedia.bulbagarden.net/wiki/Friend_Safari) pour le Safari des Amis, [Poképédia](https://www.pokepedia.fr/Shiny_Lock) et [Pokébip](https://www.pokebip.com/page/jeux-video/dossier-shasse/informations-5G) pour les verrous.
 
 ## Version 26 — Synchronisation de la collection
 
@@ -29,13 +70,6 @@ La première synchronisation conserve une sauvegarde locale de la collection ava
 Le site distribue déjà une [copie historique publique](./snapshot.js) de 285 captures, soit 347 exemplaires, pour afficher la collection dès la première ouverture. Les nouvelles données du classeur ne sont pas publiées automatiquement sur GitHub.
 
 Le serveur [ShinyDexAPI.gs](./ShinyDexAPI.gs) reçoit les requêtes de l’application sur le déploiement Web existant. Toute évolution du script doit être publiée dans Apps Script en modifiant le déploiement existant et en choisissant une nouvelle version. Le script de saisie rapide et le menu du classeur sont conservés dans `Code.gs`. Les sauvegardes quotidiennes Drive sont facultatives et indépendantes de la synchronisation.
-
-### Pistes d’évolution
-
-- Depuis chaque espèce manquante, indiquer les jeux, zones et méthodes possibles avec les conditions, les sources et la date de vérification.
-- Dans le Living Dex, montrer les familles d’évolution incomplètes et le nombre d’exemplaires à conserver.
-- Dans les jeux à platiner, calculer une liste d’espèces accessibles selon la version et les extensions choisies.
-- Dans les chasses, ajouter une vue par session avec la durée active, les rencontres par heure et l’historique des pauses.
 
 ## Historique des versions
 

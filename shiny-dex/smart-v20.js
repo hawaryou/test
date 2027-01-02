@@ -37,7 +37,7 @@ function pokemonCard(p,mode){
  '<div class="sl20-poke-sprite">'+image(p.id)+'</div><div class="sl20-poke-meta"><small>#'+String(p.id).padStart(4,'0')+' · G'+p.gen+'</small><strong>'+E(p.name)+'</strong><span>'+E(p.reason||(caught?'✓ Déjà capturé':'À rechercher'))+'</span></div>'+
  '<div class="sl20-poke-actions">'+
  (onList?P.btn('Retirer','smart-remove','data-dex="'+p.id+'"','btn-secondary'):P.btn('＋ Ma liste','smart-add','data-dex="'+p.id+'"','btn-secondary'))+
- P.btn('Commencer','smart-start','data-dex="'+p.id+'"','btn-primary')+
+ P.btn('Où le shasser ?','v27-where','data-k="'+p.id+'"','btn-secondary')+P.btn('Commencer','smart-start','data-dex="'+p.id+'"','btn-primary')+
  '</div></article>';
 }
 function renderRadar(){
@@ -110,7 +110,7 @@ P.register('dashboard',a=>{
  const goal=goals?.[0],pins=targets();
  let title='',desc='',action='',label='',emblem='';
  if(queue){title='Synchronisation à terminer';desc=queue+' modification(s) conservée(s) localement attendent leur confirmation sur Google Sheets.';action='settings';label='Voir la synchronisation';emblem='☁'}
- else if(running){title='Reprendre la chasse de '+D.speciesName(running.dex);desc=F(running.count)+' tentatives enregistrées pour le moment.';action='hunts';label='Continuer';emblem='🎯'}
+ else if(running){title='Reprendre la shasse · '+(window.SD27?.label(running)||D.speciesName(running.dex));desc=F(running.count)+' tentatives enregistrées pour le moment.';action='hunts';label='Continuer';emblem='🎯'}
  else if(goal){title='Cap sur le platine de '+goal.name;desc='Encore '+F(Math.max(0,goal.target-goal.count))+' espèces shiny distinctes avant ton objectif.';action='platinum';label='Voir le jeu';emblem='🥇'}
  else if(pins.length){title='Tu as '+pins.length+' cibles à retrouver';desc='Ta liste de Pokémon à chasser est prête.';action='radar';label='Voir mes cibles';emblem='☆'}
  else{title='Prêt pour une nouvelle chasse ?';desc='Découvre des espèces manquantes et ajoute-les à ta liste.';action='radar';label='Trouver un Pokémon';emblem='✧'}

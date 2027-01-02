@@ -43,7 +43,7 @@ function home(a){
  '<div class="sl15-split">'+section('🥇 Jeux à platiner','<p class="sl15-muted">'+progressGames.length+' objectifs · '+finished.length+' platines</p>'+
  (progressGames.slice(0,3).map(g=>'<button class="sl15-row" data-action="xp-sl15-select-game" data-name="'+E(g.name)+'"><span><strong>'+E(g.name)+'</strong><small>'+g.count+' / '+g.target+' espèces</small></span><b>'+(g.done?'🏆 Platine':Math.round(g.ratio)+' %')+'</b></button>').join('')||'<p class="sl15-muted">Définis un objectif de collection pour un jeu.</p>')+
  P.btn('Mes jeux','platinum','','btn-primary'))+
- section('🎯 Chasses actives',(S.hunts.filter(h=>h.status==='En cours').slice(0,3).map(h=>'<button class="sl15-row" data-action="hunts"><span><strong>'+E(D.speciesName(h.dex))+'</strong><small>'+E(h.method||'Méthode inconnue')+'</small></span><b>'+F(h.count)+'</b></button>').join('')||'<p class="sl15-muted">Aucune chasse en cours.</p>')+
+ section('🎯 Shasses actives',(S.hunts.filter(h=>h.status==='En cours').slice(0,3).map(h=>'<button class="sl15-row" data-action="hunts"><span><strong>'+E(window.SD27?.label(h)||D.speciesName(h.dex))+'</strong><small>'+E(h.method||'Méthode inconnue')+'</small></span><b>'+F(h.count)+'</b></button>').join('')||'<p class="sl15-muted">Aucune chasse en cours.</p>')+
  P.btn('Mes compteurs','hunts','','btn-secondary'))+'</div>'+
  '<section class="sl15-surface"><div class="sl15-title-row"><h2>Derniers shinies</h2>'+P.btn('Journal','captures','','btn-small btn-secondary')+'</div><div class="sl15-recent-grid">'+rows+'</div></section>';
 }
@@ -76,6 +76,7 @@ function quickcapture(){
  '<div class="sl15-pick-list">'+result.map(p=>'<button data-action="xp-sl15-pick" data-dex="'+p.id+'">'+img(p.id)+'<strong>#'+p.id+' · '+E(p.name)+'</strong></button>').join('')+'</div>')+
  '<div class="sl15-form-grid"><label>Jeu<select id="sl15-game">'+P.opts([['','Sélectionner un jeu'],...seenGames.map(g=>[g,g])],S.settings.currentGame||S.captures[0]?.game||'')+'</select></label>'+
  '<label>Méthode<select id="sl15-method">'+P.opts(D.METHODS,S.settings.currentMethod||'Rencontres libres')+'</select></label>'+
+ (selected?'<label>Forme<select id="sl27-form">'+P.opts(window.SD27.formList(selectedDex),'Standard')+'</select></label>':'')+
  '<label>Tentatives<input id="sl15-attempts" type="number" min="0" inputmode="numeric" placeholder="Facultatif"></label>'+
  '<label>Exemplaires<input id="sl15-quantity" type="number" min="1" max="999" value="1" inputmode="numeric"></label>'+
  '<label>Date<input id="sl15-date" type="date" value="'+D.today()+'"></label>'+
@@ -185,15 +186,15 @@ function captureView(){
 }
 function huntView(){
  const active=S.hunts.filter(h=>h.status==='En cours'),done=S.hunts.filter(h=>h.status!=='En cours');
- const cards=active.map(h=>'<section class="sl15-hunt-card"><div class="sl15-hunt-intro">'+img(h.dex)+'<div><strong>'+E(D.speciesName(h.dex))+'</strong><small>'+E(h.game||'Jeu non renseigné')+' · '+E(h.method||'Méthode non renseignée')+'</small></div></div>'+
+ const cards=active.map(h=>'<section class="sl15-hunt-card"><div class="sl15-hunt-intro">'+img(h.dex)+'<div><strong>'+E(window.SD27?.label(h)||D.speciesName(h.dex))+'</strong><small>'+E(h.game||'Jeu non renseigné')+' · '+E(h.method||'Méthode non renseignée')+'</small></div></div>'+
  '<div class="sl15-hunt-counter">'+F(h.count)+' <small>tentatives</small></div><div class="sl15-hunt-controls">'+[1,5,10].map(v=>'<button data-action="counter" data-id="'+E(h.id)+'" data-n="'+v+'">+'+v+'</button>').join('')+'</div>'+
  '<div class="sl15-hunt-footer"><button data-action="hunt-finish" data-id="'+E(h.id)+'">✨ Shiny obtenu !</button><button data-action="hunt-fail" data-id="'+E(h.id)+'">Terminer sans shiny</button></div></section>').join('');
  return P.head('Mes chasses','Des compteurs rapides, disponibles même sans connexion.',P.btn('＋ Nouvelle chasse','sl15-new-hunt','','btn-primary'))+
  '<div class="sl15-dex-stats">'+stat('🎯',active.length,'Actives')+stat('◈',F(active.reduce((sum,h)=>sum+(Number(h.count)||0),0)),'Tentatives en cours')+stat('🏁',done.length,'Terminées')+'</div>'+
  (active.length?'<div class="sl15-hunt-grid">'+cards+'</div>':'<div class="sl15-blank">🎯<h2>Aucune chasse active</h2><p>Lance une chasse pour accéder aux compteurs.</p>'+P.btn('Commencer','sl15-new-hunt','','btn-primary')+'</div>')+
- (done.length?'<details class="sl15-past-hunts"><summary>Dernières chasses terminées ('+done.length+')</summary>'+done.slice(-10).reverse().map(h=>'<div class="sl15-row"><b>'+E(D.speciesName(h.dex))+'</b><span>'+F(h.count)+' · '+E(h.status)+'</span></div>').join('')+'</details>':'');
+ (done.length?'<details class="sl15-past-hunts"><summary>Dernières chasses terminées ('+done.length+')</summary>'+done.slice(-10).reverse().map(h=>'<div class="sl15-row"><b>'+E(window.SD27?.label(h)||D.speciesName(h.dex))+'</b><span>'+F(h.count)+' · '+E(h.status)+'</span></div>').join('')+'</details>':'');
 }
-Object.assign(P.labels,{dashboard:'Accueil',pokedex:'Living Dex',captures:'Mes captures',hunts:'Chasses',platinum:'Jeux à platiner',achievements:'Succès & badges',quickcapture:'Nouvelle capture',settings:'Paramètres'});
+Object.assign(P.labels,{dashboard:'Accueil',pokedex:'Living Dex',captures:'Mes captures',hunts:'Shasses',platinum:'Jeux à platiner',achievements:'Succès & badges',quickcapture:'Nouvelle capture',settings:'Paramètres'});
 P.register('dashboard',home);P.register('pokedex',dexView);P.register('captures',captureView);P.register('hunts',huntView);
 P.register('platinum',platinum);
 P.register('quickcapture',quickcapture);
@@ -226,7 +227,7 @@ P.actions['sl15-save-capture']=()=>{
  if(attempts!==''&&(!Number.isInteger(Number(attempts))||Number(attempts)<0))return P.toast('Tentatives invalides.',true);
  if(!Number.isInteger(qty)||qty<1||qty>999)return P.toast('Nombre d’exemplaires invalide.',true);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return P.toast('Date invalide.',true);
- D.saveCapture({dex,game,method,attempts,qty,date,charm,form:'Standard'});D.settings({currentGame:game,currentMethod:method});
+ D.saveCapture({dex,game,method,attempts,qty,date,charm,form:$('#sl27-form')?.value||'Standard'});D.settings({currentGame:game,currentMethod:method});
  selectedDex=0;searchDex='';P.toast(D.hasDevice()?'Capture enregistrée. Envoi à Google Sheets en cours.':'Capture enregistrée sur cet appareil.');P.goto('captures');
 };
 P.actions['sl15-theme']=e=>D.settings({theme:e.dataset.theme||'dark'});
