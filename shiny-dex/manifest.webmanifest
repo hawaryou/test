@@ -1,12 +1,12 @@
 {
   "name": "ShinyDex Hawaryou — Living Dex",
   "short_name": "ShinyDex",
-  "description": "Collection shiny, compteur de chasse, statistiques, objectifs et sauvegarde Google Sheets",
+  "description": "Living Dex, captures, routes, compteurs de shasse et sauvegarde Google Sheets",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1222",
-  "theme_color": "#10192d",
+  "background_color": "#f6f7fc",
+  "theme_color": "#f6f7fc",
   "icons": [
     {
       "src": "./icon.svg",

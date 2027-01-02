@@ -21,7 +21,9 @@ const box=(content,cls='')=>`<section class="v27-box ${cls}">${content}</section
 const tabs=items=>`<nav class="v27-tabs">${items.map(([t,key,active,attr])=>`<button type="button" data-action="xp-${key}" data-k="${E(attr||'')}" aria-pressed="${!!active}">${E(t)}</button>`).join('')}</nav>`;
 const titles={atlas:'Routes et lieux',where:'Où le shasser ?',locks:'Shiny Lock',families:'Familles',forms:'Formes',duplicates:'Doublons',calendar:'Calendrier',records:'Musée des records'};
 Object.assign(P.labels,titles);
-const nav=(v)=>tabs([['Compteurs','hunts',v==='hunts'],['Routes & lieux','atlas',v==='atlas'],['Par Pokémon','where',v==='where'],['Shiny Lock','locks',v==='locks'],['Mes cibles','radar',v==='radar']]);
+const nav=v=>['hunts','radar','archives'].includes(v)
+ ?tabs([['Compteurs','hunts',v==='hunts'],['Mes cibles','radar',v==='radar'],['Historique','archives',v==='archives']])
+ :tabs([['Par lieu','atlas',v==='atlas'],['Par Pokémon','where',v==='where'],['Shiny Lock','locks',v==='locks']]);
 const A=window.SD27={E,F,name,img,$,go,render,game,idx,norm,find,tag,b,act,sel,input,pct,link,formList,have,gloss,box,tabs,nav};
 const src=[
  ['PokéAPI','https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv'],
@@ -123,7 +125,7 @@ let lockG=21,lockQ='';
 function lockView(){
  const ls=locks.filter(x=>x.g===lockG&&(!lockQ||norm(name(x.d)).includes(norm(lockQ))||String(x.d)===lockQ));
  const gen=globalLock(lockG,'')||([19,20].includes(lockG)?globalLock(lockG,'Trouée Cachée'):lockG===46?globalLock(46,'Obscur'):'');
- return P.head('Shiny Lock','Vérifie la rencontre précise avant de lancer une série de resets.')+nav('locks')+
+ return P.head('Shiny Lock','Vérifie les cas où un Pokémon ne peut pas être shiny.',P.link('Mes compteurs','hunts','hunt'))+nav('locks')+
  box('<div class="v27-grid">'+sel('Version','lockG',games,lockG)+input('Rechercher dans ce jeu','lockQ',lockQ,'Nom ou numéro')+'</div>'+
  (gen?'<p class="v27-warn">'+E(gen)+'</p>':'')+'<p class="v27-note">Un verrou concerne un spécimen, un événement ou une méthode. Une autre rencontre de la même espèce peut être éligible. Ce répertoire est partiel.</p>'+
  (ls.length?'<div class="v27-grid">'+ls.map(x=>`<button class="v27-line" data-action="xp-v27-where" data-k="${x.d}">${img(x.d)}<span><strong>${E(name(x.d))}</strong><small>${E(x.where)}</small></span></button>`).join('')+'</div>':'<p>Aucun cas répertorié dans cette sélection. Disponibilité à vérifier.</p>')+
@@ -163,7 +165,7 @@ function whereView(){
  const results=(hits||[]).map((x,i)=>({...x,i})).filter(x=>filter<0||x.g===filter);
  const other=locks.filter(x=>x.d===pick&&(filter===-1||x.g===filter));
  const ls=other.reduce((s,x)=>{(s[x.where]??=[]).push(game(x.g).replace(/^Pokémon /,''));return s},{});
- return P.head('Où le shasser ?','Retrouve les zones connues d’une espèce et prépare ton compteur.')+nav('where')+
+ return P.head('Où le shasser ?','Choisis une espèce pour comparer ses lieux de rencontre.',P.link('Mes compteurs','hunts','hunt'))+nav('where')+
  box('<div class="v27-grid">'+input('Pokémon','probe',probe,'Nom ou numéro')+sel('Version','filter',[[-1,'Tous les jeux'],...games],filter)+'</div>'+(!pick?searchResults(probe,'where'):'')+
  (!pick&&!probe?'<div class="v27-suggest">'+[...new Set([...(window.ShinySmart?.targets()||[]),133,25,280,6,659])].slice(0,6).map(id=>`<button data-action="xp-v27-where" data-k="${id}">${img(id)}${E(name(id))}</button>`).join('')+'</div>':''))+
  (!index?loadInfo():!pick?'':box(`<div class="v27-flex"><div class="v27-face">${img(pick)}<div><h2>${E(name(pick))}</h2><small>${F(results.length)} possibilités · ${new Set(results.map(x=>x.g)).size} jeux</small></div></div>${b('Shasse libre','manual',pick)}</div>`+
@@ -189,6 +191,7 @@ function manual(id=0){
  if(+id)state.targets.push(+id);
  P.modalClose();go('atlas');
 }
+A.withList=ids=>{state=make(initial>=0?initial:21,'free');state.targets=[...ids];go('atlas')};
 A.manual=manual;act('manual',k=>manual(+k));
 act('planner',k=>{state=make(k==='safari'?21:initial>=0?initial:21,k||'route');P.modalClose();go('atlas')});
 const safari=()=>[21,22].includes(state.g);
@@ -254,7 +257,7 @@ function chosen(t){
 function tableView(t){
  const s=state,ids=t.rows.map(x=>x[0]),selIds=ids.filter(d=>s.targets.includes(d));
  const {share}=chosen(t);
- return `<div class="v27-flex"><div><div class="v27-over">Choisis tes cibles</div><h3>${ids.length} espèces · ${selIds.length} cochée${selIds.length>1?'s':''}${share!=null?' · '+pct(share*100):''}</h3></div><div class="v27-actions">${b('Manquantes','target-set','missing')}${b(selIds.length===ids.length?'Tout retirer':'Tout cocher','target-set',selIds.length===ids.length?'none':'all')}</div></div>
+ return `<div class="v27-flex"><div><h2 class="steps28"><i class="num28">2</i>Tes cibles</h2><h3>${ids.length} espèces · ${selIds.length} cochée${selIds.length>1?'s':''}${share!=null?' · '+pct(share*100):''}</h3></div><div class="v27-actions">${b('Manquantes','target-set','missing')}${b(selIds.length===ids.length?'Tout retirer':'Tout cocher','target-set',selIds.length===ids.length?'none':'all')}</div></div>
  <div class="v27-picks">${t.rows.map(([d,w,l,h,form])=>{
   const yes=s.targets.includes(d),warn=warnings(s.g,d,t.method);
   return `<button type="button" class="v27-mon" data-action="xp-v27-target" data-k="${d}" aria-pressed="${yes}"><span class="v27-check">${yes?'✓':''}</span>${img(d)}<span class="v27-mon-name"><strong>${E(name(d))}${form?' · '+E(form):''}</strong><small>${warn.locked?'🔒 Verrouillé':(l?'Niv. '+l+(l!==h?'–'+h:'')+' · ':'')+(have(d)?'Obtenu':'Manquant')}</small></span><b>${w?pct(w):'Variable'}</b></button>`
@@ -271,11 +274,11 @@ function routeView(t){
  const s=state,ps=places(),visible=ps.filter(p=>norm(p).includes(norm(s.list)));
  if(!index)return loadInfo();
  if(!ps.length)return '<p class="v27-note">'+E(noData(s.g))+'</p>'+b('Configurer une shasse libre','mode','free');
- let html='<div class="v27-grid">'+input('Filtrer les lieux', 'list',s.list,'Route, grotte, ville…')+sel('Route ou lieu · '+visible.length,'route',[['','Choisir un lieu'],...visible],s.route)+'</div>';
- if(!t)return html+(visible.length?'<div class="v27-actions">'+visible.slice(0,7).map(p=>b(p,'route',p)).join('')+'</div>':'<p>Aucun résultat pour ce lieu. Utilise la saisie libre si nécessaire.</p>');
+ let html='<div class="v27-grid route28">'+input('Filtrer les lieux', 'list',s.list,'Route, grotte, ville…')+sel('Route ou lieu · '+visible.length,'route',[['','Choisir un lieu'],...visible],s.route)+'</div>';
+ if(!t)return html+(visible.length?'<small class="v27-note">'+(s.list.trim()?'Résultats de ta recherche':'Accès rapide')+'</small><div class="v27-actions">'+visible.slice(0,5).map(p=>b(p,'route',p)).join('')+'</div>':'<p>Aucun résultat pour ce lieu. Utilise la saisie libre si nécessaire.</p>');
  const kinds=[...new Set(t.choices.map(o=>o.method))];
  const choices=t.choices.filter(x=>x.method===t.method);
- return html+'<div class="v27-grid">'+sel('Type de rencontre','terrain',kinds,t.method)+
+ return html+'<div class="v27-grid conditions28">'+sel('Type de rencontre','terrain',kinds,t.method)+
  sel('Conditions','table',choices.map((x,i)=>[x.id,(x.condition||'Standard')+(choices.length>1&&!x.condition?' '+(i+1):'')]),s.table)+'</div>'+
  (t.condition.length>24?(t.condition.length>120?'<details><summary>Conditions détaillées</summary><p>'+E(t.condition)+'</p></details>':'<p class="v27-note">'+E(t.condition)+'</p>'):'')+
  (t.source===5?'<p class="v27-note">Les coordonnées indiquent la position horizontale et verticale sur la carte de la région, depuis le coin supérieur gauche.</p>':'')+tableView(t)
@@ -284,7 +287,7 @@ function freeView(){
  const s=state;
  return '<div class="v27-grid">'+input('Lieu (facultatif)','location',s.location,'Route 5, grotte, événement…','text','maxlength="100"')+input('Ajouter un Pokémon','query',s.query,'Nom ou numéro')+'</div>'+searchResults(s.query,'target',s.targets)+
  (s.targets.length?targets():'<p class="v27-note">Ajoute autant de cibles que tu souhaites. Tu pourras choisir le Pokémon attrapé à la fin.</p>')+
- (window.ShinySmart.targets().length?'<div class="v27-actions">'+b('Ajouter mes cibles du radar','pins')+'</div>':'');
+ (window.ShinySmart.targets().length?'<div class="v27-actions">'+b('Ajouter mes cibles suivies','pins')+'</div>':'');
 }
 function config(t){
  const s=state,{f,key,rate,options}=gameOdds(),{valid,share}=chosen(t);
@@ -293,10 +296,15 @@ function config(t){
  const support=['wild','overworld','safari','horde','reset'].includes(key);
  const eligible=s.targets.filter(id=>!warnings(s.g,id,t?.method).locked).length;
  const locked=!eligible&&s.targets.length;
+ if(!valid&&!s.targets.length){
+  const hint=s.mode==='free'?'Ajoute une ou plusieurs espèces à ta liste.':!t||s.mode==='safari'&&!(s.slots[0]&&s.slots[1])?
+    (s.mode==='safari'?'Renseigne ton Safari pour afficher les rencontres.':'Choisis un lieu pour afficher les espèces disponibles et leurs taux.'):'Coche les espèces que tu veux shasser ensemble.';
+  return box(`<div class="next28">${P.icon('hunt',26)}<h2>Préparer le compteur</h2><p>${hint}</p><small>À la fin de la shasse, tu choisiras le Pokémon attrapé, même s’il ne faisait pas partie de tes cibles.</small></div>`)
+ }
  
- return box(`<div class="v27-flex"><div><div class="v27-over">Compteur commun</div><h2>${s.targets.length?F(s.targets.length)+' cible'+(s.targets.length>1?'s':''):'Préparer le compteur'}</h2></div>${valid&&share!=null&&!manualTable(t)?tag(pct(share*100)+' des rencontres','green'):''}</div>
+ return box(`<div class="v27-flex"><div><div class="steps28"><i class="num28">${s.mode==='free'?2:3}</i>Compteur commun</div><h2>${s.targets.length?F(s.targets.length)+' cible'+(s.targets.length>1?'s':''):'Aucune cible'}</h2></div>${valid&&share!=null&&!manualTable(t)?tag(pct(share*100)+' des rencontres','green'):''}</div>
  ${s.mode!=='free'?targets():''}${warnList(s.g,s.targets,t?.method)}${observations(t)}
- <div class="v27-grid">${sel('Technique de shasse','odds',opt,key)}${input('Compteur de départ','start',s.start,'0','number','min="0" max="9999999" step="1" inputmode="numeric"')}
+ <div class="v27-grid">${sel('Technique de shasse','odds',opt,key)}${input('Total de départ','start',s.start,'0','number','min="0" max="9999999" step="1" inputmode="numeric"')}
  ${key==='custom'?input('Shiny · 1 chance sur','custom',s.custom,'4096','number','min="2"'):''}
  ${['radar','sos','fishing'].includes(key)?input('Palier de chaîne retenu','chain',s.chain,'0','number','min="0"'):''}
  ${key==='combo'?input('Combo retenu','combo',s.combo,'0','number','min="0"'):''}
@@ -310,12 +318,14 @@ function config(t){
 function atlas(){
  if(!index&&!loadState)load();
  const s=state,t=current();
- return P.head('Routes & lieux','Sélectionne un jeu, un lieu et toutes les espèces que tu voudrais trouver.')+nav('atlas')+
- '<div class="v27-layout"><div>'+box(sel('Jeu ou extension','g',games,s.g)+
- '<div class="v27-actions v27-modes">'+[['route','Par lieu'],...(safari()?[['safari','Safari des Amis']]:[]),['free','Saisie libre']].map(([k,v])=>b(v,'mode',k,s.mode===k?'on':'')).join('')+'</div>'+
- (s.mode==='route'?routeView(t):s.mode==='safari'?safariView(t):freeView()))+glossSource()+'</div><div class="v27-side">'+config(t)+'</div></div>'
+ return P.head('Routes et lieux','Consulte les taux d’apparition et coche une ou plusieurs cibles.',P.link('Mes compteurs','hunts','hunt'))+nav('atlas')+
+ '<div class="v27-layout"><div>'+box('<h2 class="steps28"><i class="num28">1</i>Ta zone de shasse</h2>'+sel('Jeu ou extension','g',games,s.g)+
+ '<div class="v27-actions v27-modes">'+[['route','Rencontres'],...(safari()?[['safari','Safari des Amis']]:[]),['free','Saisie libre']].map(([k,v])=>b(v,'mode',k,s.mode===k?'on':'')).join('')+'</div>'+
+ (s.mode==='route'?routeView(t):s.mode==='safari'?safariView(t):freeView())+
+ (chosen(t).valid?'<button type="button" class="jump28" data-action="xp-v27-jump">Régler le compteur · '+s.targets.length+' cible'+(s.targets.length>1?'s':'')+' ↓</button>':''))+glossSource()+'</div><div class="v27-side">'+config(t)+'</div></div>'
 }
 P.register('atlas',atlas);
+act('jump',()=>document.querySelector('.v27-side .v27-box')?.scrollIntoView({block:'start'}));
 act('mode',k=>{if(state.mode!==k){const g=state.g,start=state.start;state=make(g,k);state.start=start;render()}});
 function setRoute(k){state.route=k;state.observed={};state.list='';state.terrain='';state.table=0;state.targets=[];state.odds='';render()}
 act('route',setRoute);
@@ -367,7 +377,7 @@ act('launch',()=>{
  const s=state,t=current(),{valid,share,selected}=chosen(t),{rate,key,arg,label,method,f}=gameOdds();
  if(!valid)return P.toast('Choisis tes cibles.',true);
  if(chosen(t).bad)return P.toast('Vérifie les taux d’apparition personnels. Le total est limité à 100 %.',true);
- if(!Number.isInteger(+s.start)||+s.start<0||+s.start>9999999)return P.toast('Compteur de départ invalide.',true);
+ if(!Number.isInteger(+s.start)||+s.start<0||+s.start>9999999)return P.toast('Total de départ invalide.',true);
  if(key==='custom'&&!rate.p)return P.toast('Vérifie ton taux personnalisé.',true);
  if(['combo','chain'].some(k=>!Number.isInteger(+s[k])||+s[k]<0))return P.toast('Vérifie le palier choisi.',true);
  const locked=s.targets.filter(d=>warnings(s.g,d,t.method).locked);

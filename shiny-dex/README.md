@@ -1,16 +1,31 @@
 # ✨ ShinyDex Hawaryou
 
-[Ouvrir ShinyDex](https://hawaryou.github.io/test/shiny-dex/?v=27) · [Paramètres & sauvegarde](https://hawaryou.github.io/test/shiny-dex/?v=27#settings) · [Classeur Google Sheets](https://docs.google.com/spreadsheets/d/1Ikt96ssgDPlfan7PKh3GQI4rjYpldzXJN_t9grx5L3M/edit)
+[Ouvrir ShinyDex](https://hawaryou.github.io/test/shiny-dex/?v=28) · [Paramètres & sauvegarde](https://hawaryou.github.io/test/shiny-dex/?v=28#settings) · [Classeur Google Sheets](https://docs.google.com/spreadsheets/d/1Ikt96ssgDPlfan7PKh3GQI4rjYpldzXJN_t9grx5L3M/edit)
+
+## Version 28 · Navigation et interface
+
+- Sur ordinateur, le menu regroupe **Ma collection** et **Shasse**. Sur téléphone, les cinq raccourcis du bas donnent accès à l’accueil, au Dex, aux shasses, aux lieux et au journal. Le menu en haut à gauche ouvre les autres rubriques.
+- La loupe, **Ctrl + K** ou **⌘ + K** permettent de rechercher un Pokémon par nom ou numéro et de retrouver une rubrique. Les flèches déplacent la sélection et **Entrée** ouvre le résultat.
+- Dans le [Living Dex](https://hawaryou.github.io/test/shiny-dex/?v=28#pokedex), ouvre une fiche pour comparer l’apparence shiny et normale, vérifier une famille, ajouter une cible ou trouver les lieux de rencontre.
+- Le bouton **+** ouvre la [saisie rapide](https://hawaryou.github.io/test/shiny-dex/?v=28#quickcapture). Le lieu et la Poké Ball sont facultatifs. Les valeurs en cours de saisie restent disponibles quand tu changes de rubrique dans le même onglet. Une annulation ou un enregistrement efface le brouillon.
+- Le [journal](https://hawaryou.github.io/test/shiny-dex/?v=28#captures) permet de retrouver une capture par espèce, surnom, lieu, jeu, méthode ou favori. Il regroupe aussi les doublons, le calendrier et les records.
+- Dans [Mes shasses](https://hawaryou.github.io/test/shiny-dex/?v=28#hunts), **Agrandir** isole un seul compteur. La barre d’espace ajoute une rencontre et **Échap** revient aux compteurs. Depuis l’accueil, un clic sur une sortie active ouvre directement ce mode. Les shasses terminées se retrouvent dans [Historique](https://hawaryou.github.io/test/shiny-dex/?v=28#archives).
+- Dans [Probabilités](https://hawaryou.github.io/test/shiny-dex/?v=28#probabilities), **Calculer mes chances** ouvre le calculateur. Les résultats se lisent sous forme de fiches sur petit écran.
+- Les [paramètres](https://hawaryou.github.io/test/shiny-dex/?v=28#settings) regroupent Google Sheets, les thèmes Clair, Sombre et Galaxie, les illustrations et les sauvegardes. La synchronisation conserve le protocole Apps Script 26. Aucune migration du classeur n’est nécessaire.
+
+La rubrique « Jeux à platiner », ses raccourcis et les badges liés à ces objectifs ont été retirés. Les anciens objectifs restent dans les données enregistrées. Pokémon Platine reste disponible comme version de jeu et le niveau de médaille Platine reste indépendant des objectifs.
+
+La police Plus Jakarta Sans est servie localement sous [licence SIL OFL 1.1](./LICENCE-Jakarta.txt).
 
 ## Version 27 · Routes, shasses multi-cibles et collection
 
 ### Sur une route
 
-1. Dans [Routes & lieux](https://hawaryou.github.io/test/shiny-dex/?v=27#atlas), choisis une version, une zone, le type de rencontre et les conditions. La liste donne les espèces, les niveaux connus et la part de chaque espèce dans les rencontres correspondantes.
+1. Dans [Routes & lieux](https://hawaryou.github.io/test/shiny-dex/?v=28#atlas), choisis une version, une zone, le type de rencontre et les conditions. La liste donne les espèces, les niveaux connus et la part de chaque espèce dans les rencontres correspondantes.
 2. Coche une ou plusieurs espèces. **Manquantes** sélectionne celles qui ne sont pas dans ton stock. Le compteur est commun à toute la sortie. Choisis la technique de shasse, les bonus et un éventuel compteur de départ.
-3. Dans [Mes shasses](https://hawaryou.github.io/test/shiny-dex/?v=27#hunts), un clic sur **+1** ajoute une rencontre quel que soit le nombre de cibles. En mode Hordes, il ajoute une horde. Tu peux corriger le total ou annuler le dernier clic. Mets le chronomètre en pause quand tu arrêtes de jouer, y compris si tu quittes l’application. La cadence exclut le compteur de départ et les changements réalisés en pause.
+3. Dans [Mes shasses](https://hawaryou.github.io/test/shiny-dex/?v=28#hunts), un clic sur **+1** ajoute une rencontre quel que soit le nombre de cibles. En mode Hordes, il ajoute une horde. Tu peux corriger le total ou annuler le dernier clic. Mets le chronomètre en pause quand tu arrêtes de jouer, y compris si tu quittes l’application. La cadence exclut le compteur de départ et les changements réalisés en pause.
 4. Appuie sur **Shiny obtenu !**, choisis l’espèce réellement attrapée, précise sa forme et sa date puis valide. Tu peux aussi sélectionner une autre espèce du lieu ou un shiny inattendu. Une seule fiche rejoint le journal. Coche la relance pour créer une nouvelle sortie à zéro avec les cibles restantes. **Terminer sans capture** conserve la sortie dans l’historique.
-5. Pour reprendre le même lieu plus tard, utilise **Relancer** dans les sorties terminées. Pour partir d’une espèce, utilise [Où le shasser ?](https://hawaryou.github.io/test/shiny-dex/?v=27#where) ou sa fiche du Living Dex.
+5. Pour reprendre le même lieu plus tard, utilise **Relancer** dans l’historique des shasses. Pour partir d’une espèce, utilise [Où le shasser ?](https://hawaryou.github.io/test/shiny-dex/?v=28#where) ou sa fiche du Living Dex.
 
 ### Safari des Amis et saisie libre
 
@@ -24,7 +39,7 @@ La **Saisie libre** fonctionne pour toutes les entrées du catalogue. Renseigne 
 - Une table représente une seule combinaison de version, zone, méthode et conditions. La météo, l’heure, les objets, la progression, les événements ou les variantes locales peuvent modifier les rencontres. Certaines combinaisons manquent. Les listes sont partielles, en particulier pour les rencontres spéciales et les mondes ouverts.
 - **Variable** indique qu’aucun pourcentage fixe fiable n’est disponible dans cette table. C’est notamment le cas des listes par zone d’Écarlate, Violet et Z-A. GO, HOME, Pokopia, Champions, Vents, Vagues et la catégorie Autre jeu / événement n’ont pas de table de lieux intégrée.
 - Le taux d’apparition est la part de l’espèce parmi les rencontres correspondant à la sélection. Le taux shiny est la probabilité par essai de la technique retenue. L’indice de chance estime le cumul à paramètres constants sur des essais indépendants. Atteindre la moyenne ne garantit aucune capture.
-- Le [répertoire Shiny Lock](https://hawaryou.github.io/test/shiny-dex/?v=27#locks) signale des rencontres documentées et reste partiel. Un cadeau et une rencontre sauvage d’une même espèce peuvent suivre des règles différentes.
+- Le [répertoire Shiny Lock](https://hawaryou.github.io/test/shiny-dex/?v=28#locks) signale des rencontres documentées et reste partiel. Un cadeau et une rencontre sauvage d’une même espèce peuvent suivre des règles différentes.
 
 ### Collection et synchronisation
 

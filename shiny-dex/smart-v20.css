@@ -58,12 +58,6 @@
 .sl20-empty strong{display:block;font-size:14px;margin:8px 0 2px}
 .sl20-empty p{font-size:11px;color:var(--muted);max-width:380px;margin:0 auto}
 .sl20-finished{border-radius:11px;background:color-mix(in srgb,var(--accent) 12%,var(--panel-hi));padding:12px;margin-top:13px;font-size:11px;font-weight:800}
-.sl20-quick-target{border:1px solid var(--border);border-radius:14px;background:var(--panel-hi);margin-top:20px;padding:15px;text-align:left}
-.sl20-quick-target h3{font-size:13px;margin:0 0 6px}
-.sl20-quick-target p{font-size:10px;color:var(--muted);line-height:1.55;margin:0 0 12px}
-.sl20-quick-target>div{display:flex;gap:7px;flex-wrap:wrap}
-.sl20-quick-target button{border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:10px;font-weight:850;border-radius:11px;padding:8px 10px;min-height:38px}
-.sl20-quick-target button:hover{border-color:var(--accent)}
 .sl20-duplicate-hint{margin:14px 0 2px;display:flex;align-items:start;gap:9px;background:color-mix(in srgb,var(--accent) 10%,var(--panel-hi));border:1px solid color-mix(in srgb,var(--accent) 27%,var(--border));border-radius:11px;padding:12px;color:var(--text);font-size:11px;line-height:1.6}
 .sl20-duplicate-hint strong{font-weight:850}
 @media(max-width:1180px){

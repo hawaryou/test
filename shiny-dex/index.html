@@ -3,96 +3,81 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
-  <meta name="theme-color" content="#f4f3fc"/>
+  <meta name="theme-color" content="#f6f7fc"/>
   <meta name="apple-mobile-web-app-capable" content="yes"/>
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <meta name="apple-mobile-web-app-title" content="ShinyDex"/>
-  <meta name="description" content="ShinyDex Hawaryou — Living Dex épuré : captures, chasses, probabilités shiny, jeux à platiner, badges et sauvegarde Google Sheets."/>
+  <meta name="description" content="ShinyDex Hawaryou · Explore ton Living Dex, retrouve tes captures et prépare tes shasses par route ou par Pokémon."/>
   <link rel="manifest" href="./manifest.webmanifest"/>
   <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
   <link rel="apple-touch-icon" href="./icon.svg"/>
-  <link rel="stylesheet" href="./styles.css?v=27"/>
-  <link rel="stylesheet" href="./achievements-v13.css?v=27"/>
-  <link rel="stylesheet" href="./slim-v15.css?v=27"/>
-  <link rel="stylesheet" href="./design-v18.css?v=27"/>
-  <link rel="stylesheet" href="./smart-v20.css?v=27"/>
-  <link rel="stylesheet" href="./odds-v21.css?v=27"/>
-  <link rel="stylesheet" href="./odds-table-v23.css?v=27"/>
-  <link rel="stylesheet" href="./palette-v25.css?v=27"/>
-  <link rel="stylesheet" href="./shasse-v27.css?v=27"/>
+  <link rel="stylesheet" href="./styles.css?v=28"/>
+  <link rel="stylesheet" href="./achievements-v13.css?v=28"/>
+  <link rel="stylesheet" href="./slim-v15.css?v=28"/>
+  <link rel="stylesheet" href="./design-v18.css?v=28"/>
+  <link rel="stylesheet" href="./smart-v20.css?v=28"/>
+  <link rel="stylesheet" href="./odds-v21.css?v=28"/>
+  <link rel="stylesheet" href="./odds-table-v23.css?v=28"/>
+  <link rel="stylesheet" href="./palette-v25.css?v=28"/>
+  <link rel="stylesheet" href="./shasse-v27.css?v=28"/>
+  <link rel="preload" href="./jakarta.woff2" as="font" type="font/woff2" crossorigin/>
+  <link rel="stylesheet" href="./interface-v28.css?v=28"/>
   <title>ShinyDex · Living Dex Hawaryou ✨</title>
 </head>
 <body data-theme="light">
-  <div id="background-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
-  <aside class="sidebar" id="sidebar">
-    <button type="button" class="brand" data-view="dashboard" aria-label="Revenir à l’accueil ShinyDex">
-      <span class="brand-icon">✦</span>
-      <span class="brand-copy"><strong>SHINY<span>DEX</span></strong><small>HAWARYOU COLLECTION</small></span>
-    </button>
-    <p class="nav-group-label">MON LIVING DEX</p>
-    <nav class="nav nav-v15" id="side-nav" aria-label="Navigation principale">
-      <button class="nav-link active" data-view="dashboard"><span>⌂</span> Accueil</button>
-      <button class="nav-link" data-view="pokedex"><span>◈</span> Living Dex</button>
-      <button class="nav-link" data-view="captures"><span>✨</span> Mes captures</button>
-      <button class="nav-link" data-view="hunts"><span>🎯</span> Mes shasses</button>
-      <button class="nav-link" data-view="atlas"><span>⌖</span> Routes &amp; lieux</button>
-      <button class="nav-link" data-view="probabilities"><span>📊</span> Tableau probabilités</button>
-      <button class="nav-link" data-view="platinum"><span>🥇</span> Jeux à platiner</button>
-      <button class="nav-link" data-view="achievements"><span>🏆</span> Succès & badges</button>
-    </nav>
-    <div class="sl15-sidebar-settings"><button class="nav-link" data-view="settings"><span>⚙</span> Paramètres & sauvegarde</button></div>
-    <div class="sidebar-bottom">
-      <div class="sync-chip" id="sync-chip"><span class="sync-dot"></span><span id="sync-label">Connexion à configurer</span></div>
-      <div class="sidebar-meta">Google Sheets comme sauvegarde<br/><small>Édition personnelle · G1—G9</small></div>
+  <a class="skip28" href="#main-content">Aller au contenu</a>
+  <aside class="rail28" id="sidebar" aria-label="Menu de ShinyDex">
+    <div class="brand28">
+      <button type="button" class="logo28" data-view="dashboard" aria-label="ShinyDex, accueil"><span data-glyph="shiny"></span>Shiny<span>Dex</span></button>
+      <button class="tool28 only-mobile28" id="close-rail" aria-label="Fermer le menu" data-glyph="close"></button>
+    </div>
+    <nav id="side-nav" aria-label="Navigation principale"></nav>
+    <div class="bottom28">
+      <button class="link28" data-view="settings"><span data-glyph="settings"></span>Paramètres</button>
+      <button type="button" id="profile-button" class="trainer28" title="Paramètres et sauvegarde">
+        <span class="avatar28">H</span><span><b>Hawaryou</b><small id="sync-label">Sur cet appareil</small></span><i data-glyph="right"></i>
+      </button>
     </div>
   </aside>
-  <div class="app-shell">
-    <header class="topbar">
-      <div class="top-left">
-        <button class="icon-btn menu-btn" id="menu-toggle" aria-label="Afficher le menu">☰</button>
-        <div class="breadcrumbs"><span>HAWARYOU</span><span class="sep">/</span><span id="breadcrumb-title">Tableau de bord</span></div>
-      </div>
-      <div class="top-actions">
-        <button class="icon-btn top-search-btn" id="global-search" title="Rechercher un Pokémon" aria-label="Rechercher un Pokémon">⌕</button>
-        <button type="button" class="connection-pill" id="connection-pill" data-view="settings" title="Gérer la synchronisation Google Sheets"><span class="sync-dot"></span><span id="conn-text">Mode local</span></button>
-        <button class="icon-btn" id="theme-toggle" title="Changer le thème" aria-label="Changer le thème">☾</button>
-        <button class="btn btn-primary add-trigger" id="quick-add">✦ <span>Ajouter un shiny</span></button>
-        <button class="avatar-btn" id="profile-button" title="Profil et paramètres">H</button>
+  <div class="workspace28">
+    <header class="mast28">
+      <button class="tool28 only-mobile28" id="menu-toggle" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false" data-glyph="menu"></button>
+      <button class="word28 only-mobile28" data-view="dashboard" aria-label="ShinyDex, accueil">Shiny<span>Dex</span></button>
+      <button class="search28" id="global-search" aria-label="Rechercher un Pokémon ou une page" aria-haspopup="dialog">
+        <span data-glyph="search"></span><span>Rechercher un Pokémon ou une page</span><kbd>Ctrl K</kbd>
+      </button>
+      <div class="tools28">
+        <button type="button" id="connection-pill" class="cloud28" data-view="settings" title="Synchronisation Google Sheets"><span data-glyph="cloud"></span><span id="conn-text">Mode local</span></button>
+        <button class="tool28" id="theme-toggle" title="Changer le thème" aria-label="Changer le thème"></button>
+        <button class="primary28" id="quick-add" aria-label="Ajouter une capture"><span data-glyph="plus"></span><span>Ajouter une capture</span></button>
       </div>
     </header>
-    <main class="main" id="main-content">
-      <div id="status-banner" class="status-banner" role="status"></div>
+    <main class="content28" id="main-content" tabindex="-1">
+      <div id="status-banner" role="status"></div>
       <div id="view-root"></div>
-      <footer class="footer">✨ ShinyDex Hawaryou <span>•</span> Copie locale et synchronisation Google Sheets sur les appareils associés. <span>•</span> <a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">Sprites PokéAPI</a></footer>
+      <footer class="foot28"><span>ShinyDex <b>·</b> Hawaryou</span><a href="https://github.com/PokeAPI/sprites" target="_blank" rel="noopener noreferrer">Sprites PokéAPI ↗</a></footer>
     </main>
   </div>
-  <button type="button" class="v9-fab" id="mobile-add" aria-label="Ajouter une capture shiny" title="Ajouter un shiny">＋</button>
-  <nav class="mobile-nav" aria-label="Navigation mobile">
-    <button data-view="dashboard" class="mobile-link active"><span>⌂</span><small>Accueil</small></button>
-    <button data-view="pokedex" class="mobile-link"><span>◈</span><small>Dex</small></button>
-    <button data-view="hunts" class="mobile-link"><span>🎯</span><small>Shasses</small></button>
-    <button data-view="probabilities" class="mobile-link"><span>📊</span><small>Chances</small></button>
-    <button data-view="platinum" class="mobile-link"><span>🥇</span><small>Jeux</small></button>
-    <button data-view="achievements" class="mobile-link"><span>🏆</span><small>Badges</small></button>
-  </nav>
-  <div class="overlay" id="overlay" hidden></div>
+  <nav class="tabs28" aria-label="Accès rapides"></nav>
+  <div class="shade28" id="overlay" hidden></div>
   <div class="modal-holder" id="modal-holder"></div>
   <div class="toast-host" id="toast-host" aria-live="polite"></div>
   <input id="import-file" type="file" accept=".csv,.json,application/json,text/csv" hidden/>
-  <script src="./catalog.js?v=27" defer></script>
-  <script src="./snapshot.js?v=27" defer></script>
-  <script src="./core.js?v=27" defer></script>
-  <script src="./plus-core.js?v=27" defer></script>
-  <script src="./plus-achievements.js?v=27" defer></script>
-  <script src="./slim-v15.js?v=27" defer></script>
-  <script src="./smart-v20.js?v=27" defer></script>
-  <script src="./odds-engine-v21.js?v=27" defer></script>
-  <script src="./odds-wizard-v21.js?v=27" defer></script>
-  <script src="./odds-table-v23.js?v=27" defer></script>
-  <script src="./atlas-v27/base.js?v=27" defer></script>
-  <script src="./terrains-v27.js?v=27" defer></script>
-  <script src="./compteurs-v27.js?v=27" defer></script>
-  <script src="./collection-v27.js?v=27" defer></script>
-  <script src="./app.js?v=27" defer></script>
+  <script src="./catalog.js?v=28" defer></script>
+  <script src="./snapshot.js?v=28" defer></script>
+  <script src="./core.js?v=28" defer></script>
+  <script src="./plus-core.js?v=28" defer></script>
+  <script src="./interface-v28.js?v=28" defer></script>
+  <script src="./plus-achievements.js?v=28" defer></script>
+  <script src="./slim-v15.js?v=28" defer></script>
+  <script src="./smart-v20.js?v=28" defer></script>
+  <script src="./odds-engine-v21.js?v=28" defer></script>
+  <script src="./odds-wizard-v21.js?v=28" defer></script>
+  <script src="./odds-table-v23.js?v=28" defer></script>
+  <script src="./atlas-v27/base.js?v=28" defer></script>
+  <script src="./terrains-v27.js?v=28" defer></script>
+  <script src="./compteurs-v27.js?v=28" defer></script>
+  <script src="./collection-v27.js?v=28" defer></script>
+  <script src="./app.js?v=28" defer></script>
 </body>
 </html>

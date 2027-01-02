@@ -93,9 +93,7 @@ function catalogue(f){
  }
  ladder('game-variety','games','Collectionneur de jeux','Jeux Pokémon distincts représentés','🎮',f.games.size,[1,3,5,7,10,15,20,30]);
  ladder('game-record','games','Fidélité à un jeu','Captures réalisées dans un même jeu','🕹️',f.bestGame[1],[1,5,10,25,50,100]);
- // Jeu platiné : objectif personnel explicite. Aucun Pokédex de disponibilité n'est supposé.
- const platinum=window.ShinySlim?.gameStats?.()||[];
- for(const g of platinum.filter(x=>x.target>0))add('platinum-'+encodeURIComponent(g.name),'games','Platine · '+g.name,'Atteindre '+F(g.target)+' espèces shiny distinctes dans ce jeu (objectif personnel)','🏆',g.count,g.target,4);
+
  ladder('attempts','records','Compteur légendaire','Tentatives documentées dans la collection','🎯',a.attempts,[1,100,500,1000,2500,5000,10000,25000,50000,100000,125000,250000,500000,1000000]);
  ladder('longest','records','Patience légendaire','Record de tentatives sur une seule capture documentée','🛡️',f.record,[1,100,500,1000,2048,4096,8192,10000,16384,20000]);
  ladder('documented','records','Chasses documentées','Captures avec nombre de tentatives renseigné','📘',f.entriesWithAttempts,[1,5,10,25,50,75,100,150,200,250]);
@@ -168,20 +166,17 @@ function renderAwards(){
   '<label>Trier par<select id="sdx-badge-sort">'+P.opts([['category','Catégories'],['progress','Progression'],['rarity','Rareté'],['earned','Obtenus en premier']],sort)+'</select></label></div></section>';
  const categoryTiles=CATS.map(([id,emoji,label])=>{const items=all.filter(b=>b.category===id),done=items.filter(b=>b.done).length;return'<button class="sdx-award-category '+(category===id?'active':'')+'" data-action="xp-badge-category" data-id="'+id+'"><span>'+emoji+'</span><strong>'+label+'</strong><small>'+done+' / '+items.length+'</small><i><em style="width:'+(100*done/items.length).toFixed(2)+'%"></em></i></button>'}).join('');
  const records=recordList(f).map(r=>'<div class="sdx-record-tile"><span class="sdx-record-icon">'+r.icon+'</span><div><span class="sdx-record-label">'+E(r.label)+'</span><strong>'+E(r.value)+'</strong><small>'+E(r.foot)+'</small></div></div>').join('');
- return P.head('Succès & records','Collectionne tes médailles, suis ta progression et découvre tes records personnels. Tous les badges sont calculés automatiquement.')+
- '<section class="sdx-awards-hero"><div class="sdx-awards-hero-info"><span class="sdx-awards-kicker">🏅 TON PALMARÈS CHROMATIQUE</span><h2>'+unlocked.length+' <span>/ '+all.length+' badges</span></h2><p>Chaque nouvelle capture, chasse documentée ou fiche enrichie peut débloquer des médailles.</p><div class="sdx-awards-hero-track"><i style="width:'+(100*unlocked.length/all.length).toFixed(2)+'%"></i></div><div class="sdx-awards-hero-numbers"><span>'+((100*unlocked.length/all.length).toFixed(1)).replace('.',',')+' % accomplis</span><span>'+F(earnedPts)+' points · Niveau '+level+'</span></div></div>'+
+ return P.head('Succès','Les médailles se débloquent à partir des informations de ton journal.',P.link('Mes records','records','prize'))+
+ '<section class="sdx-awards-hero"><div class="sdx-awards-hero-info"><span class="sdx-awards-kicker">MON PALMARÈS</span><h2>'+unlocked.length+' <span>/ '+all.length+' badges</span></h2><div class="sdx-awards-hero-track"><i style="width:'+(100*unlocked.length/all.length).toFixed(2)+'%"></i></div><div class="sdx-awards-hero-numbers"><span>'+((100*unlocked.length/all.length).toFixed(1)).replace('.',',')+' % accomplis</span><span>'+F(earnedPts)+' points · Niveau '+level+'</span></div></div>'+
  '<div class="sdx-awards-hero-spotlight">'+(highlight?graphic(highlight):'<span class="sdx-awards-empty-icon">🏆</span>')+'<strong>'+E(highlight?.title||'Ton premier badge t’attend')+'</strong><small>'+E(highlight?'Médaille à la une':'Débloque ton premier succès')+'</small></div></section>'+
- '<div class="sdx-awards-summary"><div><strong>'+unlocked.length+'</strong><small>Débloqués</small></div><div><strong>'+F(all.length-unlocked.length)+'</strong><small>À conquérir</small></div><div><strong>'+F(earnedPts)+'</strong><small>Points de prestige</small></div><div><strong>'+level+'</strong><small>Niveau collectionneur</small></div></div>'+
- (next?'<div class="sdx-awards-next"><span>🎯</span><div><strong>Prochain badge accessible : '+E(next.title)+'</strong><small>'+F(next.current)+' / '+F(next.target)+' · '+E(next.desc)+'</small><i><em style="width:'+(next.ratio*100)+'%"></em></i></div>'+P.btn('Voir','badge-detail','data-id="'+E(next.id)+'"','btn-small btn-secondary')+'</div>':'')+
- '<div class="sdx-awards-section-title"><h2>🏵️ Mes collections de badges</h2><small>Appuie sur une famille pour la filtrer</small></div>'+
- '<div class="sdx-award-categories">'+categoryTiles+'</div>'+
- '<div class="sdx-awards-section-title"><h2>🏅 Vitrine des médailles</h2><small>'+list.length+' succès dans la sélection</small></div>'+controls+
+
+ (next?'<div class="sdx-awards-next"><span>🎯</span><div><strong>Prochain badge · '+E(next.title)+'</strong><small>'+F(next.current)+' / '+F(next.target)+' · '+E(next.desc)+'</small><i><em style="width:'+(next.ratio*100)+'%"></em></i></div>'+P.btn('Voir','badge-detail','data-id="'+E(next.id)+'"','btn-small btn-secondary')+'</div>':'')+
+ '<details class="fold28"><summary>Progression par catégorie</summary><div class="sdx-award-categories">'+categoryTiles+'</div></details>'+
+ '<div class="row28 badgeTitle28"><h2>Mes médailles <small>('+list.length+')</small></h2>'+P.link('Réinitialiser','badge-filter-reset','restore')+'</div>'+controls+
  '<div class="sdx-badge-gallery">'+shownList.map(badgeCard).join('')+'</div>'+
  (shownList.length<list.length?'<div class="sdx-awards-more">'+P.btn('Afficher '+Math.min(24,list.length-shownList.length)+' badges supplémentaires','badge-more','','btn-primary')+'</div>':'')+
  (list.length===0?'<div class="sdx-badge-empty">🔎 Aucun badge pour ces filtres. Essaie une autre catégorie ou un autre mot.</div>':'')+
- '<div class="sdx-awards-section-title"><h2>📜 Livre des records</h2><small>Records calculés à partir des informations renseignées</small></div>'+
- '<div class="sdx-record-grid">'+records+'</div>'+
- '<p class="sdx-awards-hint">Les succès sont recalculés depuis tes données : aucun badge n’est attribué pour une information absente. Le niveau et les points sont des récompenses virtuelles. Aucune date de déblocage n’est inventée.</p>';
+ '<details class="fold28"><summary>Statistiques des succès</summary><div class="sdx-record-grid">'+records+'</div></details>';
 }
 P.register('achievements',renderAwards);
 P.labels.achievements='Succès & records';
@@ -233,14 +228,6 @@ P.inputs['badge-search']=e=>{
  return true;
 };
 P.achievementData=()=>{const all=catalogue(facts(D.aggregate()));return {all,earned:all.filter(x=>x.done),records:recordList(facts(D.aggregate()))}};
-P.decorators.push((view,root)=>{
- if(view!=='dashboard'||root.querySelector('.sdx-home-awards'))return;
- const anchor=root.querySelector('.stat-grid');if(!anchor)return;
- const all=catalogue(facts(D.aggregate())),won=all.filter(b=>b.done),tops=won.slice().sort((x,y)=>y.points-x.points||y.target-x.target).slice(0,3);
- const section=document.createElement('section');section.className='panel sdx-home-awards';
- section.innerHTML='<div class="sdx-home-awards-head"><div><span class="eyebrow">✦ TON PALMARÈS</span><h3>🏆 Mes badges chromatiques</h3><p>'+won.length+' médailles débloquées sur '+all.length+' succès</p></div>'+P.btn('Voir mes '+all.length+' badges','achievements','','btn-small btn-primary')+'</div>'+
- '<div class="sdx-home-medals">'+tops.map(b=>'<button class="sdx-home-medal" data-action="xp-badge-detail" data-id="'+E(b.id)+'">'+graphic(b,true)+'<strong>'+E(b.title)+'</strong><small>'+E(TIERS.find(x=>x[0]===b.tier)[1])+'</small></button>').join('')+'</div>';
- anchor.insertAdjacentElement('afterend',section);
-});
+
 
 })();

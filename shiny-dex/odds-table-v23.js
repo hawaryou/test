@@ -2,7 +2,7 @@
 (()=>{'use strict';
 const D=window.DexCore,S=D.state,P=window.ShinyPlus,X=window.ShinyOddsEngine,W=window.ShinyOddsWizard,E=D.esc,F=D.fmt;
 const savedWizard=P.views.probabilities;
-P.register('odds-guide',a=>'<div class="ot23-guide-return">'+P.btn('← Retour au tableau','ot23-back-to-table','','btn-secondary')+'<span>Assistant détaillé · 4 étapes</span></div>'+savedWizard(a));P.labels['odds-guide']='Assistant pas à pas';
+P.register('odds-guide',savedWizard);P.labels['odds-guide']='Calculateur de chances';
 const GENS={g1:1,g2:2,g3:3,g4:4,hgss:4,g5:5,g5b:5,xy:6,oras:6,sm:7,usum:7,lg:7,swsh:8,bdsp:8,pla:8,sv:9,za:9,zaDlc:9,go:7};
 const FAMILY_LABELS={1:'Kanto · 1re génération',2:'Johto · 2e génération',3:'Hoenn · 3e génération',4:'Sinnoh · 4e génération',5:'Unys · 5e génération',6:'Kalos · 6e génération',7:'Alola · 7e génération',8:'Galar & Hisui · 8e génération',9:'Paldea · 9e génération',0:'Jeux annexes'};
 const LABELS=Object.fromEntries(X.MAP.map(r=>[r[0],r]));
@@ -52,7 +52,7 @@ const options=(list,selected)=>P.opts(list,selected);
 const sel=(title,id,list,val)=>'<label class="ot23-filter-label">'+title+'<select id="'+id+'">'+options(list,val)+'</select></label>';
 function tableRow(r,i){
  const charmCell=r.charm&&r.base.p!=null&&r.charm.p!=null&&Math.abs(r.base.p-r.charm.p)<1e-14?'<span class="ot23-none" title="Le Charme Chroma n’améliore pas ce taux">Sans effet</span>':renderRate(r.charm,'charm');
- return'<tr class="ot23-row" style="--row-accent:var(--ot23-gen-'+r.gen+')" data-game="'+E(r.game)+'">'+
+ return'<tr data-action="xp-ot23-detail" data-id="'+E(r.id)+'" class="ot23-row" style="--row-accent:var(--ot23-gen-'+r.gen+')" data-game="'+E(r.game)+'">'+
  '<td class="ot23-cell-game"><span class="ot23-gen-pill">G'+(r.gen||'—')+'</span><span class="ot23-game-name">'+E(r.game)+'</span></td>'+
  '<td class="ot23-cell-method"><span class="ot23-method-title">'+LABELS[r.method][1]+' '+E(LABELS[r.method][2])+'</span></td>'+
  '<td>'+renderRate(r.base)+'</td><td>'+charmCell+'</td><td>'+renderRate(r.max,'best')+'</td>'+
@@ -74,7 +74,7 @@ function tableMarkup(rows){
  (visible.length<n?P.btn('Afficher '+F(Math.min(48,n-visible.length))+' lignes supplémentaires','ot23-more','','btn-secondary'):'<span class="ot23-last">Toutes les lignes affichées ✓</span>')+'</div>';
 }
 function methodsList(){
- return [['all','Toutes les techniques'],...X.MAP.filter(m=>m[0]!=='custom').map(m=>[m[0],m[2]])];
+ return [['all','Toutes'],...X.MAP.filter(m=>m[0]!=='custom').map(m=>[m[0],m[2]])];
 }
 function personalStats(){
  const by=new Map();
@@ -89,7 +89,7 @@ function personalStats(){
 }
 function statsMarkup(){
  const rows=personalStats();
- return'<details class="ot23-personal"><summary><span>📒</span><strong>Mes statistiques de shasse</strong><small>Reprend l’esprit de ton Excel : shinies par méthode et moyenne des tentatives</small></summary>'+
+ return'<details class="ot23-personal"><summary><span>📒</span><strong>Mes statistiques de shasse</strong><small>Shinies enregistrés et moyenne des tentatives par méthode</small></summary>'+
  '<div class="ot23-personal-inner"><p>Ces chiffres décrivent <strong>tes captures réelles</strong>, pas la probabilité théorique. Les captures sans compteur sont exclues de la moyenne.</p>'+
  '<div class="ot23-personal-scroll"><table><thead><tr><th>Méthode</th><th>Captures</th><th>Avec compteur</th><th>Moyenne de tentatives</th></tr></thead><tbody>'+
  rows.map(x=>'<tr><td>'+E(x.method)+'</td><td>'+F(x.count)+'</td><td>'+F(x.known)+'</td><td>'+ (x.known?F(Math.round(x.attempts/x.known)):'Non renseignée')+'</td></tr>').join('')+
@@ -115,21 +115,18 @@ function detail(r){
  window.ShinyDexUI?.modalOpen('Détail des probabilités',content,buttons);
 }
 function tablePage(){
- const rows=filtered(),all=data.length,valid=new Set(validGames.map(g=>g.name));
+ const rows=filtered();
  const gameList=[['all','Tous les jeux'],...validGames.filter(g=>ui.gen==='all'||String(GENS[X.family(g.name)]||0)===ui.gen).map(g=>[g.name,g.name])];
  if(ui.game!=='all'&&!gameList.some(x=>x[0]===ui.game))ui.game='all';
- const computed=rows.filter(x=>x.base.p!=null).length,notComputed=rows.length-computed;
- return P.head('Tableau des probabilités Shiny','Compare les taux de shasse en un coup d’œil, comme dans un tableau Excel. Appuie sur une ligne pour comprendre les calculs.',
- P.btn('🧭 Assistant guidé','od23-open-guide','','btn-secondary'))+
- '<div class="ot23-hero"><div><div class="ot23-kicker">✧ SHINYDEX · TABLEAU COMPARATIF</div><h2>Toutes les chances.<br><em>Un seul tableau.</em></h2><p>Compare les jeux et les méthodes, puis ouvre les explications uniquement quand tu en as besoin.</p></div><div class="ot23-hero-symbol">1<span>/</span>4096</div></div>'+
- '<div class="ot23-kpis"><div><b>'+F(all)+'</b><small>Jeux × méthodes</small></div><div><b>'+F(validGames.length)+'</b><small>Jeux comparables</small></div><div><b>'+F(computed)+'</b><small>Taux de base calculables avec ces filtres</small></div><div><b>'+F(notComputed)+'</b><small>Cas variables parmi les lignes filtrées</small></div></div>'+
- '<section class="ot23-shell"><div class="ot23-shell-title"><div><span class="ot23-overline">TABLEAU DES MÉTHODES</span><h2>Comparer les probabilités</h2><p>Choisis un jeu ou une génération, ou consulte directement toutes les techniques.</p></div>'+P.btn('⬇ Export CSV / Excel','ot23-csv','','btn-secondary')+'</div>'+
- '<div class="ot23-filters">'+sel('Génération','ot23-gen',[['all','Toutes générations'],...Object.entries(FAMILY_LABELS).filter(x=>Number(x[0])>0).map(([id,t])=>[id,'G'+id+' · '+t.split(' · ')[0]])],ui.gen)+
+ const computed=rows.filter(x=>x.base.p!=null).length;
+ return P.head('Probabilités shiny','Compare les taux selon le jeu, la méthode et les bonus.',P.btn('Calculer mes chances','ot23-open-guide','','btn-primary'))+
+ '<section class="ot23-shell"><div class="row28"><h2>Tableau des méthodes</h2>'+P.link('Exporter CSV','ot23-csv','next')+'</div>'+
+ '<div class="ot23-filters">'+sel('Génération','ot23-gen',[['all','Toutes'],...Object.entries(FAMILY_LABELS).filter(x=>Number(x[0])>0).map(([id,t])=>[id,'G'+id+' · '+t.split(' · ')[0]])],ui.gen)+
  sel('Jeu','ot23-game',gameList,ui.game)+sel('Technique','ot23-method',methodsList(),ui.method)+
- '<label class="ot23-filter-label ot23-search">Rechercher<input id="ot23-search" type="search" placeholder="Nom du jeu ou technique" value="'+E(ui.search)+'" autocomplete="off"></label></div>'+
- '<div class="ot23-table-meta"><span><span class="ot23-live-dot"></span>'+F(rows.length)+' lignes trouvées</span><small>Sur téléphone, fais défiler le tableau horizontalement ↔</small></div>'+
+ '<label class="ot23-filter-label ot23-search">Rechercher<input id="ot23-search" type="search" placeholder="Jeu, méthode…" value="'+E(ui.search)+'" autocomplete="off"></label></div>'+
+ '<div class="row28 tableInfo28"><span>'+F(rows.length)+' résultats · '+F(computed)+' taux de base connus</span>'+P.link('Effacer les filtres','ot23-reset','close')+'</div>'+
  tableMarkup(rows)+
- '<div class="ot23-legend"><span>🔹 <b>Base :</b> sans bonus.</span><span>✨ <b>Avec Charme :</b> Charme uniquement, quand il est applicable.</span><span>🏆 <b>Maximal :</b> scénario de bonus optimisé, non permanent.</span></div>'+
+ '<div class="ot23-legend"><span><b>Base</b> · sans bonus</span><span><b>Charme</b> · Charme Chroma seul</span><span><b>Maximal</b> · meilleurs bonus sous conditions</span></div>'+
  '</section>'+statsMarkup()+
  '<details class="ot23-learn"><summary>💡 Comment lire ce tableau ?</summary><div><p>Un taux <strong>≈ 1 / 512</strong> veut dire qu’une vérification éligible possède environ 0,195 % de chance d’être shiny. Ce n’est pas une garantie après 512 essais.</p><p>La colonne « maximal » applique des bonus de fin de chaîne ou de recherche idéale : ces bonus peuvent demander un temps de préparation, ne pas s’appliquer à toutes les rencontres, et ne concernent pas forcément l’espèce recherchée.</p><p>Pour les raids événementiels, le Navidex, Pokémon GO ou les jeux sans shasse standard, les taux restent indiqués « Variable » plutôt qu’inventés. Clique sur « Détails » puis consulte les sources.</p></div></details>';
 }

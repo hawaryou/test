@@ -8,7 +8,25 @@ const genColors=['','#bc894c','#c9a63f','#53af99','#9a7de2','#4488df','#e27db6',
 const specialDex=new Set([144,145,146,150,151,243,244,245,249,250,251,377,378,379,380,381,382,383,384,385,386,480,481,482,483,484,485,486,487,488,489,490,491,492,493,638,639,640,641,642,643,644,645,646,647,648,649,716,717,718,719,720,721,772,773,785,786,787,788,789,790,791,792,800,801,802,807,808,809,888,889,890,891,892,893,894,895,896,897,898,905,1001,1002,1003,1004,1007,1008,1009,1010,1014,1015,1016,1017,1024,1025]);
 function esc(v){return E(v)}
 function num(v){return Number(v)||0}
-function go(view){ui.view=view||'dashboard';ui.page=1;ui.capturePage=1;ui.search='';if(location.hash!=='#'+view)history.replaceState(null,'','#'+view);render();window.scrollTo({top:0,behavior:'smooth'});document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').hidden=true}
+let focusReturn=null;
+function validView(v){return Object.prototype.hasOwnProperty.call(window.ShinyPlus.views,v)||['analytics','goals','share'].includes(v)}
+function go(view,back=false){
+ const v=validView(view)?view:'dashboard',x=window.ShinyPlus;
+ if(ui.view==='quickcapture')x.keepDraft?.();
+ if(!back&&location.hash!=='#'+v){
+  history.replaceState({...(history.state||{}),y:scrollY},'',location.href);
+  history.pushState({y:0},'','#'+v)
+ }
+ if(v!=='hunts'||!back)x.endFocus?.();
+ if(modal.classList.contains('show'))modalClose();
+ ui.view=v;ui.page=1;ui.capturePage=1;ui.search='';
+ x.drawer(false);render();
+ const top=back?Number(history.state?.y)||0:0;
+ window.scrollTo({top,behavior:'instant'});
+ if(!back)$('#main-content').focus({preventScroll:true})
+}
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+window.addEventListener('popstate',()=>go(location.hash.slice(1),true));
 function title(n){return'<div class="eyebrow">✦ HAWARYOU / SHINY DEX</div><h1>'+n+'</h1>'}
 function heading(h,sub,action){return'<div class="page-heading"><div>'+title(h)+(sub?'<p>'+sub+'</p>':'')+'</div>'+(action||'')+'</div>'}
 function btn(label,action,css='btn-secondary',extra=''){return'<button class="btn '+css+'" data-action="'+action+'" '+extra+'>'+label+'</button>'}
@@ -22,21 +40,20 @@ function imageTag(id,shiny,css=''){return'<img class="'+css+'" src="'+D.sprite(i
 function speciesCard(p,a){const v=a.by.get(p.id),own=v&&v.count>0;const meta=v&&v.list.some(x=>D.getMeta(x.id).favorite);return'<button style="--gen-color:'+genColors[p.gen]+'" class="pokemon-card '+(own?'owned':'')+(specialDex.has(p.id)?' special':'')+'" data-action="detail" data-id="'+p.id+'" aria-label="'+esc(p.name)+' '+(own?'obtenu':'manquant')+'"><span class="id">#'+String(p.id).padStart(4,'0')+'</span><span class="mark">'+(specialDex.has(p.id)?'♛':(own?'✦':'○'))+'</span><div class="sprite-wrap">'+imageTag(p.id,own)+'</div><strong>'+esc(p.name)+'</strong><div class="foot">'+(own?('✓ '+v.count+' shiny'+(v.count>1?'s':'')):'À chasser')+'</div>'+(meta?'<span class="fav">★</span>':'')+'</button>'}
 function empty(emoji,msg,detail,action){return'<div class="empty"><span class="icon">'+emoji+'</span><strong>'+msg+'</strong><p>'+detail+'</p>'+(action||'')+'</div>'}
 function syncUI(){
- const connected=!!S.connected,queue=S.queue?.length||0,chip=$('#sync-chip'),pill=$('#connection-pill');
- chip?.classList.toggle('connected',connected);pill?.classList.toggle('connected',connected);
- const label=queue?queue+' envoi(s) en attente':connected?'Google Sheets connecté':!navigator.onLine?'Hors ligne':'Copie locale disponible';
- $('#sync-label').textContent=label;
- $('#conn-text').textContent=queue?'À synchroniser':connected?'Google Sheets':!navigator.onLine?'Hors ligne':'Mode local';
- if(ui.view!=='settings'&&(S.lastError||queue||!connected)){
-   banner.className='status-banner show'+(S.lastError?' error':'');
-   const intro=S.lastError?'⚠️ '+esc(S.lastError):queue?'⏳ '+queue+' modification(s) en attente de Google Sheets':D.hasDevice()?(navigator.onLine?'Connexion à Google Sheets…':'Mode hors ligne. Tes changements seront envoyés au retour du réseau.'):'Ta collection est enregistrée ici. Associe cet appareil pour la synchroniser.';
-   banner.innerHTML='<strong>'+intro+'</strong> '+btn('Paramètres','settings','btn-small btn-ghost');
- }else{banner.className='status-banner';banner.innerHTML=''}
+ const queued=S.queue.length,online=navigator.onLine,paired=D.hasDevice(),ok=online&&paired&&S.connected&&!queued&&!S.lastError;
+ const label=!online?'Hors ligne':S.lastError?'À vérifier':queued?F(queued)+' en attente':ok?'Synchronisé':paired?'Connexion…':'Mode local';
+ const pill=$('#connection-pill');pill.classList.toggle('ready',ok);pill.classList.toggle('warn',!!S.lastError||!!queued);
+ pill.title=label+' · Paramètres Google Sheets';pill.setAttribute('aria-label',pill.title);
+ $('#conn-text').textContent=label;
+ $('#sync-label').textContent=ok?'Google Sheets connecté':!paired&&!queued?'Sur cet appareil':label;
+ const warn=S.lastError||(!online?'Hors connexion. Tes modifications restent sur cet appareil.':!paired&&queued?'Modifications enregistrées ici. Associe cet appareil pour les envoyer à Google Sheets.':'');
+ if(warn&&ui.view!=='settings'&&!document.body.dataset.focus){
+   banner.className='notice28 status28'+(S.lastError?' error28':'');
+   banner.innerHTML='<span>'+E(warn)+'</span>'+window.ShinyPlus.link('Paramètres','settings')
+ }else{banner.className='';banner.innerHTML=''}
 }
 const views={dashboard:'Tableau de bord',pokedex:'Pokédex national',captures:'Mes shinies',forms:'Formes et variantes',hunts:'Mes shasses',analytics:'Statistiques',goals:'Objectifs et souhaits',achievements:'Succès et records',share:'Partager et exporter',settings:'Paramètres',...window.ShinyPlus.labels};
-function render(){const a=D.aggregate();document.body.dataset.theme=S.settings.theme||'dark';$('#breadcrumb-title').textContent=views[ui.view]||'Tableau de bord';$('#theme-toggle').textContent=S.settings.theme==='light'?'☀':'☾';
-document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===({atlas:'atlas',where:'atlas',locks:'atlas',radar:'hunts',families:'pokedex',forms:'pokedex',calendar:'captures',records:'captures',duplicates:'captures'}[ui.view]||ui.view)));
-const activeNav=document.querySelector('#side-nav .nav-link.active');if(activeNav?.closest('details'))activeNav.closest('details').open=true;
+function render(){const a=D.aggregate();document.body.dataset.theme=S.settings.theme||'light';window.ShinyPlus.shell(ui.view);
 const funcs={dashboard:dashboard,pokedex:pokedex,captures:captures,forms:forms,hunts:hunts,analytics:analytics,goals:goals,achievements:achievements,share:share,settings:settings,...window.ShinyPlus.views};
 root.innerHTML=(funcs[ui.view]||dashboard)(a);window.ShinyPlus.enhance(ui.view,root);syncUI();
 }
@@ -129,28 +146,28 @@ panel(ptitle('Mes données')+'<p class="tiny">Les exports ne modifient pas le cl
 panel(ptitle('Pokémon Element SH')+'<p class="muted" style="font-size:12px">Le site ne possède pas d’API d’import vérifiée. Le CSV peut faciliter la saisie manuelle, mais aucune écriture automatique vers ton profil n’est activée.</p>'+btn('Préparer CSV Element SH','export-element','btn-primary btn-block')+'<div class="mt-12"><a target="_blank" rel="noopener" href="https://www.pokemon-element-sh.fr/shinydex/hawaryou">Ouvrir mon profil Pokémon Element SH ↗</a></div>')+
 panel(ptitle('Partage du Pokédex')+'<p class="tiny">Lien vers l’application. Le site inclut un instantané historique public. Tes nouvelles captures restent sur les appareils associés et dans le classeur.</p>'+btn('Copier le lien','copy-link','btn-secondary btn-block')+'</div>');}
 function settings(){return window.ShinyPlus.views.settings()}
-function modalOpen(title,body,footer=''){modal.className='modal-holder show';modal.innerHTML='<div class="modal-backdrop" data-action="modal-close"></div><section class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-header"><h2>'+title+'</h2><button type="button" class="close-btn" data-action="modal-close" aria-label="Fermer">×</button></div>'+body+(footer?'<div class="modal-footer">'+footer+'</div>':'')+'</section>';document.body.style.overflow='hidden'}
-function modalClose(){modal.className='modal-holder';modal.innerHTML='';document.body.style.overflow=''}
-function field(label,name,value='',type='text',extra=''){return'<div><label>'+label+'</label><input type="'+type+'" name="'+name+'" value="'+esc(value)+'" '+extra+'/></div>'}
-function selectField(label,name,opts,selected=''){return'<div><label>'+label+'</label><select name="'+name+'">'+opts.map(x=>selectOption(Array.isArray(x)?x[0]:x,Array.isArray(x)?x[1]:x,selected)).join('')+'</select></div>'}
+function modalOpen(title,body,footer=''){$('#toast-host').querySelectorAll('.toast:not(.bad)').forEach(e=>e.remove());if(!modal.classList.contains('show'))focusReturn=document.activeElement;modal.className='modal-holder show';modal.innerHTML='<div class="modal-backdrop" data-action="modal-close"></div><section class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-header"><h2>'+title+'</h2><button type="button" class="close-btn" data-action="modal-close" aria-label="Fermer">×</button></div>'+body+(footer?'<div class="modal-footer">'+footer+'</div>':'')+'</section>';document.body.style.overflow='hidden';modal.querySelector('.close-btn')?.focus({preventScroll:true})}
+function modalClose(){modal.className='modal-holder';modal.innerHTML='';document.body.style.overflow='';if(focusReturn?.isConnected)focusReturn.focus({preventScroll:true});focusReturn=null}
+function field(label,name,value='',type='text',extra=''){return'<div><label for="edit28-'+name+'">'+label+'</label><input id="edit28-'+name+'" type="'+type+'" name="'+name+'" value="'+esc(value)+'" '+extra+'/></div>'}
+function selectField(label,name,opts,selected=''){return'<div><label for="edit28-'+name+'">'+label+'</label><select id="edit28-'+name+'" name="'+name+'">'+opts.map(x=>selectOption(Array.isArray(x)?x[0]:x,Array.isArray(x)?x[1]:x,selected)).join('')+'</select></div>'}
 function captureForm(dex=0,capture=null,attemptOverride=null){const cur=capture||{},meta=D.getMeta(cur.id), p=Number(cur.dex||dex)||0;
 const options=[['','Choisir un Pokémon...'],...D.species.map(x=>[x.id,String(x.id).padStart(4,'0')+' — '+x.name])];
 const body='<form id="capture-form" data-existing="'+esc(cur.id||'')+'"><div id="capture-preview" class="capture-preview">'+(p?imageTag(p,true):'<span class="preview-unknown">✦</span>')+'<div><strong>'+(p?esc(D.speciesName(p)):'Sélectionne ton Pokémon')+'</strong><p class="tiny no-margin">Sprite shiny de référence</p></div></div><div class="form-grid">'+
 selectField('Pokémon *','dex',options,p)+selectField('Jeu d’origine *','game',[['','Sélectionner...'],...D.games.map(g=>g.name)],cur.game||S.settings.currentGame)+
-selectField('Méthode de chasse *','method',[['','Sélectionner...'],...new Set([...D.METHODS,...(cur.method?[cur.method]:[])])],cur.method||S.settings.currentMethod)+field('Nombre de tentatives / œufs / resets','attempts',attemptOverride??cur.attempts??'','number','min="0" step="1" placeholder="Facultatif"')+
+selectField('Méthode de shasse *','method',[['','Sélectionner...'],...new Set([...D.METHODS,...(cur.method?[cur.method]:[])])],cur.method||S.settings.currentMethod)+field('Tentatives, œufs ou resets','attempts',attemptOverride??cur.attempts??'','number','min="0" step="1" placeholder="Facultatif"')+
 field('Exemplaires','qty',cur.qty||1,'number','min="1" max="999" required')+selectField('Charme Chroma','charm',['Inconnu','Oui','Non'],cur.charm||'Inconnu')+
 field('Date de capture','date',D.dateOnly(cur.date)||D.today(),'date')+
 selectField('Forme / variante','form',window.SD27.formList(p,cur.form),cur.form||'Standard')+
-'<div class="span-2"><label>Notes et particularités</label><textarea name="notes">'+esc(cur.notes||'')+'</textarea></div>'+
-'<div class="span-2"><details><summary class="clickable accent">＋ Détails avancés : Poké Ball, sexe, nature, HOME, favori...</summary><div class="form-grid mt-18">'+field('Surnom','nickname',meta.nickname||'')+selectField('Poké Ball','ball',[['','Non précisée'],...D.POKEBALLS],meta.ball||'')+
+'<div class="span-2"><label for="edit28-notes">Notes et particularités</label><textarea id="edit28-notes" name="notes">'+esc(cur.notes||'')+'</textarea></div>'+
+'<div class="span-2"><details><summary class="clickable accent">Détails, Poké Ball, lieu et favori</summary><div class="form-grid mt-18">'+field('Surnom','nickname',meta.nickname||'')+selectField('Poké Ball','ball',[['','Non précisée'],...D.POKEBALLS],meta.ball||'')+
 selectField('Sexe','gender',['','Mâle','Femelle','Sans sexe'],meta.gender||'')+selectField('Nature','nature',D.NATURES,meta.nature||'')+field('Lieu de rencontre','location',meta.location||'')+field('Boîte Pokémon HOME','homeBox',meta.homeBox||'')+
 selectField('Possession','ownership',['Possédé','Évolué','Échangé','Perdu'],meta.ownership||'Possédé')+selectField('Full Odds','fullOdds',['','Oui','Non'],meta.fullOdds||'')+
 field('URL de photo / Google Drive','photo',meta.photo||'','url','placeholder="URL publique de l’image"')+
 field('Tags','tags',meta.tags||'')+
-field('Taux utilisé : 1 chance sur (facultatif)','odds',meta.odds||'','number','min="1" step="any"')+
+field('Taux facultatif (1 chance sur…)','odds',meta.odds||'','number','min="1" step="any"')+
 field('Source ou conditions du taux','oddsConditions',meta.oddsConditions||'')+
 field('Heure de capture','captureTime',meta.captureTime||'','time')+
-field('Méthode de chasse précise','methodDetail',meta.methodDetail||'')+
+field('Méthode de shasse précise','methodDetail',meta.methodDetail||'')+
 selectField('Taille spéciale','size',['','Mini','Normal','Grand','Géant','Autre'],meta.size||'')+
 field('Marques','marks',meta.marks||'')+
 field('Rubans','ribbons',meta.ribbons||'')+
@@ -159,22 +176,39 @@ selectField('Partie de jeu','saveFile',[['','Aucune'],...window.DexCore.state.ex
 field('Lieu / origine','origin',meta.origin||'')+
 field('Niveau','level',meta.level||'','number','min="1" max="100"')+
 field('Date du transfert','transferred',meta.transferred||'','date')+
-'<div class="span-2"><label>Détails complémentaires</label><textarea name="details">'+esc(meta.details||'')+'</textarea></div>'+
+'<div class="span-2"><label for="edit28-details">Détails complémentaires</label><textarea id="edit28-details" name="details">'+esc(meta.details||'')+'</textarea></div>'+
 '<div class="span-2"><label><input type="checkbox" name="shalpha" '+(meta.shalpha===true||meta.shalpha==='true'?'checked':'')+'/> Baron shiny (Shalpha)</label></div>'+
 '<div class="span-2"><label><input type="checkbox" name="favorite" '+(meta.favorite?'checked':'')+'/> Marquer comme shiny favori</label></div></div></details></div></div>'+
-'<div class="modal-footer"><button class="btn btn-secondary" type="button" data-action="modal-close">Annuler</button><button class="btn btn-primary" type="submit" data-next="no">✨ Enregistrer</button><button class="btn btn-secondary" type="submit" data-next="yes">＋ Enregistrer & suivant</button></div></form>';
+'<div class="modal-footer"><button class="btn btn-secondary" type="button" data-action="modal-close">Annuler</button><button class="btn btn-primary" type="submit" data-next="no">Enregistrer</button><button class="btn btn-secondary" type="submit" data-next="yes">Enregistrer et continuer</button></div></form>';
 modalOpen(capture?'Modifier une capture':'Ajouter un nouveau shiny',body)}
 function huntForm(dex=0){window.SD27.manual(Number(dex)||0)}
 function goalForm(existing=null){const g=existing||{};modalOpen('Mon objectif','<form id="goal-form" data-id="'+esc(g.id||'')+'"><div class="form-grid">'+field('Titre','title',g.title||'300 espèces shiny')+selectField('Type','type',[['species','Nombre d’espèces obtenues'],['attempts','Tentatives cumulées'],['custom','Progression manuelle']],g.type||'species')+field('Cible','target',g.target||300,'number','min="1"')+field('Progression (si manuel)','current',g.current||0,'number','min="0"')+field('Échéance (facultatif)','deadline',g.deadline||'','date')+'<div class="span-2"><label>Notes</label><textarea name="notes">'+esc(g.notes||'')+'</textarea></div></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-action="modal-close">Annuler</button><button class="btn btn-primary" type="submit">Enregistrer</button></div></form>')}
 function wishForm(dex){modalOpen('Ajouter à ma wishlist','<form id="wish-form"><div class="form-grid">'+selectField('Pokémon','dex',D.species.map(x=>[x.id,x.id+' — '+x.name]),dex)+selectField('Priorité','priority',['Très haute','Haute','Normale','Basse'],'Normale')+selectField('Jeu cible','game',[['','À choisir'],...D.games.map(g=>g.name)],'')+selectField('Méthode envisagée','method',[['','À choisir'],...D.METHODS],'')+'<div class="span-2"><label>Notes</label><textarea name="notes"></textarea></div></div><div class="modal-footer"><button class="btn btn-primary" type="submit">Ajouter à la wishlist</button></div></form>')}
-async function speciesDetail(dex){const p=D.speciesById.get(Number(dex));if(!p)return;const a=D.aggregate(),v=a.by.get(p.id),owned=v?.count||0;
-let his=v?.list||[];const body='<div class="detail-head">'+imageTag(p.id,owned>0,'detail-image')+'<div><div class="eyebrow">#'+String(p.id).padStart(4,'0')+' · G'+p.gen+' '+esc(p.region)+'</div><h1>'+esc(p.name)+'</h1><div class="detail-meta"><span class="pill '+(owned?'good':'')+'">'+(owned?owned+' shiny(s) obtenus':'Non obtenu')+'</span><span class="pill">'+(v?.owned||0)+' possédés</span></div><div class="field-row">'+btn('✨ Ajouter une capture','add','btn-primary','data-id="'+p.id+'"')+btn('◎ Shasse libre','new-hunt','btn-secondary','data-id="'+p.id+'"')+btn('★ Wishlist','new-wish','btn-secondary','data-id="'+p.id+'"')+'</div></div></div>'+
-'<div class="subheading"><h2>Historique</h2></div>'+(his.length?his.map(c=>'<div class="mini-card flex-between"><div><b>'+esc(c.game)+'</b><div class="tiny">'+esc(c.method)+' · '+(c.attempts===''?'—':F(c.attempts))+' tentatives · '+esc(c.date)+'</div></div><span class="pill good">×'+c.qty+'</span></div>').join(''):empty('✨','Aucune capture','Cette espèce attend sa première entrée.'))+
-window.SD27.detail(p.id);
-modalOpen(p.name,body)}
+function speciesDetail(dex){
+ const p=D.speciesById.get(Number(dex));if(!p)return;
+ const v=D.aggregate().by.get(p.id),n=v?.count||0,his=(v?.list||[]).slice().sort((x,y)=>String(y.date||'').localeCompare(String(x.date||'')));
+ const a='data-id="'+p.id+'"',P=window.ShinyPlus;
+ const body=`<div class="detail28">
+ <div class="intro28"><div id="look28">${imageTag(p.id,true,'art28')}</div>
+ <div><small>#${String(p.id).padStart(4,'0')} · G${p.gen} · ${esc(p.region)}</small>
+ <strong>${n?F(n)+' exemplaire'+(n>1?'s':'')+' · '+F(v?.owned||0)+' en stock':'À obtenir'}</strong>
+ <div class="chips28"><button type="button" aria-pressed="true" data-action="xp-compare28" ${a} data-style="shiny">Shiny</button><button type="button" aria-pressed="false" data-action="xp-compare28" ${a} data-style="normal">Normal</button></div></div></div>
+ <div class="options28">${btn('Ajouter une capture','add','btn-primary',a)}${btn('Où le shasser ?','xp-v27-where','btn-secondary','data-k="'+p.id+'"')}${btn(window.ShinySmart.targets().includes(p.id)?'Retirer des cibles':'Ajouter aux cibles','xp-toggle-target','btn-secondary','data-dex="'+p.id+'"')}${btn('Shasse libre','new-hunt','btn-secondary',a)}</div>
+ ${window.SD27.detail(p.id)}
+ <h3>Historique</h3>
+ ${his.length?his.map(c=>`<button class="visit28" data-action="edit-capture" data-id="${esc(c.id)}"><span><b>${esc(c.game)}${c.qty>1?' ×'+F(c.qty):''}</b><small>${esc([c.method,D.getMeta(c.id).location,c.attempts===''?'':F(c.attempts)+' essais'].filter(Boolean).join(' · '))}</small></span><small>${esc(P.date(c.date))}</small>${P.icon('edit',16)}</button>`).join(''):'<p>Aucune capture de cette espèce.</p>'}
+ </div>`;
+ modalOpen(p.name,body)
+}
+window.ShinyPlus.actions.compare28=el=>{
+ const d=+el.dataset.id;if(!D.speciesById.has(d))return;
+ $('#look28').innerHTML=imageTag(d,el.dataset.style==='shiny','art28');
+ for(const item of el.parentNode.querySelectorAll('button'))item.setAttribute('aria-pressed',String(item===el))
+};
+
 async function family(dex){const el=$('#family-results');if(!el)return;el.innerHTML='<span class="tiny">Chargement PokéAPI…</span>';try{const s=await fetch('https://pokeapi.co/api/v2/pokemon-species/'+dex+'/').then(x=>{if(!x.ok)throw Error('Espèce indisponible');return x.json()});const ev=await fetch(s.evolution_chain.url).then(x=>x.json());const tokens=[];function walk(c){const name=c.species.name;const id=Number(c.species.url.match(/\/(\d+)\/?$/)?.[1]);tokens.push({id,name});(c.evolves_to||[]).forEach(walk)}walk(ev.chain);const a=D.aggregate(),eligible=tokens.filter(x=>D.speciesById.has(x.id)),missing=eligible.filter(x=>!a.by.get(x.id)?.count);el.innerHTML='<div class="helper mb-18">Famille : '+(eligible.length-missing.length)+' / '+eligible.length+' espèces obtenues. '+missing.length+' Pokémon supplémentaires sont nécessaires pour posséder cette lignée au complet.</div><div class="pokemon-grid">'+eligible.map(x=>speciesCard(D.speciesById.get(x.id),a)).join('')+'</div>'}catch(e){el.textContent='Cette famille ne peut pas être chargée pour le moment.'}}
 async function typeFilter(type){if(!type){ui.typeIds=null;render();return}try{const cached=JSON.parse(localStorage.getItem('sdx_type_'+type)||'null');let ids=cached;if(!ids){const res=await fetch('https://pokeapi.co/api/v2/type/'+type);if(!res.ok)throw Error();const data=await res.json();ids=(data.pokemon||[]).map(x=>Number(x.pokemon.url.match(/\/(\d+)\/?$/)?.[1])).filter(x=>Number.isInteger(x));localStorage.setItem('sdx_type_'+type,JSON.stringify(ids))}ui.typeIds=new Set(ids);render()}catch(e){ui.typeIds=null;toast('Types indisponibles hors ligne. Le filtre sera réessayé en connexion.',true);render()}}
-function toast(text,bad=false){const el=document.createElement('div');el.className='toast'+(bad?' bad':'');el.textContent=text;$('#toast-host').appendChild(el);setTimeout(()=>el.remove(),5300)}
+function toast(text,bad=false){const el=document.createElement('div');el.className='toast'+(bad?' bad':'');el.textContent=text;$('#toast-host').querySelectorAll('.toast:not(.bad)').forEach(e=>e.remove());$('#toast-host').appendChild(el);setTimeout(()=>el.remove(),bad?5500:2800)}
 function monthlyReport(){const a=D.aggregate();const now=new Date(),month=now.toISOString().slice(0,7);const caps=S.captures.filter(c=>String(c.date||'').startsWith(month));const attempts=caps.reduce((s,c)=>s+(c.attempts===''?0:num(c.attempts)),0);return'SHINYDEX HAWARYOU — BILAN '+month+'\n\nCaptures du mois : '+caps.length+'\nShinies capturés : '+caps.reduce((s,c)=>s+num(c.qty),0)+'\nTentatives comptées : '+F(attempts)+'\n\nTOTAL COLLECTION\nEspèces : '+a.obtained+'/'+a.total+'\nExemplaires : '+a.stock+'\nTentatives historiques : '+F(a.attempts)+'\n\n'+caps.map(c=>D.speciesName(c.dex)+' — '+c.game+' — '+c.method+' — '+(c.attempts===''?'N/C':c.attempts)+' tentatives').join('\n')}
 function shareCard(){const a=D.aggregate(),canvas=document.createElement('canvas');canvas.width=1200;canvas.height=630;const g=canvas.getContext('2d');let grad=g.createLinearGradient(0,0,1200,630);grad.addColorStop(0,'#101f3a');grad.addColorStop(1,'#263263');g.fillStyle=grad;g.fillRect(0,0,1200,630);g.fillStyle='#48daba';g.beginPath();g.arc(1050,80,270,0,2*Math.PI);g.fill();g.fillStyle='#20355b';g.beginPath();g.arc(1100,110,230,0,2*Math.PI);g.fill();g.fillStyle='#eff7ff';g.font='bold 48px Arial';g.fillText('✦ SHINYDEX HAWARYOU',65,105);g.font='22px Arial';g.fillStyle='#a4bad7';g.fillText('LIVING DEX NATIONAL • G1—G9',65,148);g.font='bold 112px Arial';g.fillStyle='#ffffff';g.fillText(String(a.obtained),65,315);g.font='34px Arial';g.fillStyle='#7fe6cc';g.fillText('sur '+a.total+' espèces obtenues',70,362);g.fillStyle='#172644';g.fillRect(70,410,870,28);g.fillStyle='#47d8ad';g.fillRect(70,410,870*a.percentage,28);g.font='bold 33px Arial';g.fillStyle='#fff';g.fillText((a.percentage*100).toFixed(1)+'% complété',70,488);g.font='23px Arial';g.fillStyle='#c3d2eb';g.fillText(a.stock+' shinies   •   '+F(a.attempts)+' tentatives   •   '+a.duplicated+' doublons',70,555);g.fillStyle='#a1b2cf';g.font='17px Arial';g.fillText('github.com/hawaryou/test/shiny-dex',70,602);canvas.toBlob(b=>{if(!b){toast('Export impossible',true);return}const url=URL.createObjectURL(b);const a=document.createElement('a');a.href=url;a.download='ShinyDex-hawaryou-carte.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)},'image/png')}
 let huntTimers={};
@@ -228,14 +262,19 @@ let qTimer=null;
 document.addEventListener('input',e=>{if(window.ShinyPlus.input(e))return;const id=e.target.id;if(!['dex-search','capture-search','forms-search'].includes(id))return;const el=e.target,position=el.selectionStart;clearTimeout(qTimer);qTimer=setTimeout(()=>{ui.search=el.value;ui.page=1;ui.capturePage=1;render();const x=document.getElementById(id);if(x){x.focus();try{x.setSelectionRange(position,position)}catch(e){}}},165)});
 document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',()=>go(x.dataset.view)));
 $('#quick-add').addEventListener('click',()=>go('quickcapture'));
-$('#mobile-add')?.addEventListener('click',()=>go('quickcapture'));
-$('#global-search')?.addEventListener('click',()=>{go('pokedex');$('#sl15-dex-search')?.focus();});
+$('#global-search').addEventListener('click',()=>window.ShinyPlus.find());
 $('#profile-button').addEventListener('click',()=>go('settings'));
-$('#theme-toggle').addEventListener('click',()=>{D.settings({theme:S.settings.theme==='dark'?'light':S.settings.theme==='light'?'galaxy':'dark'});render()});
-$('#menu-toggle').addEventListener('click',()=>{$('#sidebar').classList.toggle('open');$('#overlay').hidden=!$('#sidebar').classList.contains('open')});
-$('#overlay').addEventListener('click',()=>{$('#sidebar').classList.remove('open');$('#overlay').hidden=true});
+$('#theme-toggle').addEventListener('click',()=>{window.ShinyPlus.keepDraft();D.settings({theme:S.settings.theme==='light'?'dark':'light'});render()});
+$('#menu-toggle').addEventListener('click',()=>window.ShinyPlus.drawer(true));
+$('#overlay').addEventListener('click',()=>window.ShinyPlus.drawer(false));
 $('#import-file').addEventListener('change',e=>{if(e.target.files?.length){e.target.value='';toast('Utilise le nouvel assistant d’import pour vérifier les doublons avant validation.');go('importreview')}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){modalClose();$('#sidebar').classList.remove('open');$('#overlay').hidden=true}if(e.key==='n'&&!e.target.matches('input,textarea,select')&&(e.ctrlKey||e.metaKey)){e.preventDefault();captureForm()}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){
+  if(modal.classList.contains('show'))modalClose();
+  else if($('#sidebar').classList.contains('open')){window.ShinyPlus.drawer(false);$('#menu-toggle').focus()}
+ }
+ if(e.key==='n'&&!e.target.matches('input,textarea,select')&&(e.ctrlKey||e.metaKey)){e.preventDefault();go('quickcapture')}
+});
 window.ShinyDexUI={go,render,modalOpen,modalClose,toast,captureForm,huntForm,setGeneration:n=>{ui.gen=Number(n);go('pokedex')},globalCard:shareCard,speciesDetail};
 D.subscribe(topic=>{
  if((topic==='sync'||topic==='online')&&ui.view!=='settings'){syncUI();return}
@@ -243,7 +282,9 @@ D.subscribe(topic=>{
  if(ui.view==='quickcapture'&&root.querySelector('input,select')){syncUI();return}
  render()
 });
-const initial=location.hash.slice(1);ui.view=views[initial]?initial:'dashboard';render();
+const initial=location.hash.slice(1);ui.view=validView(initial)?initial:'dashboard';
+if(initial&&!validView(initial))history.replaceState(null,'','#dashboard');
+render();
 if(D.hasDevice()&&navigator.onLine)D.connect();
 if('serviceWorker'in navigator&&!D.inGoogle())navigator.serviceWorker.register('./sw.js').catch(()=>{});
 })();

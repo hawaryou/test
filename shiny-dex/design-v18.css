@@ -161,10 +161,6 @@ body[data-theme=light] .sl18-generation{background:linear-gradient(130deg,color-
 .sl15-hunt-card{border-radius:21px;box-shadow:var(--sl18-card-glow)}
 .sl15-hunt-controls button{border-radius:15px}
 .sl15-hunt-controls button:hover{border-color:var(--accent)}
-.sl15-game-detail{background:radial-gradient(ellipse at 50% -18%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 52%),var(--panel)}
-.sl15-game-medal{border-radius:25px;background:color-mix(in srgb,var(--accent) 12%,var(--panel-hi))}
-.sl15-game{transition:background .2s,border-color .2s;border-radius:12px}
-.sl15-game:hover{background:var(--panel-hi)}
 .sdx-awards-hero{border-radius:24px;box-shadow:0 13px 32px #00000014}
 .sdx-badge-card{border-radius:18px;transition:transform .2s,border-color .2s}
 .sdx-badge-card:hover{transform:translateY(-2px)}

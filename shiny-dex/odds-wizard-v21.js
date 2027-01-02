@@ -101,8 +101,8 @@ function result(){
  footer(bt('← Modifier les bonus','od21-back','','btn-secondary')+bt('Nouveau calcul','od21-restart','','btn-primary'));
 }
 function page(){
- return P.head('Probabilités Shiny','Apprends à calculer tes chances selon le jeu, la méthode de shasse et les bonus.')+
- '<div class="od21-app"><div class="od21-top"><span class="od21-mark">✧</span><div><strong>SHINYDEX · LABO DES CHANCES</strong><small>Un parcours simple, en quatre écrans</small></div><span class="od21-count">'+screen.step+' / 4</span></div>'+
+ return P.head('Calculateur de chances','Choisis ton jeu et ta technique, puis ajuste tes bonus.',P.link('Voir le tableau','probabilities','bar'))+
+ '<div class="od21-app">'+
  stepper()+'<section class="od21-window">'+(screen.step===1?chooseGame():screen.step===2?chooseMethod():screen.step===3?configure():result())+'</section></div>'+
  '<p class="od21-outro">Les pourcentages sont théoriques et conditionnels à une vérification éligible. Aucune valeur ni consultation n’est envoyée à Google Sheets.</p>';
 }

@@ -27,7 +27,7 @@ function indicator(s,n){
  if(!s.p||allLocked)return '<p class="v27-note">'+(allLocked?'Verrou signalé pour cette rencontre.':'Le taux shiny de cette technique n’est pas renseigné.')+'</p>';
  const p=s.p, target=(!s.locked?.length&&s.share!==null&&['safari','wild','overworld','horde'].includes(s.key))?p*s.share:null;
  const meter=(v,desc)=>`<div class="v27-meter"><div class="v27-flex"><span>${E(desc)}</span><b>${oddsValue(v,n)}</b></div><div class="v27-track"><i style="width:${100*O.cumulative(v,n)}%"></i></div></div>`;
- return `<div class="v27-chance">${meter(p,'Au moins un shiny') }${target&&target<p-1e-10?meter(target,'Dont une espèce ciblée'):''}
+ return `<div class="v27-chance">${meter(p,'Au moins un shiny') }${target&&target<p-1e-10?meter(target,'Au moins un shiny ciblé'):''}
  <details><summary>Indice de chance · ${F(n*p,2)} × la moyenne</summary>
  <p>Un shiny sur ${F(1/p,2)} en moyenne par ${E(s.unit)}. ${target?'Pour tes cibles, la part des rencontres est de '+pct(s.share*100)+'. ':''}À taux constant, ${F(O.threshold(target||p,.5))} essais donnent 50 % de chances et ${F(O.threshold(target||p,.9))} en donnent 90 %${target?' pour tes cibles':''}.</p>
  <p>Estimation sur des essais indépendants, pour le palier et les conditions choisis au départ. Le cumul ne garantit aucun résultat. La probabilité du prochain essai reste inchangée.</p></details></div>`
@@ -36,26 +36,62 @@ const deltaMem=new Map();
 function activeCard(h){
  const s=stats(h),id=h.id;
  const stage=s.location||label(h);
- return box(`<div class="v27-flex"><div class="v27-face"><div class="v27-stack">${s.ids.slice(0,3).map(d=>img(d)).join('')}</div><div><h2>${E(stage)}</h2><small>${E(h.game)} · ${E(s.label||h.method)}</small></div></div>${tag(s.ids.length+' cible'+(s.ids.length>1?'s':''),'green')}</div>
+ return box(`<div class="v27-flex"><div class="v27-face"><div class="v27-stack">${s.ids.slice(0,3).map(d=>img(d)).join('')}</div><div><h2>${E(stage)}</h2><small>${E(h.game)} · ${E(s.label||h.method)}</small></div></div>${focusId?'':'<button type="button" class="focus28" data-action="xp-v27-expand" data-k="'+E(id)+'">'+P.icon('expand',16)+' Agrandir</button>'}</div>
  ${s.location||s.personal?'<p class="v27-note">'+E([s.method,s.condition,s.personal?'Taux d’apparition personnels':''].filter(Boolean).join(' • '))+'</p>':''}
  <div class="v27-chips">${s.ids.map(d=>tag(name(d)+(s.percent?.[d]?' · '+pct(s.percent[d]):''))).join('')}</div>
  <div class="v27-count"><div><strong>${F(h.count)}</strong><small>${s.key==='horde'?'hordes · '+F(5*h.count)+' Pokémon':['egg','masuda'].includes(s.key)?'œufs':s.key==='reset'?'resets':'rencontres / essais'}</small></div>
  <div data-clock="${E(id)}"><strong>${duration(elapsed(s))}</strong><small>${tempo(s,h.count)} · ${s.run?'En cours':'En pause'}</small></div></div>
  <div class="v27-controls">${[1,5,10].map(n=>b('+'+n,'count'+n,id,n===1?'main':'')).join('')}${b('−1','minus',id)}</div>
- <div class="v27-flex v27-list-actions">${b(s.run?'Ⅱ  Pause':'▷  Reprendre','clock',id)}${b('Corriger','editcount',id)}${deltaMem.has(id)?b('Annuler le dernier clic','undo',id):''}</div>
+ <div class="v27-flex v27-list-actions">${b(s.run?'Ⅱ  Pause':'▷  Reprendre','clock',id)}${b('Corriger','editcount',id)}${deltaMem.has(id)?b('Annuler le clic','undo',id):''}</div>
  ${indicator(s,+h.count)}
  <div class="v27-actions">${b('✦  Shiny obtenu !','finish',id,'yes')}${b('Terminer sans capture','stop',id,'plain')}</div>`,'v27-hunt')
 }
-function hunts(){
- const active=S.hunts.filter(h=>h.status==='En cours'),done=S.hunts.filter(h=>h.status!=='En cours');
- return P.head('Mes shasses','Un seul compteur par sortie. Choisis l’espèce capturée au dernier moment.',b('＋ Nouvelle shasse','planner','route','main'))+nav('hunts')+
- (active.length?'<div class="v27-hunt-grid">'+active.map(activeCard).join('')+'</div>':
- gloss('UNE SORTIE · PLUSIEURS CIBLES','Où veux-tu shasser ?','Sur une route, au Safari des Amis ou dans un lieu de ton choix.'))+
- box(`<div class="v27-start">${[['route','Routes & lieux','Consulte les taux et coche tes cibles.','↗'],['safari','Safari des Amis','Configure les emplacements sur X ou Y.','✧'],['free','Shasse libre','Ajoute les espèces de ton choix.','＋']].map(([key,title,desc,symbol])=>`<button data-action="xp-v27-planner" data-k="${key}"><i>${symbol}</i><span><strong>${title}</strong><small>${desc}</small></span></button>`).join('')}</div>`)+
- (done.length?box(`<div class="v27-flex"><h2>Sorties terminées</h2>${tag(F(done.length))}</div>${done.slice().sort((x,y)=>String(y.updated).localeCompare(String(x.updated))).slice(0,pastLimit).map(h=>{
- const z=stats(h);return `<div class="v27-flex v27-past"><div class="v27-face">${img(z.caught||h.dex)}<span><b>${E(z.caught?name(z.caught):label(h))}</b><small>${E([z.location,h.game,h.status].filter(Boolean).join(' · '))}</small></span></div><span>${F(h.count)} ${z.key==='horde'?'hordes':'essais'}<small>${duration(elapsed(z))}</small></span>${z.ids?.length?b('Relancer','again',h.id):''}</div>`
- }).join('')}${done.length>pastLimit?b('Sorties précédentes','past-more'):''}`):'')
+let focusId='';
+function exitFocus(){focusId='';delete document.body.dataset.focus}
+P.endFocus=exitFocus;
+P.actions['v28-open-hunt']=el=>{go('hunts');focus(el.dataset.id)};
+function focus(id){
+ if(!live(id))return;
+ document.querySelectorAll('#toast-host .toast:not(.bad)').forEach(e=>e.remove());
+ focusId=id;render();window.scrollTo({top:0,behavior:'instant'})
 }
+act('expand',focus);
+act('shrink',()=>{exitFocus();render();window.scrollTo({top:0,behavior:'instant'})});
+document.addEventListener('keydown',e=>{
+ if(!focusId||location.hash!=='#hunts'||document.querySelector('.modal-holder.show,.rail28.open')||e.target.matches('input,textarea,select')||e.ctrlKey||e.altKey||e.metaKey)return;
+ if(e.key==='Escape'){e.preventDefault();exitFocus();render();return}
+ if(e.code==='Space'&&!e.target.closest('button,a,summary')){
+  e.preventDefault();const h=live(focusId);if(h&&!e.repeat)adjust(h.id,+h.count+1)
+ }
+});
+const launchGrid=()=>`<div class="v27-start">${[
+ ['route','Par route ou lieu','Choisis un jeu et consulte ses rencontres.','map','blue28'],
+ ['safari','Safari des Amis','Configure 2 ou 3 emplacements sur X ou Y.','tree','mint28'],
+ ['free','Shasse libre','Ajoute les espèces de ton choix.','plus','iris28']
+ ].map(([key,title,desc,symbol,col])=>`<button class="${col}" data-action="xp-v27-planner" data-k="${key}"><span class="tileIcon28">${P.icon(symbol,25)}</span><span><strong>${title}</strong><small>${desc}</small></span>${P.icon('right',18)}</button>`).join('')}</div>`;
+function hunts(){
+ const active=S.hunts.filter(h=>h.status==='En cours').slice().reverse();
+ const shown=focusId&&live(focusId);
+ if(shown){
+  document.body.dataset.focus='on';
+  return `<div class="largeHunt28"><div class="row28">${b('← Mes shasses','shrink')}<small>Espace pour ajouter 1 · Échap pour réduire</small></div>${activeCard(shown)}</div>`
+ }
+ exitFocus();
+ return P.head('Mes shasses','Un compteur commun par sortie. Valide l’espèce attrapée à la fin.',active.length?b('＋ Nouvelle shasse','planner','route','main'):'')+nav('hunts')+
+ (active.length?'<div class="v27-hunt-grid">'+active.map(activeCard).join('')+'</div>':'<div class="emptyHunt28"><h2>Où veux-tu shasser ?</h2><p>Choisis une ou plusieurs cibles pour démarrer ton premier compteur.</p></div>')+
+ launchGrid()+
+ (!active.length&&S.hunts.length?'<div class="row28 last28">'+P.link('Relancer une sortie passée','archives')+'</div>':'')
+}
+function past(){
+ const done=S.hunts.filter(h=>h.status!=='En cours');
+ return P.head('Historique des shasses','Retrouve tes résultats et relance une sortie à zéro.')+nav('archives')+
+ (done.length?box(`<div class="v27-flex"><h2>Sorties terminées</h2>${tag(F(done.length))}</div>${done.slice().sort((x,y)=>String(y.updated).localeCompare(String(x.updated))).slice(0,pastLimit).map(h=>{
+ const z=stats(h);return `<div class="v27-flex v27-past"><div class="v27-face">${img(z.caught||h.dex)}<span><b>${E(z.caught?name(z.caught):label(h))}</b><small>${E([z.location,h.game,h.status].filter(Boolean).join(' · '))}</small><small>${E(P.date(z.finished||String(h.updated||'').slice(0,10)))}</small></span></div><span>${F(h.count)} ${z.key==='horde'?'hordes':'essais'}<small>${duration(elapsed(z))}</small></span><div class="v27-actions">${z.captureId&&P.capture(z.captureId)?'<button class="v27-btn" data-action="edit-capture" data-id="'+E(z.captureId)+'">Fiche</button>':''}${z.ids?.length?b('Relancer','again',h.id):''}</div></div>`
+ }).join('')}${done.length>pastLimit?b('Sorties précédentes','past-more'):''}`):
+ box('<h2>Aucune sortie terminée</h2><p>Tes compteurs actifs restent dans Mes shasses.</p>'+b('Préparer une shasse','planner','route','main')))
+}
+P.labels.archives='Historique des shasses';
+P.register('archives',past);
 P.register('hunts',hunts);
 setInterval(()=>{
  for(const el of document.querySelectorAll('[data-clock]')){

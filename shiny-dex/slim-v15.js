@@ -1,89 +1,156 @@
-/* ShinyDex Essentiel v15 : six rubriques et les anciens enregistrements préservés. */
-(()=>{'use strict';
+/* ShinyDex · Accueil, collection et sauvegarde. */
+(()=>{
+'use strict';
 const D=window.DexCore,S=D.state,P=window.ShinyPlus,E=D.esc,F=D.fmt,$=s=>document.querySelector(s);
-const GAME_KEY='platinumGoals15';
-let selectedGame='',selectedDex=0,searchDex='',dexGen=0,dexFilter='all',dexQuery='',dexPage=1,capQuery='',capGame='all',capPage=1;
+const {icon,link,normalize:norm,date:formatDate}=P;
+let selectedDex=0,searchDex='',dexGen=0,dexFilter='all',dexQuery='',dexPage=1,capQuery='',capGame='all',capPage=1,capMethod='all',capSort='new',capStar=false;
 let searchRenderTimer=null;
-function smoothSearchRender(id,value){clearTimeout(searchRenderTimer);searchRenderTimer=setTimeout(()=>{P.render();const field=$('#'+id);if(field){field.focus({preventScroll:true});try{field.setSelectionRange(value.length,value.length)}catch(_){}}},170)}
+function smoothSearchRender(id,value){
+ clearTimeout(searchRenderTimer);
+ const original=$('#'+id);
+ searchRenderTimer=setTimeout(()=>{
+  if(!original?.isConnected||original.value!==value)return;
+  const active=document.activeElement,focus=active===original,position=original.selectionStart;
+  if(!focus&&active!==document.body)return;
+  P.render();
+  const f=$('#'+id);if(f&&focus){f.focus({preventScroll:true});f.setSelectionRange(position??value.length,position??value.length)}
+ },130)
+}
 const img=n=>P.sprite(n);
-const stat=(icon,n,label)=>'<div class="sl15-stat"><span>'+icon+'</span><strong>'+n+'</strong><small>'+label+'</small></div>';
-const bar=p=>'<div class="sl15-track"><i style="width:'+Math.min(100,Math.max(0,p))+'%"></i></div>';
-const section=(title,body)=>'<section class="sl15-panel"><h2>'+title+'</h2>'+body+'</section>';
+const section=(title,body,symbol='shiny')=>`<section class="panel28"><h2>${icon(symbol)}${title}</h2>${body}</section>`;
 const unique=x=>[...new Set(x)];
-const GEN_COLORS=['','#72caba','#e2b875','#75b8e4','#bf9be5','#8baef1','#e9a1be','#e9af76','#91bcb1','#c4a0ed'];
+const GEN_COLORS=['','#0d9878','#df8120','#368acf','#9661d7','#4672db','#d75889','#de6942','#188e93','#7353d3'];
 const STARTERS=[0,1,152,252,387,495,650,722,810,906];
 const percent=(owned,total)=>total?Math.min(100,Math.max(0,100*owned/total)):0;
-const pct=(owned,total)=>percent(owned,total).toFixed(1).replace('.',',')+' %';
-const genInfo=(g,active=false)=>'<button type="button" class="sl18-generation '+(active?'is-active':'')+' '+(g.owned>=g.total?'is-complete':'')+'" style="--region-accent:'+GEN_COLORS[g.gen]+';--region-progress:'+percent(g.owned,g.total).toFixed(2)+'%" data-action="xp-sl15-gen" data-gen="'+g.gen+'" aria-label="Génération '+g.gen+', '+E(g.name)+', '+pct(g.owned,g.total)+' complétée, '+g.owned+' espèces obtenues sur '+g.total+'">'+
- '<span class="sl18-gen-art">'+img(STARTERS[g.gen])+'</span>'+
- '<span class="sl18-gen-copy"><span class="sl18-gen-overline">GÉNÉRATION '+g.gen+'</span><strong>'+E(g.name)+'</strong><span class="sl18-gen-foot">'+F(g.owned)+' / '+F(g.total)+' espèces</span></span>'+
- '<span class="sl18-gen-percent">'+pct(g.owned,g.total)+'</span><span class="sl18-gen-progress"><i></i></span></button>';
-
-const settings=()=>S.extras[GAME_KEY]&&typeof S.extras[GAME_KEY]==='object'?S.extras[GAME_KEY]:{};
-function gameStats(){
- const byGame=new Map();
- for(const c of S.captures){if(!c.game||!Number(c.dex))continue;if(!byGame.has(c.game))byGame.set(c.game,new Set());byGame.get(c.game).add(Number(c.dex));}
- const names=new Set(D.games.filter(g=>g.availability!=='À venir'&&!/future|prochaine/i.test(g.category||'')).map(g=>g.name));
- for(const k of byGame.keys())names.add(k);for(const k of Object.keys(settings()))names.add(k);
- return [...names].map(name=>{const target=Number(settings()[name]?.target),goal=Number.isInteger(target)&&target>=1&&target<=1025?target:0;
- const count=byGame.get(name)?.size||0;
- return {name,count,target:goal,done:goal>0&&count>=goal,ratio:goal?Math.min(100,count/goal*100):0};
- }).sort((a,b)=>Number(b.done)-Number(a.done)||Number(!!b.target)-Number(!!a.target)||b.count-a.count||a.name.localeCompare(b.name,'fr'));
-}
-window.ShinySlim={gameStats,selectedGame:()=>selectedGame};
+const pct=(n,total)=>F(percent(n,total),1)+' %';
+const genInfo=g=>`<button type="button" class="region28" data-action="xp-sl15-gen" data-gen="${g.gen}" style="--ink:${GEN_COLORS[g.gen]}">
+ <span class="rArt28">${img(STARTERS[g.gen])}</span>
+ <span><span class="row28"><strong>${E(g.name)}</strong><small>${pct(g.owned,g.total)}</small></span><i class="track28"><i style="width:${percent(g.owned,g.total)}%"></i></i><small>Génération ${g.gen} · ${g.owned} sur ${g.total}</small></span></button>`;
+const rowDate=(a,b)=>String(b.date||'').localeCompare(String(a.date||''));
+const shot=(c,mini=false)=>{
+ const meta=D.getMeta(c.id),detail=[c.game||'Jeu inconnu',!mini?c.method:''].filter(Boolean).join(' · ');
+ const variant=c.form&&norm(c.form)!=='standard'?c.form:'';
+ return `<button type="button" class="shot28 ${mini?'mini28':''}" data-action="edit-capture" data-id="${E(c.id)}">
+ <span class="thumb28">${img(c.dex)}</span><span class="who28"><b>${E(D.speciesName(c.dex))}${c.qty>1?' ×'+F(c.qty):''}${meta.favorite?' <i aria-label="Favori">★</i>':''}</b>
+ <small>${E(detail)}</small>${!mini?'<small>'+E([variant,meta.location,meta.ownership&&meta.ownership!=='Possédé'?meta.ownership:''].filter(Boolean).join(' · '))+'</small>':''}</span>
+ <span class="when28"><small>${E(formatDate(c.date))}</small>${!mini?'<b>'+(c.attempts==null||c.attempts===''?'Sans compteur':F(c.attempts)+' essais')+'</b>':''}</span>
+ ${icon(mini?'right':'edit',16)}</button>`
+};
 function home(a){
- const totalBadges=P.achievementData?.().earned.length||0;
- const gs=gameStats(),finished=gs.filter(g=>g.done),progressGames=gs.filter(g=>g.target);
- const latest=[...S.captures].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).slice(0,6);
- const gen=a.gen.map(g=>genInfo(g)).join('');
- const rows=latest.map(c=>'<button class="sl15-recent" data-action="edit-capture" data-id="'+E(c.id)+'">'+img(c.dex)+'<strong>'+E(D.speciesName(c.dex))+'</strong><small>'+E(c.game||'Jeu inconnu')+'</small></button>').join('');
- return '<div class="sl15-hero"><div class="sl18-hero-glow" aria-hidden="true"></div><div class="sl18-hero-content"><span class="sl15-kicker"><span class="sl18-live-dot"></span> HAWARYOU · SHINY COLLECTION</span><h1>Ta collection.<br><em>Ton aventure.</em></h1><p>Un Living Dex à compléter, neuf générations à conquérir et des badges à collectionner.</p><div class="sl15-hero-actions">'+P.btn('✨ Ajouter un shiny','quickcapture','','btn-primary')+P.btn('Voir mon Pokédex','pokedex','','btn-secondary')+'</div></div><div class="sl15-round" style="--sl18-progress:'+(a.percentage*100).toFixed(2)+'%" role="img" aria-label="Living Dex national : '+pct(a.obtained,a.total)+' complété"><div><span>PROGRESSION</span><strong>'+pct(a.obtained,a.total)+'</strong><small>du Pokédex national</small></div></div></div>'+
- '<div class="sl15-stats stat-grid">'+stat('💎',F(a.obtained)+' / '+F(a.total),'Espèces obtenues')+stat('✨',F(a.stock),'Exemplaires')+stat('🏆',F(totalBadges),'Badges débloqués')+stat('🥇',F(finished.length),'Jeux platinés')+'</div>'+
- '<section class="sl15-surface sl18-home-generations"><div class="sl15-title-row"><div><span class="sl18-section-kicker">NEUF GÉNÉRATIONS</span><h2>Une aventure, région par région</h2><p class="sl18-section-note">Ouvre une génération pour retrouver ses Pokémon.</p></div>'+P.btn('Tout le Pokédex','pokedex','','btn-small btn-secondary')+'</div><div class="sl15-gens sl18-generations-grid">'+gen+'</div></section>'+
- '<div class="sl15-split">'+section('🥇 Jeux à platiner','<p class="sl15-muted">'+progressGames.length+' objectifs · '+finished.length+' platines</p>'+
- (progressGames.slice(0,3).map(g=>'<button class="sl15-row" data-action="xp-sl15-select-game" data-name="'+E(g.name)+'"><span><strong>'+E(g.name)+'</strong><small>'+g.count+' / '+g.target+' espèces</small></span><b>'+(g.done?'🏆 Platine':Math.round(g.ratio)+' %')+'</b></button>').join('')||'<p class="sl15-muted">Définis un objectif de collection pour un jeu.</p>')+
- P.btn('Mes jeux','platinum','','btn-primary'))+
- section('🎯 Shasses actives',(S.hunts.filter(h=>h.status==='En cours').slice(0,3).map(h=>'<button class="sl15-row" data-action="hunts"><span><strong>'+E(window.SD27?.label(h)||D.speciesName(h.dex))+'</strong><small>'+E(h.method||'Méthode inconnue')+'</small></span><b>'+F(h.count)+'</b></button>').join('')||'<p class="sl15-muted">Aucune chasse en cours.</p>')+
- P.btn('Mes compteurs','hunts','','btn-secondary'))+'</div>'+
- '<section class="sl15-surface"><div class="sl15-title-row"><h2>Derniers shinies</h2>'+P.btn('Journal','captures','','btn-small btn-secondary')+'</div><div class="sl15-recent-grid">'+rows+'</div></section>';
+ const wins=P.achievementData().earned.length,missing=a.total-a.obtained,active=S.hunts.filter(h=>h.status==='En cours').slice().reverse();
+ const latest=S.captures.slice().sort(rowDate).slice(0,4);
+ const stat=(ic,n,t,key,col)=>`<button type="button" class="metric28 ${col}" data-action="xp-${key}"><span class="tileIcon28">${icon(ic,23)}</span><span><b>${F(n)}</b><small>${t}</small></span>${icon('right',16)}</button>`;
+ const hunt=(h)=>{
+  const s=window.SD27.stats(h);
+  return `<button type="button" class="liveRow28" data-action="xp-v28-open-hunt" data-id="${E(h.id)}"><span class="thumb28">${img(h.dex)}</span><span><b>${E(s.location||window.SD27.label(h))}</b><small>${E(h.game)} · ${s.ids.length} cible${s.ids.length>1?'s':''}</small></span><strong>${F(h.count)}</strong>${icon('right',16)}</button>`
+ };
+ const begin=(mode,ic,title,detail,style)=>`<button type="button" class="new28 ${style}" data-action="xp-v27-planner" data-k="${mode}"><span class="tileIcon28">${icon(ic)}</span><span><b>${title}</b><small>${detail}</small></span>${icon('right',17)}</button>`;
+ return `<section class="panorama28">
+ <div class="copy28"><span class="eyebrow28">${icon('shiny',16)} Collection de Hawaryou</span><h1>Mon Living Dex</h1>
+ <div class="heroProgress28"><div class="row28"><span><strong>${F(a.obtained)}</strong> / ${F(a.total)} espèces</span><b>${pct(a.obtained,a.total)}</b></div>
+ <div class="track28" role="progressbar" aria-label="Espèces obtenues" aria-valuenow="${a.obtained}" aria-valuemax="${a.total}"><i style="width:${percent(a.obtained,a.total)}%"></i></div></div>
+ <button type="button" class="explore28" data-action="xp-sl15-gen" data-gen="0">Explorer le Dex ${icon('next',17)}</button></div></section>
+ <div class="metrics28">${stat('stack',a.stock,'Exemplaires','captures','iris28')}${stat('grid',missing,'À obtenir','show-missing','blue28')}${stat('star',window.ShinySmart.targets().length,'Cibles suivies','radar','rose28')}${stat('prize',wins,'Badges','achievements','gold28')}</div>
+ <div class="homegrid28">
+ <section class="panel28"><div class="row28"><h2>${icon('hunt')}Mes shasses${active.length?'<em>'+active.length+'</em>':''}</h2>${link('Compteurs','hunts')}</div>
+ ${active.length?active.slice(0,3).map(hunt).join('')+begin('route','plus','Nouvelle shasse','Choisis un lieu et tes cibles','iris28'):
+ '<p>Choisis comment démarrer une shasse.</p>'+begin('route','map','Par route ou lieu','Consulter les taux et choisir les espèces','blue28')+begin('safari','tree','Safari des Amis','Pokémon X et Y · 2 ou 3 emplacements','mint28')+begin('free','plus','Shasse libre','Composer ta propre liste de cibles','iris28')}
+ </section>
+ <section class="panel28"><div class="row28"><h2>${icon('time')}Dernières captures</h2>${link('Journal','captures')}</div>
+ ${latest.map(c=>shot(c,true)).join('')||'<p>Ton journal est prêt à accueillir ton premier shiny.</p>'+P.btn('Ajouter une capture','quickcapture','','btn-primary')}</section>
+ </div>
+ <section class="panel28 regions28"><div class="row28"><h2>${icon('bar')}Progression par génération</h2>${link('Toutes les espèces','sl15-gen','next','data-gen="0"')}</div>
+ <div>${a.gen.map(genInfo).join('')}</div></section>`
 }
-function platinum(){
- const all=gameStats(),used=all.filter(g=>g.count||g.target),configured=all.filter(g=>g.target),done=configured.filter(g=>g.done);
- const chosen=all.find(g=>g.name===selectedGame)||used[0]||all[0];if(chosen&&!selectedGame)selectedGame=chosen.name;
- const owned=unique(S.captures.filter(c=>c.game===chosen?.name).map(c=>Number(c.dex))).filter(Number.isInteger).sort((a,b)=>a-b);
- const options=all.filter(g=>!g.count&&!g.target&&g.name!==chosen?.name).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
- const list=used.map(g=>'<button class="sl15-game '+(chosen?.name===g.name?'active':'')+'" data-action="xp-sl15-select-game" data-name="'+E(g.name)+'"><span><strong>'+E(g.name)+'</strong><small>'+g.count+(g.target?' / '+g.target:'')+' espèces shiny</small></span><b>'+(g.done?'🏆':g.target?'◈':'○')+'</b></button>').join('');
- return P.head('Jeux à platiner','Définis un objectif personnel par jeu. Les espèces distinctes enregistrées sont comptées automatiquement.')+
- '<div class="sl15-stats">'+stat('🏆',done.length,'Platinés')+stat('🎯',configured.length,'Objectifs fixés')+stat('🎮',all.filter(g=>g.count).length,'Jeux joués')+'</div>'+
- '<div class="sl15-games-layout"><section class="sl15-surface"><h2>Mes jeux</h2><div class="sl15-game-list">'+list+'</div>'+
- (options.length?'<label>Ajouter un jeu<select id="sl15-game-chooser">'+P.opts([['','Choisir…'],...options.map(g=>[g.name,g.name])],'')+'</select></label>':'')+'</section>'+
- '<section class="sl15-surface sl15-game-detail"><div class="sl15-game-medal">'+(chosen?.done?'🏆':'🎮')+'</div><h2>'+E(chosen?.name||'Choisis un jeu')+'</h2><span class="sl15-label">'+(chosen?.done?'Platine débloqué !':chosen?.target?'En cours':'Objectif à définir')+'</span>'+
- '<div class="sl15-giant">'+F(chosen?.count||0)+(chosen?.target?' <small>/ '+F(chosen.target)+'</small>':'')+'</div>'+
- '<p class="sl15-muted">Espèces shiny distinctes obtenues dans ce jeu</p>'+bar(chosen?.ratio||0)+
- '<label>Objectif personnel d’espèces shiny<input id="sl15-target" type="number" min="1" max="1025" step="1" inputmode="numeric" placeholder="Exemple : 100" value="'+(chosen?.target||'')+'"></label>'+
- '<div class="sl15-actions">'+P.btn('Enregistrer','sl15-save-game','','btn-primary')+(chosen?.target?P.btn('Retirer l’objectif','sl15-delete-game','','btn-secondary'):'')+'</div>'+
- '<p class="sl15-muted">Ce platine récompense ton objectif personnel, pas la complétion officielle des Pokémon disponibles dans le jeu. Les doublons ne comptent pas deux fois.</p>'+
- (owned.length?'<details><summary>Mes '+owned.length+' espèces déjà obtenues</summary><div class="sl15-small-pokes">'+owned.slice(0,100).map(id=>'<span>'+img(id)+'<small>'+E(D.speciesName(id))+'</small></span>').join('')+'</div></details>':'')+
- '</section></div>';
+const entry=(t,name,contents,wide='')=>`<label class="${wide}">${t}<span id="wrap-${name}">${contents}</span></label>`;
+const dropdown=(label,id,opts,value)=>entry(label,id,`<select id="${id}">${P.opts(opts,value)}</select>`);
+const searchField=(id,value,hint)=>entry('Rechercher',id,`<input type="search" id="${id}" autocomplete="off" value="${E(value)}" placeholder="${hint}">`,'grow28');
+const pageNav=(key,page,pages)=>pages<2?'':`<div class="pages28">${P.btn('Précédent','sl15-'+key+'-prev',page===1?'disabled':'')}<span>${page} / ${pages}</span>${P.btn('Suivant','sl15-'+key+'-next',page===pages?'disabled':'')}</div>`;
+const noResult=key=>`<div class="empty28">${icon('search',30)}<h3>Aucun résultat</h3>${P.btn('Effacer les filtres',key)}</div>`;
+function dexView(a){
+ const selected=a.gen.find(g=>g.gen===dexGen),current=selected||{name:'Pokédex national',owned:a.obtained,total:a.total},q=norm(dexQuery);
+ const group=D.species.filter(p=>(!dexGen||p.gen===dexGen)&&(!q||norm(p.name).includes(q)||String(p.id).padStart(4,'0').includes(q)));
+ const got=group.filter(p=>a.by.has(p.id)).length;
+ const list=group.filter(p=>dexFilter==='all'||(dexFilter==='owned')===a.by.has(p.id));
+ const pages=Math.max(1,Math.ceil(list.length/60));dexPage=Math.max(1,Math.min(pages,dexPage));
+ const tiles=list.slice((dexPage-1)*60,dexPage*60).map(p=>{
+ const v=a.by.get(p.id),color=GEN_COLORS[p.gen];
+ return `<button style="--ink:${color}" class="species28 ${v?'have28':'missing28'}" data-action="detail" data-id="${p.id}">
+ <span class="row28"><small>#${String(p.id).padStart(4,'0')}</small>${v?icon('check',16):''}</span>${img(p.id)}<b>${E(p.name)}</b><small>${v?(v.count>1?F(v.count)+' exemplaires':'Obtenu'):'À obtenir'}</small></button>`}).join('');
+ return P.head('Living Dex','Ouvre une fiche pour consulter tes captures ou trouver un lieu de shasse.',link('Mes cibles','radar','star'))+P.dexNav('pokedex')+
+ `<section class="panel28 filters28"><div class="row28"><h2>${E(current.name)}</h2><span class="ratio28">${current.owned} / ${F(current.total)} · ${pct(current.owned,current.total)}</span></div>
+ <div class="track28"><i style="width:${percent(current.owned,current.total)}%"></i></div>
+ <div class="fields28">${searchField('sl15-dex-search',dexQuery,'Nom ou numéro')+dropdown('Génération','sl15-dex-gen',[[0,'Toutes les générations'],...a.gen.map(g=>[g.gen,'G'+g.gen+' · '+g.name])],dexGen)}</div>
+ <div class="chips28">${[['all','Tous',group.length],['owned','Obtenus',got],['missing','À obtenir',group.length-got]].map(([key,title,n])=>`<button aria-pressed="${dexFilter===key}" data-action="xp-sl15-dex-filter" data-filter="${key}">${title} <span>${n}</span></button>`).join('')}
+ ${dexGen||dexQuery||dexFilter!=='all'?link('Effacer','sl18-clear-filters','close'):''}</div></section>
+ <section class="speciesGrid28">${tiles}</section>${list.length?pageNav('dex',dexPage,pages):noResult('sl18-clear-filters')}`
+}
+function captureView(){
+ const games=unique(S.captures.map(c=>c.game).filter(Boolean)).sort((a,b)=>a.localeCompare(b,'fr'));
+ const methods=unique(S.captures.map(c=>c.method).filter(Boolean)).sort((a,b)=>a.localeCompare(b,'fr'));
+ const q=norm(capQuery);
+ const list=S.captures.filter(c=>{
+   const m=D.getMeta(c.id);return (capGame==='all'||capGame===c.game)&&(capMethod==='all'||capMethod===c.method)&&(!capStar||m.favorite)&&(!q||[D.speciesName(c.dex),c.game,c.form,m.location,m.nickname,String(c.dex).padStart(4,'0')].some(s=>norm(s).includes(q)))
+ }).sort(({new:rowDate,old:(a,b)=>!a.date-!b.date||rowDate(b,a),dex:(a,b)=>a.dex-b.dex,count:(a,b)=>Number(b.attempts)-Number(a.attempts)})[capSort]);
+ const pages=Math.max(1,Math.ceil(list.length/24));capPage=Math.max(1,Math.min(pages,capPage));
+ return P.head('Mes captures','Retrouve une capture et ouvre sa fiche pour la modifier.')+P.logNav('captures')+
+ `<section class="panel28 filters28"><div class="fields28 journalFields28">${searchField('sl15-cap-search',capQuery,'Pokémon, lieu, surnom…')+dropdown('Jeu','sl15-cap-game',[['all','Tous les jeux'],...games],capGame)+dropdown('Méthode','cap-method28',[['all','Toutes les méthodes'],...methods],capMethod)+dropdown('Trier par','cap-sort28',[['new','Plus récentes'],['old','Plus anciennes'],['dex','N° de Pokédex'],['count','Plus de tentatives']],capSort)}</div>
+ <div class="row28"><div class="chips28"><button aria-pressed="${capStar}" data-action="xp-capstar">${icon('star',16)} Favoris</button>${capStar||capGame!=='all'||capMethod!=='all'||capQuery||capSort!=='new'?link('Effacer','capclear','close'):''}</div>
+ <small>${F(list.length)} fiche${list.length!==1?'s':''} · ${F(list.reduce((t,c)=>t+Number(c.qty||1),0))} exemplaire${list.reduce((t,c)=>t+Number(c.qty||1),0)!==1?'s':''}</small></div></section>
+ ${list.length?'<div class="journal28">'+list.slice((capPage-1)*24,capPage*24).map(c=>shot(c)).join('')+'</div>'+pageNav('cap',capPage,pages):noResult('capclear')}`
+}
+P.actions.capstar=()=>{capStar=!capStar;capPage=1;P.render()};
+P.actions.capclear=()=>{capQuery='';capGame=capMethod='all';capSort='new';capPage=1;capStar=false;P.render()};
+P.actions['show-missing']=()=>{dexFilter='missing';dexPage=1;dexQuery='';dexGen=0;P.goto('pokedex')};
+P.changes.journal=e=>{
+ if(e.target.id==='cap-method28')capMethod=e.target.value;
+ else if(e.target.id==='cap-sort28')capSort=e.target.value;else return false;
+ capPage=1;P.render();return true
+};
+for(const name of ['dex','cap'])for(const delta of [-1,1])P.actions['sl15-'+name+(delta>0?'-next':'-prev')]=()=>{
+ if(name==='dex')dexPage+=delta;else capPage+=delta;
+ P.render();document.querySelector('.filters28')?.scrollIntoView({block:'start'})
+};
+let draft={};
+function rememberDraft(){
+ for(const id of ['game','method','attempts','quantity','date','charm','location','ball']){
+  const field=$('#sl15-'+id);if(field)draft[id]=field.value
+ }
+ if($('#sl27-form'))draft.form=$('#sl27-form').value
 }
 function quickcapture(){
- const seenGames=unique([...S.captures.map(c=>c.game),...D.games.filter(g=>g.availability!=='À venir').map(g=>g.name)].filter(Boolean));
- const result=searchDex?D.species.filter(p=>p.name.toLocaleLowerCase('fr').includes(searchDex.toLocaleLowerCase('fr'))||String(p.id)===searchDex).slice(0,12):[];
- const selected=D.speciesById.get(selectedDex);
- return P.head('Ajouter un shiny','Un formulaire court. Les détails restent modifiables depuis ton journal.')+
- '<section class="sl15-surface sl15-form"><label>Pokémon<input id="sl15-search" type="search" value="'+E(searchDex)+'" placeholder="Nom ou numéro du Pokémon" autocomplete="off"></label>'+
- (selected?'<div class="sl15-selected" data-dex="'+selectedDex+'">'+img(selectedDex)+'<strong>'+E(selected.name)+'</strong>'+P.btn('Changer','sl15-reset','','btn-small btn-secondary')+'</div>':
- '<div class="sl15-pick-list">'+result.map(p=>'<button data-action="xp-sl15-pick" data-dex="'+p.id+'">'+img(p.id)+'<strong>#'+p.id+' · '+E(p.name)+'</strong></button>').join('')+'</div>')+
- '<div class="sl15-form-grid"><label>Jeu<select id="sl15-game">'+P.opts([['','Sélectionner un jeu'],...seenGames.map(g=>[g,g])],S.settings.currentGame||S.captures[0]?.game||'')+'</select></label>'+
- '<label>Méthode<select id="sl15-method">'+P.opts(D.METHODS,S.settings.currentMethod||'Rencontres libres')+'</select></label>'+
- (selected?'<label>Forme<select id="sl27-form">'+P.opts(window.SD27.formList(selectedDex),'Standard')+'</select></label>':'')+
- '<label>Tentatives<input id="sl15-attempts" type="number" min="0" inputmode="numeric" placeholder="Facultatif"></label>'+
- '<label>Exemplaires<input id="sl15-quantity" type="number" min="1" max="999" value="1" inputmode="numeric"></label>'+
- '<label>Date<input id="sl15-date" type="date" value="'+D.today()+'"></label>'+
- '<label>Charme Chroma<select id="sl15-charm">'+P.opts(['Inconnu','Oui','Non'],'Inconnu')+'</select></label></div>'+
- '<div class="sl15-actions">'+P.btn('Enregistrer la capture','sl15-save-capture','','btn-primary')+P.btn('Annuler','captures','','btn-secondary')+'</div>'+
- '<p class="sl15-muted">Enregistré localement d’abord, puis synchronisé avec Sheets lorsque l’envoi est confirmé.</p></section>';
+ const games=unique([...S.captures.map(c=>c.game),...D.games.filter(g=>g.availability!=='À venir').map(g=>g.name)].filter(Boolean));
+ const allMethods=unique([...D.METHODS,S.settings.currentMethod].filter(Boolean));
+ const q=norm(searchDex),matches=q?D.species.filter(p=>norm(p.name).includes(q)||p.id===Number(q)).slice(0,12):[];
+ const selected=D.speciesById.get(selectedDex),count=S.captures.filter(c=>+c.dex===selectedDex).reduce((n,c)=>n+Number(c.qty||1),0);
+ const field=(title,key,value,params='')=>entry(title,key,`<input id="sl15-${key}" ${params} value="${E(draft[key]??value)}">`);
+ return P.head('Ajouter une capture','Choisis ton shiny et précise les conditions de la rencontre.',link('Mon journal','captures','log'))+
+ `<div class="addGrid28"><section class="panel28 addStep28"><h2><i class="num28">1</i>Quel Pokémon ?</h2>
+ ${selected?`<div class="sl15-selected" data-dex="${selectedDex}">${img(selectedDex)}<div><small>#${String(selectedDex).padStart(4,'0')}</small><strong>${E(selected.name)}</strong></div>${P.btn('Changer','sl15-reset')}</div>
+ ${count?'<p class="notice28">'+F(count)+' exemplaire'+(count>1?'s':'')+' déjà dans ton journal. Cette saisie ajoutera une nouvelle fiche.</p>':''}
+ ${dropdown('Forme ou variante','sl27-form',window.SD27.formList(selectedDex),draft.form||'Standard')}`:
+ `${searchField('sl15-search',searchDex,'Nom ou numéro du Pokédex')}<div class="choose28">${matches.map(p=>`<button data-action="xp-sl15-pick" data-dex="${p.id}">${img(p.id)}<span><small>#${String(p.id).padStart(4,'0')}</small><b>${E(p.name)}</b></span>${icon('plus',17)}</button>`).join('')||(q?'<p>Aucune espèce ne correspond.</p>':'<p>Tu peux saisir le nom sans accents ou le numéro national.</p>')}</div>`}</section>
+ <section class="panel28 addStep28"><h2><i class="num28">2</i>Ta rencontre</h2>
+ <div class="two28">
+ ${dropdown('Jeu','sl15-game',[['','Choisir le jeu'],...games],draft.game??(S.settings.currentGame||S.captures[0]?.game||''))}
+ ${dropdown('Méthode','sl15-method',allMethods,draft.method||S.settings.currentMethod||'Rencontres libres')}
+ ${field('Date de capture','date',D.today(),'type="date"')}
+ ${field('Tentatives','attempts','','type="number" min="0" inputmode="numeric" placeholder="Facultatif"')}
+ ${field('Exemplaires','quantity',1,'type="number" min="1" max="999" inputmode="numeric"')}
+ ${dropdown('Charme Chroma','sl15-charm',['Inconnu','Oui','Non'],draft.charm||'Inconnu')}
+ ${field('Lieu de rencontre','location','','maxlength="100" placeholder="Facultatif"')}
+ ${dropdown('Poké Ball','sl15-ball',[['','Non précisée'],...D.POKEBALLS],draft.ball||'')}
+ </div><p>Tu pourras compléter cette fiche depuis le journal.</p>
+ <div class="submit28">${P.btn('Annuler','sl15-cancel')}${P.btn('Enregistrer la capture','sl15-save-capture',selected?'':'disabled','btn-primary')}</div>
+ </section></div>`
 }
+function leaveCapture(){selectedDex=0;searchDex='';P.goto('captures');draft={}}
+P.actions['sl15-cancel']=leaveCapture;
+P.changes.captureDraft=e=>{
+ if(!e.target.closest('.addGrid28'))return false;
+ rememberDraft();return true
+};
+P.keepDraft=rememberDraft;
 const sheetURL='https://docs.google.com/spreadsheets/d/1Ikt96ssgDPlfan7PKh3GQI4rjYpldzXJN_t9grx5L3M/edit';
 function syncView(){
  const l=D.link, q=S.queue, paired=D.hasDevice(), p=l.pending, disabled=l.busy?'disabled':'';
@@ -102,15 +169,15 @@ function syncView(){
      '<ol><li>'+open+' sur ordinateur.</li><li>Dans le menu <b>✨ Shiny Dex</b>, choisis <b>Associer un appareil</b>.</li><li>Saisis le numéro et valide dans Google Sheets. Reviens ici pour terminer.</li></ol></div>'+
      '<div class="sh26-tools">'+act('Terminer la connexion','finish',true)+act('Annuler','cancel')+'</div>';
  }else{
-   info='<p>Relie ce navigateur à ton classeur pour retrouver tes captures, tes compteurs et tes objectifs sur tes autres appareils.</p>'+
+   info='<p>Relie ce navigateur à ton classeur pour retrouver tes captures, tes compteurs et tes cibles sur tes autres appareils.</p>'+
     '<label class="sh26-remember"><input id="remember-device" type="checkbox"> Mémoriser ce navigateur personnel pendant 90 jours</label>'+
     '<div class="sh26-tools">'+act('Associer cet appareil','start',true)+act('Tester l’API','probe')+open+'</div>'+
     '<p class="sh26-hint">La validation se fait depuis le menu Shiny Dex du classeur sur ordinateur. Sans mémorisation, la connexion dure le temps de cet onglet, jusqu’à 12 h.</p>';
  }
- const kinds={capture:'Capture',meta:'Détails',hunt:'Chasse',goal:'Objectif',extra:'Préférences',wish:'Souhait',event:'Événement'};
- const queue=q.length?'<details class="sh26-queue"><summary>'+F(q.length)+' modification'+(q.length>1?'s':'')+' en attente sur cet appareil</summary>'+q.map(op=>'<div><b>'+E(kinds[op.type]||'Envoi')+'</b> '+(op.data.dex?E(D.speciesName(op.data.dex)):'')+' · '+when(op.created)+(op.lastError?'<p class="sl15-error">'+E(op.lastError)+'</p>':'')+'</div>').join('')+'</details>':'';
+ const kinds={capture:'Capture',meta:'Détails',hunt:'Shasse',goal:'Objectif',extra:'Préférences',wish:'Souhait',event:'Événement'};
+ const queue=q.length?'<details class="sh26-queue"><summary>'+F(q.length)+' modification'+(q.length>1?'s':'')+' en attente sur cet appareil</summary>'+q.map(op=>'<div><b>'+E(op.type==='extra'&&op.data.key?.startsWith('hunt27.')?'Détails de shasse':kinds[op.type]||'Envoi')+'</b> '+(op.data.dex?E(D.speciesName(op.data.dex)):'')+' · '+when(op.created)+(op.lastError?'<p class="sl15-error">'+E(op.lastError)+'</p>':'')+'</div>').join('')+'</details>':'';
  const message=l.busy||l.error||S.lastError||l.notice;
- return '<section class="sl15-panel sh26-sync" aria-labelledby="sync-title"><div class="sh26-title"><div><span class="sl18-section-kicker">SYNCHRONISATION</span><h2 id="sync-title">Google Sheets</h2></div><span class="sh26-state '+(S.connected&&!q.length?'ready':'')+'">'+tag+'</span></div>'+
+ return '<section class="panel28 sh26-sync" aria-labelledby="sync-title"><div class="sh26-title"><div><h2 id="sync-title">'+icon('cloud')+'Google Sheets</h2></div><span class="sh26-state '+(S.connected&&!q.length?'ready':'')+'">'+tag+'</span></div>'+
  info+'<div role="status" aria-live="polite" class="sh26-note '+(!l.busy&&(l.error||S.lastError)?'problem':'')+'">'+E(message)+'</div>'+queue+
  '<div class="sh26-foot"><span>'+(S.lastSync?'Dernier échange confirmé le '+when(S.lastSync):'Aucune synchronisation confirmée')+'</span>'+
  (paired?'<button type="button" data-action="xp-cloud-disconnect" '+disabled+'>Déconnecter cet appareil</button>':'')+'</div></section>';
@@ -140,86 +207,23 @@ P.actions['cloud-sync']=()=>cloudAction('Synchronisation en cours…',async()=>{
 P.actions['cloud-disconnect']=()=>cloudAction('Déconnexion…',async()=>{await D.disconnect();return 'Appareil déconnecté. La copie locale reste disponible.'});
 function settingsView(){
  const backups=D.listBackups();
- return P.head('Paramètres & sauvegarde','Tout le nécessaire pour protéger et personnaliser ton Living Dex.')+
+ return P.head('Paramètres','Gère la connexion de cet appareil, l’affichage et les copies de ta collection.')+
  syncView()+
- section('🎨 Apparence','<div class="sl15-actions">'+[['dark','🌙 Sombre'],['light','☀️ Clair'],['galaxy','🌌 Galaxie']].map(([id,t])=>'<button class="sl15-chip '+(S.settings.theme===id?'active':'')+'" data-action="xp-sl15-theme" data-theme="'+id+'">'+t+'</button>').join('')+'</div>')+
- section('💾 Sauvegardes','<p class="sl15-muted">Les anciens réglages et données restent conservés. Exporte une copie pour sécuriser ta collection.</p>'+
- '<div class="sl15-actions">'+P.btn('Exporter JSON','sl15-json','','btn-secondary')+P.btn('Exporter CSV','sl15-csv','','btn-secondary')+P.btn('Sauvegarder ici','sl15-backup','','btn-secondary')+'</div>'+ (backups.length?'<details class="sl15-local-restores"><summary>Restaurer une ancienne sauvegarde locale</summary>'+backups.map(x=>'<button data-action="xp-sl15-restore" data-id="'+E(x.id)+'"><strong>'+E(x.label)+'</strong><small>'+E(new Date(x.date).toLocaleString('fr-FR'))+' · '+F(x.captureCount)+' captures</small></button>').join('')+'</details>':'') )+
- '<p class="sl15-muted">Les sauvegardes locales restent dans ce navigateur. Les exports ne contiennent aucune clé de connexion.</p>';
+ '<div class="settings28">'+section('Apparence',
+ '<p>Thème du site</p><div class="theme28">'+[['light','Clair','sun'],['dark','Sombre','moon'],['galaxy','Galaxie','shiny']].map(([key,title,symbol])=>`<button aria-pressed="${S.settings.theme===key}" data-action="xp-sl15-theme" data-theme="${key}"><span>${icon(symbol,20)}</span>${title}</button>`).join('')+'</div>'+
+ '<p>Illustrations du Dex</p><div class="chips28">'+[['official','Classiques'],['pixel','Pixel art']].map(([id,t])=>`<button data-action="xp-sprite28" data-style="${id}" aria-pressed="${(S.settings.spriteStyle==='pixel'?'pixel':'official')===id}">${t}</button>`).join('')+'</div>','eye')+
+ section('Sauvegardes et exports','<p>Les copies locales restent dans ce navigateur. Télécharge un fichier pour le conserver sur un autre appareil.</p>'+
+ '<div class="sh26-tools">'+P.btn('Créer une copie locale','sl15-backup','','btn-primary')+P.btn('Exporter JSON','sl15-json')+P.btn('Exporter CSV','sl15-csv')+'</div>'+ (backups.length?'<details class="sl15-local-restores"><summary>Copies disponibles · '+backups.length+'</summary>'+backups.map(x=>'<button data-action="xp-sl15-restore" data-id="'+E(x.id)+'"><strong>'+E(x.label)+'</strong><small>'+E(new Date(x.date).toLocaleString('fr-FR'))+' · '+F(x.captureCount)+' captures</small><span>Restaurer</span></button>').join('')+'</details>':'')+'<p>Le JSON contient la collection et les shasses. Le CSV reprend le journal des captures.</p>','restore')+'</div>'
 }
-
-/* Three essential views replace the legacy large tables and secondary graphs. */
-function dexView(a){
- const owned=new Set(S.captures.map(c=>Number(c.dex))),q=dexQuery.trim().toLocaleLowerCase('fr');
- const selected=a.gen.find(g=>g.gen===dexGen),current=selected||{name:'Pokédex national',owned:a.obtained,total:a.total},progress=percent(current.owned,current.total);
- const list=D.species.filter(p=>(!dexGen||p.gen===dexGen)&&(dexFilter==='all'||(dexFilter==='owned'?owned.has(p.id):!owned.has(p.id)))&&(!q||p.name.toLocaleLowerCase('fr').includes(q)||String(p.id).includes(q)));
- const pages=Math.max(1,Math.ceil(list.length/60));dexPage=Math.max(1,Math.min(pages,dexPage));
- const tiles=list.slice((dexPage-1)*60,dexPage*60).map(p=>'<button class="sl15-pokemon '+(owned.has(p.id)?'sl15-obtained':'sl15-missing')+'" data-action="detail" data-id="'+p.id+'" aria-label="#'+p.id+' '+E(p.name)+(owned.has(p.id)?', shiny obtenu':', shiny manquant')+'"><small>#'+String(p.id).padStart(4,'0')+'</small>'+img(p.id)+'<strong>'+E(p.name)+'</strong><span>'+(owned.has(p.id)?'✦ Obtenu':'À obtenir')+'</span></button>').join('');
- const generations=a.gen.map(g=>genInfo(g,g.gen===dexGen)).join('');
- return P.head('Living Dex national','Retrouve tes Pokémon shiny et suis la complétion de chaque génération.',P.btn('＋ Ajouter un shiny','quickcapture','','btn-primary'))+
- '<section class="sl18-dex-overview" style="--region-accent:'+(dexGen?GEN_COLORS[dexGen]:'var(--accent)')+';--region-progress:'+progress.toFixed(2)+'%">'+
- '<div class="sl18-dex-overview-top"><div><span class="sl18-section-kicker">'+(selected?'GÉNÉRATION '+selected.gen:'LIVING DEX NATIONAL')+'</span><h2>'+E(current.name)+'</h2><p>'+F(current.owned)+' espèces shiny sur '+F(current.total)+' · '+F(current.total-current.owned)+' manquantes</p></div>'+
- '<div class="sl18-dex-overview-right"><span class="sl18-dex-overview-pct">'+pct(current.owned,current.total)+'</span><span class="sl18-dex-overview-label">de complétion</span></div></div>'+
- '<div class="sl18-dex-overview-track" role="progressbar" aria-label="Progression '+E(current.name)+'" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+progress.toFixed(1)+'"><span></span></div></section>'+
- '<section class="sl18-region-section" aria-label="Progression des neuf générations"><div class="sl18-region-section-head"><div><span class="sl18-section-kicker">PROGRESSION PAR GÉNÉRATION</span><h2>Explorer les régions</h2></div>'+
- '<button type="button" class="sl18-all-gen '+(!dexGen?'is-active':'')+'" data-action="xp-sl15-gen" data-gen="0">Toutes les générations</button></div>'+
- '<div class="sl18-generations-grid">'+generations+'</div></section>'+
- '<section class="sl18-dex-content"><div class="sl18-region-section-head"><div><span class="sl18-section-kicker">MES POKÉMON</span><h2>'+(selected?'G'+selected.gen+' · '+E(selected.name):'Pokédex complet')+'</h2></div><span class="sl18-result-count">'+F(list.length)+' Pokémon</span></div>'+
- '<div class="sl15-dex-tools"><label class="sl15-grow">Rechercher<input id="sl15-dex-search" type="search" value="'+E(dexQuery)+'" autocomplete="off" placeholder="Nom ou numéro..."></label>'+
- '<label>Génération<select id="sl15-dex-gen">'+P.opts([['0','Toutes'],...D.GEN_NAMES.slice(1).map((g,i)=>[String(i+1),'G'+(i+1)+' · '+g])],String(dexGen))+'</select></label></div>'+
- '<div class="sl15-filter-row">'+[['all','Tous'],['owned','Obtenus'],['missing','Manquants']].map(([id,t])=>'<button class="sl15-chip '+(dexFilter===id?'active':'')+'" data-action="xp-sl15-dex-filter" data-filter="'+id+'" aria-pressed="'+(dexFilter===id)+'">'+t+'</button>').join('')+'<span>'+F(list.length)+' résultats</span></div>'+
- '<div class="sl15-pokemon-grid">'+tiles+'</div>'+
- (list.length?'<div class="sl15-pagination">'+P.btn('← Précédent','sl15-dex-prev',(dexPage===1?'disabled':''),'btn-secondary')+'<span>Page '+dexPage+' / '+pages+'</span>'+P.btn('Suivant →','sl15-dex-next',(dexPage===pages?'disabled':''),'btn-secondary')+'</div>':'<div class="sl18-empty-result"><span>⌕</span><h3>Aucun Pokémon trouvé</h3><p>Essaie une autre recherche ou affiche toutes les espèces.</p>'+P.btn('Effacer les filtres','sl18-clear-filters','','btn-secondary')+'</div>')+
- '</section>';
-}
-function captureView(){
- const games=unique(S.captures.map(c=>c.game).filter(Boolean)).sort((a,b)=>a.localeCompare(b,'fr'));
- const q=capQuery.trim().toLocaleLowerCase('fr');
- const list=S.captures.filter(c=>(capGame==='all'||capGame===c.game)&&(!q||D.speciesName(c.dex).toLocaleLowerCase('fr').includes(q)||String(c.dex).includes(q)||String(c.game).toLocaleLowerCase('fr').includes(q))).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
- const pages=Math.max(1,Math.ceil(list.length/24));capPage=Math.max(1,Math.min(pages,capPage));
- const html=list.slice((capPage-1)*24,capPage*24).map(c=>'<button class="sl15-capture-card" data-action="edit-capture" data-id="'+E(c.id)+'">'+img(c.dex)+'<span><strong>'+E(D.speciesName(c.dex))+' ×'+F(c.qty||1)+'</strong><small>'+E(c.game||'Jeu inconnu')+' · '+E(c.method||'Méthode inconnue')+'</small><small>'+E(c.date||'Date non renseignée')+' · '+(c.attempts===''||c.attempts==null?'Compteur absent':F(c.attempts)+' tentatives')+'</small></span><i>Modifier ›</i></button>').join('');
- return P.head('Mes captures','Consulte ou modifie les shinies de ton journal.',P.btn('＋ Ajouter','quickcapture','','btn-primary'))+
- '<div class="sl15-dex-tools"><label class="sl15-grow">Rechercher<input id="sl15-cap-search" type="search" value="'+E(capQuery)+'" placeholder="Pokémon, numéro ou jeu"></label>'+
- '<label>Jeu<select id="sl15-cap-game">'+P.opts([['all','Tous les jeux'],...games.map(g=>[g,g])],capGame)+'</select></label></div>'+
- '<p class="sl15-muted">'+F(list.length)+' captures dans la sélection</p><div class="sl15-capture-cards">'+html+'</div>'+
- (list.length?'<div class="sl15-pagination">'+P.btn('← Précédent','sl15-cap-prev',capPage===1?'disabled':'','btn-secondary')+'<span>'+capPage+' / '+pages+'</span>'+P.btn('Suivant →','sl15-cap-next',capPage===pages?'disabled':'','btn-secondary')+'</div>':'<p class="sl15-muted">Aucune capture trouvée.</p>');
-}
-function huntView(){
- const active=S.hunts.filter(h=>h.status==='En cours'),done=S.hunts.filter(h=>h.status!=='En cours');
- const cards=active.map(h=>'<section class="sl15-hunt-card"><div class="sl15-hunt-intro">'+img(h.dex)+'<div><strong>'+E(window.SD27?.label(h)||D.speciesName(h.dex))+'</strong><small>'+E(h.game||'Jeu non renseigné')+' · '+E(h.method||'Méthode non renseignée')+'</small></div></div>'+
- '<div class="sl15-hunt-counter">'+F(h.count)+' <small>tentatives</small></div><div class="sl15-hunt-controls">'+[1,5,10].map(v=>'<button data-action="counter" data-id="'+E(h.id)+'" data-n="'+v+'">+'+v+'</button>').join('')+'</div>'+
- '<div class="sl15-hunt-footer"><button data-action="hunt-finish" data-id="'+E(h.id)+'">✨ Shiny obtenu !</button><button data-action="hunt-fail" data-id="'+E(h.id)+'">Terminer sans shiny</button></div></section>').join('');
- return P.head('Mes chasses','Des compteurs rapides, disponibles même sans connexion.',P.btn('＋ Nouvelle chasse','sl15-new-hunt','','btn-primary'))+
- '<div class="sl15-dex-stats">'+stat('🎯',active.length,'Actives')+stat('◈',F(active.reduce((sum,h)=>sum+(Number(h.count)||0),0)),'Tentatives en cours')+stat('🏁',done.length,'Terminées')+'</div>'+
- (active.length?'<div class="sl15-hunt-grid">'+cards+'</div>':'<div class="sl15-blank">🎯<h2>Aucune chasse active</h2><p>Lance une chasse pour accéder aux compteurs.</p>'+P.btn('Commencer','sl15-new-hunt','','btn-primary')+'</div>')+
- (done.length?'<details class="sl15-past-hunts"><summary>Dernières chasses terminées ('+done.length+')</summary>'+done.slice(-10).reverse().map(h=>'<div class="sl15-row"><b>'+E(window.SD27?.label(h)||D.speciesName(h.dex))+'</b><span>'+F(h.count)+' · '+E(h.status)+'</span></div>').join('')+'</details>':'');
-}
-Object.assign(P.labels,{dashboard:'Accueil',pokedex:'Living Dex',captures:'Mes captures',hunts:'Shasses',platinum:'Jeux à platiner',achievements:'Succès & badges',quickcapture:'Nouvelle capture',settings:'Paramètres'});
-P.register('dashboard',home);P.register('pokedex',dexView);P.register('captures',captureView);P.register('hunts',huntView);
-P.register('platinum',platinum);
-P.register('quickcapture',quickcapture);
-P.register('settings',settingsView);
-P.actions['sl15-gen']=el=>{dexGen=Number(el.dataset.gen)||0;dexPage=1;P.goto('pokedex')};
+P.actions.sprite28=el=>D.settings({spriteStyle:el.dataset.style});
+Object.assign(P.labels,{dashboard:'Accueil',pokedex:'Living Dex',captures:'Mes captures',hunts:'Mes shasses',achievements:'Succès',quickcapture:'Nouvelle capture',settings:'Paramètres'});
+P.register('dashboard',home);P.register('pokedex',dexView);P.register('captures',captureView);
+P.register('quickcapture',quickcapture);P.register('settings',settingsView);
+P.actions['sl15-gen']=el=>{dexGen=Number(el.dataset.gen)||0;dexPage=1;dexQuery='';dexFilter='all';P.goto('pokedex')};
 P.actions['sl18-clear-filters']=()=>{dexGen=0;dexFilter='all';dexQuery='';dexPage=1;P.render()};
 P.actions['sl15-dex-filter']=el=>{dexFilter=el.dataset.filter||'all';dexPage=1;P.render()};
-P.actions['sl15-dex-prev']=()=>{dexPage=Math.max(1,dexPage-1);P.render()};
-P.actions['sl15-dex-next']=()=>{dexPage++;P.render()};
-P.actions['sl15-cap-prev']=()=>{capPage=Math.max(1,capPage-1);P.render()};
-P.actions['sl15-cap-next']=()=>{capPage++;P.render()};
-P.actions['sl15-new-hunt']=()=>window.ShinyDexUI?.huntForm();
-P.actions['sl15-select-game']=el=>{selectedGame=el.dataset.name||'';P.render()};
-P.actions['sl15-save-game']=()=>{
- if(!selectedGame)return P.toast('Choisis un jeu.',true);
- const raw=$('#sl15-target')?.value?.trim()||'',value=Number(raw);
- if(!/^[1-9]\d*$/.test(raw)||value>1025)return P.toast('Indique entre 1 et 1 025 espèces.',true);
- P.save(GAME_KEY,{...settings(),[selectedGame]:{target:value}});P.toast('Objectif Platine enregistré.');
-};
-P.actions['sl15-delete-game']=()=>{
- if(!selectedGame||!confirm('Retirer seulement cet objectif ? Tes captures restent intactes.'))return;
- const next={...settings()};delete next[selectedGame];P.save(GAME_KEY,next);P.toast('Objectif retiré.');
-};
-P.actions['sl15-pick']=el=>{const id=Number(el.dataset.dex);if(D.speciesById.has(id)){selectedDex=id;searchDex=D.speciesName(id);P.render()}};
-P.actions['sl15-reset']=()=>{selectedDex=0;searchDex='';P.render();$('#sl15-search')?.focus()};
+P.actions['sl15-pick']=el=>{const id=Number(el.dataset.dex);if(D.speciesById.has(id)){rememberDraft();selectedDex=id;searchDex=D.speciesName(id);P.render()}};
+P.actions['sl15-reset']=()=>{rememberDraft();delete draft.form;selectedDex=0;searchDex='';P.render();$('#sl15-search')?.focus()};
 P.actions['sl15-save-capture']=()=>{
  const dex=selectedDex,game=$('#sl15-game')?.value||'',method=$('#sl15-method')?.value||'',attempts=$('#sl15-attempts')?.value??'',
  qty=Number($('#sl15-quantity')?.value||1),date=$('#sl15-date')?.value||D.today(),charm=$('#sl15-charm')?.value||'Inconnu';
@@ -227,8 +231,9 @@ P.actions['sl15-save-capture']=()=>{
  if(attempts!==''&&(!Number.isInteger(Number(attempts))||Number(attempts)<0))return P.toast('Tentatives invalides.',true);
  if(!Number.isInteger(qty)||qty<1||qty>999)return P.toast('Nombre d’exemplaires invalide.',true);
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return P.toast('Date invalide.',true);
- D.saveCapture({dex,game,method,attempts,qty,date,charm,form:$('#sl27-form')?.value||'Standard'});D.settings({currentGame:game,currentMethod:method});
- selectedDex=0;searchDex='';P.toast(D.hasDevice()?'Capture enregistrée. Envoi à Google Sheets en cours.':'Capture enregistrée sur cet appareil.');P.goto('captures');
+ const location=$('#sl15-location').value.trim(),ball=$('#sl15-ball').value;
+ D.saveCapture({dex,game,method,attempts,qty,date,charm,form:$('#sl27-form')?.value||'Standard',meta:location||ball?{location,ball}:undefined});D.settings({currentGame:game,currentMethod:method});
+ P.toast(D.hasDevice()?'Capture enregistrée. Envoi à Google Sheets en cours.':'Capture enregistrée sur cet appareil.');capQuery='';capGame=capMethod='all';capStar=false;capSort='new';capPage=1;leaveCapture();
 };
 P.actions['sl15-theme']=e=>D.settings({theme:e.dataset.theme||'dark'});
 P.actions['sl15-backup']=()=>{try{D.createBackup('Sauvegarde Living Dex '+D.today());P.toast('Sauvegarde locale créée.');P.render()}catch(e){P.toast('Sauvegarde impossible : '+e.message,true)}};
@@ -237,7 +242,7 @@ P.actions['sl15-json']=()=>D.download('ShinyDex-'+D.today()+'.json',JSON.stringi
 P.actions['sl15-csv']=()=>D.download('ShinyDex-'+D.today()+'.csv',D.exportCaptureCSV(),'text/csv;charset=utf-8');
 P.changes['sl15-select']=e=>{
  if(e.target.id==='sl15-dex-gen'){dexGen=Number(e.target.value)||0;dexPage=1;P.render();return true}
- if(e.target.id==='sl15-cap-game'){capGame=e.target.value;capPage=1;P.render();return true}if(e.target.id==='sl15-game-chooser'&&e.target.value){selectedGame=e.target.value;P.render();return true}return false};
+ if(e.target.id==='sl15-cap-game'){capGame=e.target.value;capPage=1;P.render();return true}return false};
 P.inputs['sl15-search']=e=>{
  if(e.target.id==='sl15-dex-search'||e.target.id==='sl15-cap-search'){
  const dex=e.target.id==='sl15-dex-search';if(dex){dexQuery=e.target.value;dexPage=1}else{capQuery=e.target.value;capPage=1}
@@ -247,4 +252,3 @@ P.inputs['sl15-search']=e=>{
  searchDex=e.target.value;selectedDex=0;smoothSearchRender('sl15-search',searchDex);return true;
 };
 })();
-
