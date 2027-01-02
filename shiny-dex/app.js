@@ -23,7 +23,8 @@ function go(view,back=false){
  x.drawer(false);render();
  const top=back?Number(history.state?.y)||0:0;
  window.scrollTo({top,behavior:'instant'});
- if(!back)$('#main-content').focus({preventScroll:true})
+ if(!back)$('#main-content').focus({preventScroll:true});
+ scheduleRefresh31();
 }
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 window.addEventListener('popstate',()=>go(location.hash.slice(1),true));
@@ -46,6 +47,8 @@ function syncUI(){
  pill.title=label+' · Paramètres Google Sheets';pill.setAttribute('aria-label',pill.title);
  $('#conn-text').textContent=label;
  $('#sync-label').textContent=ok?'Google Sheets connecté':!paired&&!queued?'Sur cet appareil':label;
+ const refreshButton=$('#refresh-collection');
+ refreshButton.title=paired?(D.link.checked?'Dernière lecture du classeur · '+new Date(D.link.checked).toLocaleString('fr-FR'):'Actualiser depuis Google Sheets'):'Associer ce navigateur à Google Sheets';
  const review=queued&&D.waiting30();
  const warn=S.lastError||(review?'Modifications en attente sur ce navigateur. Aucun envoi sans ta validation.':!online?'Hors connexion. Tes modifications restent sur cet appareil.':'');
  if(warn&&!['settings','pending'].includes(ui.view)&&!document.body.dataset.focus){
@@ -270,6 +273,33 @@ document.querySelectorAll('[data-view]').forEach(x=>x.addEventListener('click',(
 $('#quick-add').addEventListener('click',()=>go('quickcapture'));
 $('#global-search').addEventListener('click',()=>window.ShinyPlus.find());
 $('#profile-button').addEventListener('click',()=>go('settings'));
+// Les lectures automatiques attendent la fin de la saisie et ne valident aucun envoi.
+function canRefresh31(){
+ const active=document.activeElement;
+ return D.hasDevice()&&navigator.onLine&&!document.hidden&&!modal.classList.contains('show')&&
+  !document.body.dataset.focus&&ui.view!=='quickcapture'&&
+  !active?.matches('input,textarea,select,[contenteditable=true]')&&!D.busy30()
+}
+let refreshTimer31;
+function scheduleRefresh31(){
+ clearTimeout(refreshTimer31);
+ refreshTimer31=setTimeout(()=>{if(canRefresh31())D.refresh()},350)
+}
+window.addEventListener('focus',scheduleRefresh31);
+window.addEventListener('pageshow',scheduleRefresh31);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleRefresh31()});
+document.addEventListener('focusout',scheduleRefresh31);
+setInterval(()=>{if(canRefresh31())D.refresh()},60000);
+$('#refresh-collection').addEventListener('click',async()=>{
+ if(!D.hasDevice()){go('settings');return toast('Associe ce navigateur pour lire ton classeur.')}
+ if(!navigator.onLine)return toast('Connexion réseau indisponible.',true);
+ const button=$('#refresh-collection');button.disabled=true;
+ try{
+  const ok=await D.refresh(true);
+  if(!ok)return toast(S.lastError||'Lecture du classeur impossible.',true);
+  toast(S.queue.length?'Classeur actualisé. Des modifications locales restent à vérifier.':'Collection actualisée depuis Google Sheets.');
+ }finally{button.disabled=false;syncUI()}
+});
 $('#theme-toggle').addEventListener('click',()=>{window.ShinyPlus.keepDraft();D.settings({theme:S.settings.theme==='light'?'dark':'light'});render()});
 $('#menu-toggle').addEventListener('click',()=>window.ShinyPlus.drawer(true));
 $('#overlay').addEventListener('click',()=>window.ShinyPlus.drawer(false));

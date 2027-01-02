@@ -281,7 +281,8 @@ async function approve30(token){
 
 // Association à partir du menu privé du classeur. La clé reste hors des sauvegardes.
 const DEVICE_KEY=KEY+".device26";
-const link={pending:null,remember:false,busy:"",notice:"",error:"",verified:"",lastRead:null};
+const link={pending:null,remember:false,busy:"",notice:"",error:"",verified:"",lastRead:null,checked:""};
+let remoteStamp31="";
 let deviceKey="",pendingKey="",syncPromise=null,flushPromise=null;
 try{
   const saved=localStorage.getItem(DEVICE_KEY);
@@ -289,7 +290,7 @@ try{
 }catch(_){}
 function hasDevice(){return !!deviceKey}
 function forgetKey(){
-  hold30();deviceKey="";state.connected=false;link.remember=false;link.verified="";link.lastRead=null;
+  hold30();deviceKey="";state.connected=false;link.remember=false;link.verified="";link.lastRead=null;link.checked="";remoteStamp31="";
   try{localStorage.removeItem(DEVICE_KEY)}catch(_){}
 }
 function inGoogle(){return false}
@@ -331,6 +332,9 @@ async function beginPair(remember=false){
   pendingKey=key;link.pending={id:v.id,expires:v.expires,remember};
 }
 function cancelPair(){pendingKey="";link.pending=null}
+function stamp31(data){
+  return JSON.stringify(["captures","meta","hunts","goals","events","wishlist","extras"].map(k=>data?.[k]??null));
+}
 function applyRemote(data){
   if(!Array.isArray(data?.captures)||data.source!=="Google Sheets"||!["meta","hunts","goals","events","wishlist"].every(k=>Array.isArray(data[k])))throw Error("Réponse incomplète. Copie locale conservée.");
   if(!data.captures.length&&state.captures.some(c=>!c.unsynced))throw Error("Le journal Google paraît vide. Copie locale conservée.");
@@ -339,7 +343,7 @@ function applyRemote(data){
     catch(_){throw Error("Espace local insuffisant pour la copie de sécurité. Exporte ta collection avant de réessayer.")}
   }
   link.lastRead={entries:data.captures.length,stock:data.captures.reduce((n,c)=>n+(Number(c.qty)||1),0)};
-  listFromServer(data);
+  listFromServer(data);remoteStamp31=stamp31(data);link.checked=new Date().toISOString();
 }
 async function finishPair(){
   if(!link.pending||!pendingKey)throw Error("Lance d’abord l’association.");
@@ -364,20 +368,29 @@ async function diagnose(){
   if(proof.state!=="ok"||JSON.parse(proof.result||"{}").verified!==true)throw Error("Relecture non confirmée.");
   link.verified=new Date().toISOString();
 }
-function connect(){
+function connect(quiet=false){
   if(syncPromise)return syncPromise;
   if(!hasDevice())return Promise.resolve(false);
+  lastFetch=Date.now();
   syncPromise=(async()=>{
     try{
       if(flushPromise)await flushPromise;
       const data=await request("bootstrap");
+      // Une lecture inchangée ne réécrit pas le stockage et ne redessine pas les formulaires.
+      if(quiet&&state.connected&&remoteStamp31&&stamp31(data)===remoteStamp31){
+        link.checked=new Date().toISOString();return true
+      }
       hold30();applyRemote(data);
       return state.connected;
     }catch(e){state.connected=false;state.lastError=e.message;persist();return false}
   })().finally(()=>{syncPromise=null;emit("sync")});
   return syncPromise;
 }
-async function refresh(force=false){if(!force&&Date.now()-lastFetch<25000)return;lastFetch=Date.now();return connect()}
+async function refresh(force=false){
+  if(!hasDevice()||!navigator.onLine)return false;
+  if(!force&&Date.now()-lastFetch<25000)return false;
+  return connect(!force)
+}
 function recordLocal(type,data,patch30){
  const auto=hasDevice()&&navigator.onLine&&state.connected&&!waiting30()&&!state.reviewAll30&&!syncPromise&&!link.busy;
  let action=null;
@@ -504,6 +517,7 @@ function flushQueue(fromSync=false){
         persist();
         if(!allowed30.has(op)||!fresh30())return false;
         const result=await send(op);
+        remoteStamp31="";
         if(state.queue[0]!==op)throw Error("La file locale a changé. Vérifie la dernière opération.");
         state.queue.shift();
         if(op.type==="hunt"&&result.revision){

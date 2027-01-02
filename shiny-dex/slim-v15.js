@@ -163,7 +163,7 @@ function syncView(){
  const open='<a class="sh26-sheet" href="'+sheetURL+'" target="_blank" rel="noopener noreferrer">Ouvrir mon classeur ↗</a>';
  let info='';
  if(paired){
-   info='<p>'+(l.lastRead?'Dernière lecture du journal · <b>'+F(l.lastRead.entries)+' captures</b> et <b>'+F(l.lastRead.stock)+' exemplaires</b>. ':'')+
+   info='<p>'+(l.checked?'Dernière lecture du classeur le '+when(l.checked)+'. ':'')+(l.lastRead?'Dernière lecture du journal · <b>'+F(l.lastRead.entries)+' captures</b> et <b>'+F(l.lastRead.stock)+' exemplaires</b>. ':'')+
      (l.remember?'Cet appareil est mémorisé pour 90 jours maximum.':'Connexion temporaire dans cet onglet. Fermer ou recharger la page termine la session.')+'</p>'+
       '<div class="sh26-tools">'+act('Relire le classeur','sync',true)+act('Vérifier l’écriture','check')+open+'</div>'+
       (l.verified?'<p class="sh26-result">✓ Écriture et relecture confirmées le '+when(l.verified)+'.</p>':'<p class="sh26-hint">Le test écrit une ligne de diagnostic dans Opérations. Il ne modifie aucune capture.</p>');
