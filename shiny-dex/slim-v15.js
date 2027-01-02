@@ -29,10 +29,12 @@ const genInfo=g=>`<button type="button" class="region28" data-action="xp-sl15-ge
 const rowDate=(a,b)=>String(b.date||'').localeCompare(String(a.date||''));
 const shot=(c,mini=false)=>{
  const meta=D.getMeta(c.id),detail=[c.game||'Jeu inconnu',!mini?c.method:''].filter(Boolean).join(' · ');
+ const phase=window.SD27.phaseOf(c.id);
+ const phaseInfo=phase&&(phase.number>1||phase.off)?'Phase '+phase.number+(phase.off?' · Hors cible':' · Cible')+' · Cumul '+F(phase.total):'';
  const variant=c.form&&norm(c.form)!=='standard'?c.form:'';
  return `<button type="button" class="shot28 ${mini?'mini28':''}" data-action="edit-capture" data-id="${E(c.id)}">
  <span class="thumb28">${img(c.dex)}</span><span class="who28"><b>${E(D.speciesName(c.dex))}${c.qty>1?' ×'+F(c.qty):''}${meta.favorite?' <i aria-label="Favori">★</i>':''}</b>
- <small>${E(detail)}</small>${!mini?'<small>'+E([variant,meta.location,meta.ownership&&meta.ownership!=='Possédé'?meta.ownership:''].filter(Boolean).join(' · '))+'</small>':''}</span>
+ <small>${E(detail)}</small>${!mini?'<small>'+E([variant,meta.location,phaseInfo,meta.ownership&&meta.ownership!=='Possédé'?meta.ownership:''].filter(Boolean).join(' · '))+'</small>':''}</span>
  <span class="when28"><small>${E(formatDate(c.date))}</small>${!mini?'<b>'+(c.attempts==null||c.attempts===''?'Sans compteur':F(c.attempts)+' essais')+'</b>':''}</span>
  ${icon(mini?'right':'edit',16)}</button>`
 };
@@ -42,7 +44,7 @@ function home(a){
  const stat=(ic,n,t,key,col)=>`<button type="button" class="metric28 ${col}" data-action="xp-${key}"><span class="tileIcon28">${icon(ic,23)}</span><span><b>${F(n)}</b><small>${t}</small></span>${icon('right',16)}</button>`;
  const hunt=(h)=>{
   const s=window.SD27.stats(h);
-  return `<button type="button" class="liveRow28" data-action="xp-v28-open-hunt" data-id="${E(h.id)}"><span class="thumb28">${img(h.dex)}</span><span><b>${E(s.location||window.SD27.label(h))}</b><small>${E(h.game)} · ${s.ids.length} cible${s.ids.length>1?'s':''}</small></span><strong>${F(h.count)}</strong>${icon('right',16)}</button>`
+  return `<button type="button" class="liveRow28" data-action="xp-v28-open-hunt" data-id="${E(h.id)}"><span class="thumb28">${img(h.dex)}</span><span><b>${E(s.location||window.SD27.label(h))}</b><small>${E(h.game)} · ${s.ids.length} cible${s.ids.length>1?'s':''}${s.lastPhase?' · Phase '+(s.lastPhase.number+1):''}</small></span><strong>${F(h.count)}</strong>${icon('right',16)}</button>`
  };
  const begin=(mode,ic,title,detail,style)=>`<button type="button" class="new28 ${style}" data-action="xp-v27-planner" data-k="${mode}"><span class="tileIcon28">${icon(ic)}</span><span><b>${title}</b><small>${detail}</small></span>${icon('right',17)}</button>`;
  return `<section class="panorama28">

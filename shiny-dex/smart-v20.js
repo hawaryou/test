@@ -49,6 +49,7 @@ function renderRadar(){
  return P.head('Mes cibles','Prépare ta liste et retrouve les lieux de rencontre par espèce.',pinned.length?P.btn('Shasser ma liste','all-targets','','btn-primary'):'')+window.SD27.nav('radar')+
  `<section class="sl20-section">
  <div class="row28"><h2>Ma sélection</h2><span class="ratio28">${list.length} / ${limitTargets}</span></div>
+ ${pinned.length?P.link('Trouver le meilleur lieu pour ma liste','best-pins','map'):''}
  <label class="sl20-search-label">Ajouter une espèce<input type="search" autocomplete="off" id="sl20-target-search" placeholder="Nom ou numéro du Pokémon…" value="${E(search)}"></label>
  ${q?'<div class="sl20-search-results">'+(filtered.map(p=>'<button data-action="xp-smart-add" data-dex="'+p.id+'" '+(has(p.id)?'disabled':'')+'>'+image(p.id)+'<span>'+E(p.name)+'</span><small>'+(has(p.id)?'Déjà dans la liste':'Ajouter')+'</small></button>').join('')||'<p>Aucun résultat</p>')+'</div>':''}
  ${pinned.length?'<div class="sl20-pokemon-grid">'+pinned.map(p=>pokemonCard({...p,reason:have.has(p.id)?'Déjà obtenu':'À rechercher'},'pinned')).join('')+'</div>':'<p>Recherche une espèce ci-dessus ou ajoute une suggestion.</p>'}

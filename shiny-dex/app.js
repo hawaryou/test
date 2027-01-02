@@ -278,7 +278,7 @@ document.addEventListener('keydown',e=>{
 window.ShinyDexUI={go,render,modalOpen,modalClose,toast,captureForm,huntForm,setGeneration:n=>{ui.gen=Number(n);go('pokedex')},globalCard:shareCard,speciesDetail};
 D.subscribe(topic=>{
  if((topic==='sync'||topic==='online')&&ui.view!=='settings'){syncUI();return}
- if(['atlas','where','locks','forms','families','calendar','records','duplicates'].includes(ui.view)&&root.childElementCount&&root.contains(document.activeElement)&&document.activeElement.matches('select,input,textarea')){syncUI();return}
+ if(['atlas','where','locks','best','evolutions','forms','families','calendar','records','duplicates'].includes(ui.view)&&root.childElementCount&&root.contains(document.activeElement)&&document.activeElement.matches('select,input,textarea')){syncUI();return}
  if(ui.view==='quickcapture'&&root.querySelector('input,select')){syncUI();return}
  render()
 });

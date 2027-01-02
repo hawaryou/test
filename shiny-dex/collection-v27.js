@@ -3,7 +3,7 @@
 'use strict';
 const D=window.DexCore,S=D.state,P=window.ShinyPlus,A=window.SD27,O=window.ShinyOddsEngine;
 const {b,act,E,F,name,img,go,render,tag,tabs,box,gloss,$,norm,sel,input,pct,formList}=A;
-const dexNav=v=>tabs([['Pokémon','pokedex',v==='pokedex'],['Familles','families',v==='families'],['Formes','forms',v==='forms']]);
+const dexNav=v=>tabs([['Pokémon','pokedex',v==='pokedex'],['Familles','families',v==='families'],['Évolutions','evolutions',v==='evolutions'],['Formes','forms',v==='forms']]);
 const logNav=v=>tabs([['Journal','captures',v==='captures'],['Doublons','duplicates',v==='duplicates'],['Calendrier','calendar',v==='calendar'],['Records','records',v==='records']]);
 P.dexNav=dexNav;P.logNav=logNav;
 const edit=(c,text)=>`<button data-action="edit-capture" data-id="${E(c.id)}" class="v27-line">${img(c.dex)}<span><strong>${E(name(c.dex))}${c.qty>1?' ×'+F(c.qty):''}</strong><small>${E(text||[c.game,c.method,c.date].filter(Boolean).join(' · '))}</small></span><i>›</i></button>`;
@@ -32,7 +32,7 @@ function familyView(){
  const n=ids=>ids.filter(d=>counts.has(d)).length;
  const views=families.filter(([k,ids])=>ids.some(d=>familyMatch(d,familyQ))&&(familyFilter==='all'||(familyFilter==='started'?n(ids)>0&&n(ids)<ids.length:familyFilter==='complete'?n(ids)===ids.length:n(ids)<ids.length)));
  const full=families.filter(([k,ids])=>n(ids)===ids.length).length;
- return P.head('Familles d’évolution','Conserve un shiny de chaque espèce, y compris les évolutions alternatives.')+dexNav('families')+
+ return P.head('Familles d’évolution','Conserve un shiny de chaque espèce, y compris les évolutions alternatives.',P.link('Que faire évoluer ?','evolutions','family'))+dexNav('families')+
  box('<div class="v27-flex"><h2>'+full+' familles complètes sur '+families.length+'</h2>'+tag(F(views.length)+' résultats')+'</div><div class="v27-grid">'+input('Espèce','familyQ',familyQ,'Évoli, Tarsal, numéro…')+sel('Progression','familyFilter',[['started','Commencées'],['missing','Incomplètes'],['complete','Complètes'],['all','Toutes les familles']],familyFilter)+'</div><small>Les familles couvrent toutes les générations. Les évolutions régionales peuvent nécessiter une forme spécifique.</small>')+
  '<div class="v27-grid">'+(views.slice(0,familyLimit).map(([k,ids])=>familyCard(ids,counts)).join('')||'<p>Aucune famille dans cette sélection.</p>')+'</div>'+(views.length>familyLimit?b('Plus de familles','more-families'):'')
 }
@@ -80,14 +80,15 @@ const dupes=()=>{
  }
  return [...groups.values()].map(x=>({...x,n:total(x.items),open:!!P.get('trade27.'+x.key,false)})).filter(x=>x.n>1).sort((a,b)=>b.n-a.n||a.dex-b.dex)
 };
+A.dupes=dupes;A.mixed=mixed;A.held=held;
 function dupeView(){
  const all=dupes(),list=all.filter(x=>familyMatch(x.dex,dupeSearch)&&(!dupeOnly||x.open));
  const count=x=>x.reduce((s,k)=>s+k.n-1,0);
- return P.head('Mes doublons','Marque les exemplaires à échanger. Une copie de chaque forme reste réservée.')+logNav('duplicates')+
+ return P.head('Mes doublons','Marque les exemplaires à échanger. Une copie de chaque forme reste réservée.',P.link('Évolutions possibles','evolutions','family'))+logNav('duplicates')+
  gloss('RÉSERVE DE LA COLLECTION',count(all)+' exemplaires en surplus',count(all.filter(x=>x.open))+' proposés à l’échange. Les Pokémon échangés, perdus ou évolués sont exclus.')+
  box('<div class="v27-grid">'+input('Pokémon','dupeSearch',dupeSearch,'Nom ou numéro')+sel('Disponibilité','dupeOnly',[[0,'Tous les doublons'],[1,'À échanger']],Number(dupeOnly))+'</div><small>Seules les captures de même espèce et de même forme sont regroupées. Les fiches avec plusieurs formes sont mises à part. Le stock reste inchangé.</small>'+mixedNotes())+
  '<div class="v27-grid">'+list.map(x=>box(`<div class="v27-flex"><div class="v27-face">${img(x.dex)}<div><strong>${E(name(x.dex))}</strong><small>${E(x.form)} · ${F(x.n)} en stock</small></div></div>${tag('+'+F(x.n-1),'green')}</div>
- <div class="v27-actions">${b(x.open?'✓ À échanger · retirer':'Marquer à échanger','trade',x.key,x.open?'yes':'')}${b('Famille','family',x.dex)}</div><details><summary>Voir les fiches</summary>${x.items.map(c=>edit(c)).join('')}</details>`)).join('')+'</div>'+(!list.length?'<p>Aucun doublon pour cette sélection.</p>':'')
+ <div class="v27-actions">${b(x.open?'✓ À échanger · retirer':'Marquer à échanger','trade',x.key,x.open?'yes':'')}${b('Famille','family',x.dex)+(window.SDGeo.parent.some((p,i)=>p===x.dex&&!A.have(i))?b('Évolutions','evos-from',x.dex):'')}</div><details><summary>Voir les fiches</summary>${x.items.map(c=>edit(c)).join('')}</details>`)).join('')+'</div>'+(!list.length?'<p>Aucun doublon pour cette sélection.</p>':'')
 }
 P.register('duplicates',dupeView);
 act('trade',k=>{const x=dupes().find(y=>y.key===k);if(x)P.save('trade27.'+k,!x.open)});

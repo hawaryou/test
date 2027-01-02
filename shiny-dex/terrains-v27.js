@@ -23,7 +23,7 @@ const titles={atlas:'Routes et lieux',where:'Où le shasser ?',locks:'Shiny Lock
 Object.assign(P.labels,titles);
 const nav=v=>['hunts','radar','archives'].includes(v)
  ?tabs([['Compteurs','hunts',v==='hunts'],['Mes cibles','radar',v==='radar'],['Historique','archives',v==='archives']])
- :tabs([['Par lieu','atlas',v==='atlas'],['Par Pokémon','where',v==='where'],['Shiny Lock','locks',v==='locks']]);
+ :tabs([['Par lieu','atlas',v==='atlas'],['Par Pokémon','where',v==='where'],['Meilleurs lieux','best',v==='best'],['Shiny Lock','locks',v==='locks']]);
 const A=window.SD27={E,F,name,img,$,go,render,game,idx,norm,find,tag,b,act,sel,input,pct,link,formList,have,gloss,box,tabs,nav};
 const src=[
  ['PokéAPI','https://github.com/PokeAPI/pokeapi/tree/master/data/v2/csv'],
@@ -49,7 +49,7 @@ function load(){
   const all=data.flat();if(!versions[21]?.['Route 2']||all.length<48000)throw Error('Table incomplète');
   dict=all;index=versions;loadState='ok';
  }).catch(()=>{loadState='failed'}).finally(()=>{
-  loading=null;if(['#where','#atlas'].includes(location.hash))refresh();
+  loading=null;if(['#where','#atlas','#best'].includes(location.hash))refresh();
  });
  return loading;
 }
@@ -191,7 +191,7 @@ function manual(id=0){
  if(+id)state.targets.push(+id);
  P.modalClose();go('atlas');
 }
-A.withList=ids=>{state=make(initial>=0?initial:21,'free');state.targets=[...ids];go('atlas')};
+A.withList=(ids,g=-1)=>{state=make(g>=0?g:initial>=0?initial:21,'free');state.targets=[...ids];go('atlas')};
 A.manual=manual;act('manual',k=>manual(+k));
 act('planner',k=>{state=make(k==='safari'?21:initial>=0?initial:21,k||'route');P.modalClose();go('atlas')});
 const safari=()=>[21,22].includes(state.g);
@@ -318,7 +318,7 @@ function config(t){
 function atlas(){
  if(!index&&!loadState)load();
  const s=state,t=current();
- return P.head('Routes et lieux','Consulte les taux d’apparition et coche une ou plusieurs cibles.',P.link('Mes compteurs','hunts','hunt'))+nav('atlas')+
+ return P.head('Routes et lieux','Consulte les taux d’apparition et coche une ou plusieurs cibles.',P.link('Comparer les lieux','best-game','bar'))+nav('atlas')+
  '<div class="v27-layout"><div>'+box('<h2 class="steps28"><i class="num28">1</i>Ta zone de shasse</h2>'+sel('Jeu ou extension','g',games,s.g)+
  '<div class="v27-actions v27-modes">'+[['route','Rencontres'],...(safari()?[['safari','Safari des Amis']]:[]),['free','Saisie libre']].map(([k,v])=>b(v,'mode',k,s.mode===k?'on':'')).join('')+'</div>'+
  (s.mode==='route'?routeView(t):s.mode==='safari'?safariView(t):freeView())+
@@ -390,4 +390,19 @@ act('launch',()=>{
  state=make(s.g);go('hunts');
 });
 A.group=group;A.searchAtlas=searchAtlas;A.load=load;
+Object.assign(A,{games,glossSource,loadInfo,refresh,noData,atlasStarted:()=>!!loadState,atlasIndex:()=>index,atlasGame:()=>state.g,
+ prepareSafari(g,types,alias,slots,dexes){
+  if(![21,22].includes(g)||!G.safari[types]||![2,3].includes(slots.length)||
+     !slots.every((d,i)=>G.safari[types][i]?.includes(d)))return;
+  state={...make(g,'safari'),types,alias,slots:[slots[0],slots[1],slots[2]||0],targets:dexes.filter(d=>slots.includes(d))};
+  go('atlas')
+ },
+ prepareTable(g,route,table,dexes){
+  if(!index?.[g]?.[route]?.includes(table))return;
+  const t=group(table),ids=dexes.filter(d=>t.rows.some(x=>x[0]===d));
+  if(!ids.length)return;
+  state={...make(g),route,terrain:t.method,table,targets:ids};
+  go('atlas');
+ }
+});
 })();
